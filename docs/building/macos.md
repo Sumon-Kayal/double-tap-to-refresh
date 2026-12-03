@@ -39,6 +39,10 @@ node --test
 The build creates `chromium/`, `firefox/` and `dist/`; BUILDING.md explains what is in them. `node --test` takes no folder
 argument.
 
+For optional local license recovery, ensure `curl` or `wget` and `sha256sum` or `shasum` are installed.
+With the bundled root license present, no download is needed. See [BUILDING.md](../../BUILDING.md) for recovery behavior and troubleshooting.
+
+
 ## 4. Try it in a browser
 
 - **Chromium, Chrome, Edge, Brave:** open `chrome://extensions`, turn on Developer mode, choose Load unpacked and pick the

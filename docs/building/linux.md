@@ -13,15 +13,9 @@ sudo apt update
 sudo apt install git zip unzip python3 nodejs
 ```
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:d2d20d51a7b4129d2417be7caa0d207dd19ba7f5ff2d483fa887c9980bbda441 -->
-
 The tests require Node.js 18 or newer. Check with `node --version` after installing Ubuntu's `nodejs` package.
 If it reports an older version, follow the [Node.js installation instructions](https://nodejs.org/en/download) for
 Linux to install a current LTS release, then check `node --version` again before running the tests.
-
-<!-- /coderabbit-ai-generated:v1 -->
 
 ## Debian
 
@@ -64,6 +58,10 @@ node --test
 
 The build creates `chromium/`, `firefox/` and `dist/`; BUILDING.md explains what is in them. `node --test` takes no folder
 argument.
+
+For optional local license recovery, ensure `curl` or `wget` and `sha256sum` or `shasum` are installed.
+With the bundled root license present, no download is needed. See [BUILDING.md](../../BUILDING.md) for recovery behavior and troubleshooting.
+
 
 ## Try it in a browser
 

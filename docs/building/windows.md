@@ -34,6 +34,11 @@ node --test
 Clone into your Linux home folder (as above), not under `/mnt/c`: the Windows drive is slow from WSL and does not keep Unix
 file modes.
 
+
+
+For optional local license recovery, ensure `curl` or `wget` and `sha256sum` or `shasum` are installed.
+With the bundled root license present, no download is needed. See [BUILDING.md](../../BUILDING.md) for recovery behavior and troubleshooting.
+
 ## 3. Try it in a Windows browser
 
 From Windows, the Linux folders are reachable at `\\wsl.localhost\Ubuntu\home\<your user name>\double-tap-to-refresh`.
