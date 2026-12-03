@@ -124,7 +124,7 @@ The extension uses Manifest V3 with the WebExtensions API on both browser famili
 | Options page | Preferences with a live preview, opened in a tab. |
 | Storage API | `storage.local`, keys `settings` and `position`. |
 
-Both browsers are built from one source: `src/` is copied next to the right manifest by `scripts/build.sh`, which also saves the license as `LICENSE.txt` in each build.
+Both browsers are built from one source: `src/` is copied next to the right manifest by `scripts/build.sh`, which also saves the complete, unchanged license as `LICENSE.txt` in each build. A local build may recover a missing license from GNU over HTTPS only if the download matches the original license SHA-256. Failed recovery and existing empty licenses must fail the build. GitHub Actions must fail on missing licenses without downloading a replacement. CI verifies the packaged license and options page against source, including the unsigned Firefox directory before signing.
 
 ### 6.2 APIs
 
@@ -161,8 +161,8 @@ Compatibility rules:
 
 - **Manifest keys.** `browser_specific_settings.gecko` carries the add-on ID, `strict_min_version` and `data_collection_permissions: { "required": ["none"] }`, which Mozilla requires of new extensions. `gecko_android` is present so the add-on is offered on Android.
 - **Host access.** From Firefox 127, the `http://*/*` and `https://*/*` content-script patterns are shown in the install prompt. Users can revoke site access later, so if the ball doesn't appear, check the add-on's permissions. Firefox does not show host permissions that an update newly requests, so the match patterns should stay the same across updates.
-- **Installing.** Release and Beta builds of Firefox for Android run only signed add-ons. Development: `web-ext run --target=firefox-android` over `adb`. Distribution: sign through addons.mozilla.org (listed or unlisted) and install the signed file from the hidden debug menu; Mozilla says Nightly can install a zipped, unsigned file the same way. Steps are in `README.md`.
-- **Settings.** The options page opens in a tab, reached from Add-ons → the extension → Settings. The toolbar action (shown as a menu entry on Android) opens it too.
+- **Installing.** Release and Beta builds of Firefox for Android run only signed add-ons. Development: `web-ext run --target=firefox-android` over `adb`. Distribution: sign through addons.mozilla.org (listed or unlisted) and install the signed file from the hidden debug menu; Mozilla says Nightly can install a zipped, unsigned file the same way. Installation steps are in `README.md`; build and signing details are in `BUILDING.md`.
+- **Settings.** The options page opens in a tab, reached from Add-ons → the extension → Settings. The toolbar action (shown as a menu entry on Android) opens it too. Both manifests set `action.default_title` to `Double Tap to Refresh`, with no settings suffix; the action still opens the options page.
 - **Touch.** The ball uses Pointer Events with `touch-action: none` and its own hold timer, and cancels `contextmenu` so a long press doesn't open the browser's menu. Double-tap-to-zoom and pull-to-refresh don't start from the ball.
 - **Private windows.** Firefox runs extensions in private windows only when the user allows it.
 - **Dynamic toolbar and rotation.** Position is stored as ratios and recomputed from the current viewport on `resize`.
@@ -181,7 +181,7 @@ Follow the principle of least privilege.
 - Request only permissions required for extension functionality: `storage`, and content-script access to `http://` and `https://` pages in the top frame. No `tabs`, `activeTab` or separate host permissions.
 - Avoid collecting browsing history.
 - Avoid collecting personal information.
-- Do not transmit user preferences to external servers. The extension makes no network requests. The license viewer reads the packaged LICENSE.txt using a local extension URL.
+- Do not transmit user preferences to external servers. The extension makes no network requests. The options page displays a static license notice and links to the packaged `LICENSE.txt` locally.
 - Keep preference storage local.
 - Firefox is told so with `data_collection_permissions: none`.
 

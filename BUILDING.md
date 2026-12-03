@@ -1,6 +1,6 @@
 # Building Double Tap to Refresh
 
-How to build the two extensions from source, run the tests and package them. If you only want to use the extension, the
+This is the single build, test and packaging guide for both extensions. If you only want to use the extension, the
 [README](README.md) is enough. The commands are the same everywhere; what differs is how you install the tools, so each
 system has its own guide:
 
@@ -14,7 +14,7 @@ system has its own guide:
 ## What the build does
 
 `bash scripts/build.sh [chromium|firefox|all]` (no argument builds both) takes `src/`, the browser's manifest from
-`manifests/` and `LICENSE.md`, and writes:
+`manifests/` and the root license (normally `LICENSE.md`), and writes:
 
 | Output | What it is |
 |---|---|
@@ -22,8 +22,11 @@ system has its own guide:
 | `firefox/` | the same for Firefox, with `manifests/firefox.json` |
 | `dist/` | `double-tap-to-refresh-chromium-<label>.zip` and `double-tap-to-refresh-firefox-<label>.xpi` (the `.xpi` is not signed) |
 
-These are generated: never edit them by hand and never commit them (they are in `.gitignore`). The same source gives
-byte-identical packages, because every file gets one fixed time and the zip is written in sorted order.
+The settings page displays a short GPL-3.0-only notice. Its **View full GPLv3 license** link opens the local `LICENSE.txt`,
+which is copied unchanged from the complete root license. Never replace the root license with the short notice. Local builds first look for `LICENSE.md`, `LICENSE` or `LICENSE.txt`. If all are missing, the script warns and attempts to download the official GPLv3 plain text from GNU over HTTPS using `curl` (or `wget` if curl is unavailable). It verifies SHA-256 against the original repository license, saves it as `LICENSE.md`, and continues. A failed download (including no internet), missing downloader or checksum tool, or mismatched checksum aborts before packaging. If curl is installed but its download fails, the script aborts; wget is used only if curl is unavailable. An existing empty license fails rather than being overwritten. GitHub Actions still requires a local committed license and never uses this fallback. No network access is needed when a nonempty local license exists or to read the bundled license.
+
+The three output directories are generated: never edit them by hand and never commit them (they are in `.gitignore`). The same source gives
+byte-identical unsigned packages with the same build epoch and toolchain, because every file gets one fixed time and the zip is written in sorted order.
 
 ## What you need
 
@@ -32,13 +35,14 @@ byte-identical packages, because every file gets one fixed time and the zip is w
 | `bash` 4 or newer | runs the scripts (macOS ships 3.2; see its guide) |
 | GNU `touch` and `tar`, plus `find`, `sed`, `sort` and `gzip` | stamping files and packing archives (macOS and BusyBox systems ship other versions of `touch` and `tar`) |
 | `zip` | `scripts/build.sh` |
+| `curl` or `wget`, and `sha256sum` or `shasum` | optional local license recovery only |
 | `unzip` | the build tests |
 | `git` | `scripts/make-archive.sh` and the build tests |
 | `node` 18 or newer | the tests (checked on Node 18, 20, 22 and 24; the GitHub workflows use 22); `web-ext` needs Node 20 or newer |
-| `python3` | the signing-script tests; with Pillow, `scripts/make-icons.py` |
+| `python3` | package payload verification and the signing-script tests; with Pillow, `scripts/make-icons.py` |
 
 To only build the packages, `bash`, GNU `touch`, `find`, `sed`, `sort` and `zip` are enough. The rest is for the tests,
-source archives and signing.
+source archives and signing. For recovery of a missing license, the optional downloader and checksum tools listed above are required.
 
 ## Build
 
@@ -62,7 +66,7 @@ node --test
 Give it no folder argument: `node --test tests/` fails on Node 22 and newer. The tests cover the settings and position
 maths, both manifests, the build and archive scripts, the workflow rules, the Mozilla signing script, the license headers,
 and whether the README and SPEC still match the code. A test that needs a missing tool (`bash`, `zip`, `unzip`, `git`,
-`tar`) skips itself; the signing tests need `python3`. `tests/e2e/run.js` is an optional browser test that needs
+`tar`, `python3`) skips itself; the signing tests need `python3`. `tests/e2e/run.js` is an optional browser test that needs
 Playwright; see [Testing status](README.md#testing-status) in the README.
 
 ## Try the build in a browser
@@ -71,23 +75,32 @@ Playwright; see [Testing status](README.md#testing-status) in the README.
   the `chromium/` folder.
 - **Firefox on the desktop:** open `about:debugging#/runtime/this-firefox`, choose Load Temporary Add-on and pick
   `firefox/manifest.json`.
-- **Android:** see [Install](README.md#install) in the README. Release and Beta Firefox only run signed add-ons.
+- **Android:** see [Install](README.md#install) in the README. Official Release and Beta Firefox only run signed add-ons; unsigned installation in forks depends on their own policies.
 
 ## Source archives, signing and releases
 
-<!-- coderabbit-ai-generated:v1 -->
-
-<!-- coderabbit-ai-generated-section:v1:c3c1bda79eff70e56ed0309c5375f6bca189b3154cb46a7c3dc6cbff1904bd74 -->
-
 `bash scripts/make-archive.sh <chromium|firefox> <development|release> <branch> <package>` packs a package together with
-the source it was built from. It needs a git checkout with nothing uncommitted. The GitHub workflows do this, and the Mozilla
+the committed source, after checking every payload file with `scripts/verify-package.py`. It needs a git checkout with nothing uncommitted. The GitHub workflows do this, and the Mozilla
 signing, for you; see [Releases and automation](README.md#releases-and-automation) in the README.
 
 If the script reports uncommitted changes, commit or stash them, then run `bash scripts/build.sh` from the final clean
 checkout. Replace the old package with the rebuilt one (sign the rebuilt package again if signing is required), then
 rerun `make-archive.sh` with the replacement package.
 
-<!-- /coderabbit-ai-generated:v1 -->
+The manual **Test release** workflow produces `test-release-bundle.tar.gz` with the Chromium ZIP, unsigned Firefox XPI and one shared `source.tar.gz`. All source archives retain `.source-date-epoch` for unsigned rebuilds with the same toolchain. The verifier rejects missing, extra, duplicate or changed payload files; it permits known Mozilla signature files only for signed Firefox packaging. Before the Firefox signing job uses Mozilla credentials, it also verifies the downloaded unsigned directory against the checked-out source. It does not validate signatures cryptographically. All three workflow summaries report successful payload verification, including the full license. The filename check for committed secrets is a heuristic, not a content scan.
+
+## Verify a local package
+
+After building from the source archive, run:
+
+```sh
+python3 scripts/verify-package.py chromium . dist/double-tap-to-refresh-chromium-0.1.1-beta.zip --unsigned
+python3 scripts/verify-package.py firefox . dist/double-tap-to-refresh-firefox-0.1.1.xpi --unsigned
+```
+
+Both commands compare every packaged file against local source, including the full license. The same verifier accepts an unpacked directory instead of a ZIP/XPI. `--unsigned` rejects Mozilla signature entries. This is payload verification, not signature authentication.
+
+For byte-identical unsigned rebuilds, use the supplied `.source-date-epoch` in an extracted source archive and the same toolchain. `SOURCE_DATE_EPOCH` takes precedence, followed by the Git commit time (at the repository root), the archived epoch, and a fixed fallback.
 
 ## Redraw the icons
 
@@ -100,7 +113,11 @@ which is what is committed.
 | What you see | Why | What to do |
 |---|---|---|
 | `Permission denied` for `./scripts/build.sh` | the script is not marked executable | run `bash scripts/build.sh` |
-| `error: the license is missing` | there is no `LICENSE.md` in the project root | run it from a full checkout |
+| `error: the license is missing` | GitHub Actions cannot find a local license | restore the committed license |
+| `error: no local license and unable to download it` | local license missing and GNU download failed | connect to the internet or restore `LICENSE.md` |
+| `error: the license is empty` | existing license has zero bytes | restore the complete GPLv3 text; recovery does not overwrite an existing file |
+| `error: no local license and no downloader` | local license missing and neither curl nor wget installed | install a downloader or restore the license |
+| `error: downloaded license does not match` | recovered bytes differ from the pinned SHA-256 | restore the original license manually |
 | `zip: command not found` | `zip` is not installed | install it (see your system's guide) |
 | `bad substitution` in `scripts/lib.sh` | `bash` is older than 4 | install a newer `bash` (macOS: see its guide) |
 | `touch` or `tar` rejects `-d @…` or `--sort` | BSD or BusyBox tools instead of GNU ones | install GNU coreutils and tar (macOS: see its guide) |
