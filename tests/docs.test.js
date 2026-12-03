@@ -130,7 +130,7 @@ test('what the SPEC says about the page, the network and the code is true of the
     assert.match(SOURCES, inSource, `the source should do what the SPEC says (${inSpec})`);
   }
   assert.match(SPEC, /makes no network requests/);
-  assert.doesNotMatch(SOURCES.replace("fetch(api.runtime.getURL('LICENSE.txt'))", "localLicenseRead"), /\bfetch\(|\bXMLHttpRequest\b|\bWebSocket\b|\bsendBeacon\b|\bEventSource\b/, 'no network requests');
+  assert.doesNotMatch(SOURCES, /\bfetch\(|\bXMLHttpRequest\b|\bWebSocket\b|\bsendBeacon\b|\bEventSource\b/, 'no network requests');
   assert.match(SPEC, /never a `<style>` element or a `style` attribute/);
   assert.doesNotMatch(SOURCES, /createElement\(['"]style['"]\)|setAttribute\(['"]style['"]/, 'styled only through the CSSOM');
 });
@@ -160,7 +160,7 @@ test('every script is named in README, and README shows the usage the scripts pr
   if (read('scripts', 'lib.sh').includes('secret_like_files()')) {
     assert.ok(README.includes('secret_like_files'), 'README should say where the list of secret-like names lives');
   }
-  if (makeArchive.includes('uncommitted changes')) {
+  if (read('scripts', 'lib.sh').includes('uncommitted changes')) {
     assert.ok(README.includes('uncommitted changes'), 'README should say that make-archive.sh needs a committed tree');
   }
 });
@@ -191,7 +191,7 @@ test('README describes the workflows as they are: names, jobs, secrets, artifact
   const testRelease = workflow('test release.yml');
   const days = Number(/retention-days: (\d+)/.exec(testRelease)[1]);
   assert.ok(README.includes(`kept ${days} days`), 'README should give the retention of the test release');
-  for (const file of ['test-release-bundle.tar.gz', 'source-chrome.tar.gz', 'source-firefox.tar.gz']) {
+  for (const file of ['test-release-bundle.tar.gz', 'source.tar.gz']) {
     assert.ok(testRelease.includes(file) && README.includes(file), `${file} is made by the test release and named in README`);
   }
   for (const file of ['chromium.yml', 'firefox.yml']) {

@@ -132,28 +132,38 @@ test('the archive name carries browser, branch, mode and version, and the workfl
   }
 });
 
-test('the test release packs both extensions and two git-archive source archives into one download', () => {
+test('the test release packs both extensions and one epoch-preserving committed source archive', () => {
   const t = text('test release.yml');
-  assert.match(t, /bash scripts\/build\.sh\n/, 'builds both browsers');
+  const lib = fs.readFileSync(path.join(DIR, '..', '..', 'scripts', 'lib.sh'), 'utf8');
+  assert.match(t, /bash scripts\/build\.sh\n/);
   assert.match(t, /double-tap-to-refresh-chromium-\*\.zip/);
   assert.match(t, /double-tap-to-refresh-firefox-\*\.xpi/);
-  assert.equal((t.match(/git archive --format=tar\.gz --output "\$src_(chrome|firefox)" HEAD/g) || []).length, 2, 'two source archives, both from git archive');
-  assert.doesNotMatch(t, /tar -czf "\$src_/, 'a source archive must not be a tar of the working tree (it would hold build output)');
-
-  const bundle = t.split('tar -czf "$bundle"')[1].split('\n\n')[0];
-  for (const member of ['$chromium', '$src_chrome', '$firefox', '$src_firefox']) {
-    assert.ok(bundle.includes(`"$(basename "${member}")"`), `${member} goes into the bundle`);
+  assert.match(t, /source="dist\/source\.tar\.gz"/);
+  assert.doesNotMatch(t, /source-chrome|source-firefox/);
+  assert.match(t, /export SOURCE_DATE_EPOCH="\$epoch"/);
+  assert.match(t, /stage_source "\$stage\/source" "\$epoch"/);
+  assert.match(lib, /git archive --format=tar HEAD \| tar -x -C "\$destination"/);
+  assert.match(lib, /\$destination\/\.source-date-epoch/);
+  const stage = lib.split('stage_source() {')[1];
+  assert.ok(stage.indexOf('refuse_secret_like_files') < stage.indexOf('git archive'));
+  for (const browser of ['chromium', 'firefox']) {
+    assert.ok(t.includes(`python3 scripts/verify-package.py ${browser} "$stage/source" "$${browser}" --unsigned`));
   }
-
-  const build = t.split(/^ {6}- name: /m).find((step) => step.startsWith('Build extensions and bundle tarball'));
-  const check = build.indexOf('refuse_secret_like_files');
-  assert.ok(check !== -1 && check < build.indexOf('git archive'), 'the secret-name check runs before the source archives are made');
-
-  assert.equal((t.match(/upload-artifact@/g) || []).length, 1, 'one download');
+  for (const member of ['$chromium', '$firefox', '$source']) {
+    assert.ok(t.includes(`"$(basename "${member}")"`), `${member} goes into the bundle`);
+  }
+  assert.equal((t.match(/upload-artifact@/g) || []).length, 1);
   const upload = t.split(/^ {6}- name: /m).find((step) => step.startsWith('Upload test release tarball'));
   assert.match(upload, /archive: false/);
   assert.match(upload, /retention-days: 3/);
-  assert.doesNotMatch(upload, /^\s+name:/m, 'with archive: false the artifact is named after the file, so a name would be ignored');
+  assert.doesNotMatch(upload, /^\s+name:/m);
+});
+
+test('release archive verifies payload before packaging for both browsers', () => {
+  const script = fs.readFileSync(path.join(DIR, '..', '..', 'scripts', 'make-archive.sh'), 'utf8');
+  assert.match(script, /stage_source "\$stage\/source" "\$epoch"/);
+  assert.match(script, /python3 scripts\/verify-package\.py "\$browser" "\$stage\/source"/);
+  assert.ok(script.indexOf('verify-package.py') < script.indexOf('tar --sort=name'));
 });
 
 test('Firefox signing uses the verified build commit, even if the release tag moves', () => {
@@ -166,4 +176,15 @@ test('Firefox signing uses the verified build commit, even if the release tag mo
   assert.match(sign, /EXPECTED_SHA: \$\{\{ needs\.build\.outputs\.sha \}\}/);
   assert.match(sign, /git rev-parse HEAD\)" != "\$EXPECTED_SHA"/);
   assert.doesNotMatch(sign, /refs\/tags/);
+});
+
+
+test('Firefox checks the downloaded unsigned payload before using signing secrets', () => {
+  const sign = text('firefox.yml').split(/^  sign:$/m)[1].split(/^  publish:$/m)[0];
+  const verify = 'python3 scripts/verify-package.py firefox . firefox --unsigned';
+  assert.ok(sign.indexOf(verify) > sign.indexOf('Download the built extension directory'));
+  assert.ok(sign.indexOf(verify) < sign.indexOf('Sign with Mozilla'));
+  for (const name of NAMES) {
+    assert.match(text(name), /Verified extension payloads, including the bundled full GPLv3 license, against committed source\./);
+  }
 });
