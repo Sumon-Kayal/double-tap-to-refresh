@@ -1,13 +1,7 @@
 #!/usr/bin/env python3
-"""Regenerate the PNG icons in src/icons/ (needs Pillow: pip install pillow).
-
-The glyph geometry below is the same one drawn in-page by buildIcon() in
-src/shared.js, so the toolbar icon and the floating ball always match.
-Run it with --paths to print the SVG path strings used by buildIcon().
-
-With the optional pyoxipng package (pip install pyoxipng) the PNGs come out about 40%
-smaller, which is what is committed. The pixels are identical either way; only the
-compression differs.
+"""Regenerate icons with Pillow; optional pyoxipng reduces size.
+Keep glyph geometry aligned with buildIcon() in src/shared.js.
+Use --paths to print the SVG paths. See BUILDING.md.
 """
 import io
 import math
