@@ -8,10 +8,27 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+### Documentation synchronization (2026-12-04)
+
+- I've rewritten author-facing prose in the README, specification, changelog and build guides in my own voice, while keeping technical instructions and historical verification limits intact.
+- Replaced the unverified direct Iceraven release link with the upstream releases page; the recorded tested browser version is unchanged.
+- Updated the specification to identify appearance customization and optional edge docking as implemented features.
+- Clarified main and development branch cloning in the build guides, and added troubleshooting for checksum tools and invalid build epochs.
+- No runtime source, manifests, version numbers, tests, license terms or workflow files changed in this documentation update.
+
+### Hosted Test Release verification (2026-12-04)
+
+- [Test release #9](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47205591651) completed successfully on `updated` at commit `049c1e7` (3 December UTC, 4 December IST).
+- Runner: Ubuntu 26.04.1 LTS, GitHub Actions runner 2.338.2, Node.js 22.23.5. All 85 Node tests passed, with zero failures or skips, including the Python signing-test wrapper and the new command-scoped epoch regression.
+- Both unsigned packages built successfully: Chromium ZIP (47,565 bytes) and Firefox XPI (47,639 bytes). Payload verification against committed source passed, including the bundled license.
+- The shared-source test-release bundle (218,945 bytes) was uploaded successfully. Artifact SHA-256: `80963eacfedf5d7a29cdf284eb9c5bb3414e7c944604b1fa033aaafc09889753`.
+- This run verified the CodeAnt fixes, not the later documentation-only commits. Separate release workflows, live GNU recovery, Mozilla signing and final device testing remain unverified by this run.
+
 ### Release review fixes (2026-12-04)
 
 - Preserve the actual per-browser build epoch when archiving, including command-scoped overrides, and pass the Firefox build epoch to the signing job.
 - Add regression coverage for independently overridden epochs and skip the license recovery test when both checksum utilities are unavailable.
+- Addressed both CodeAnt findings in [PR #7](https://github.com/Sumon-Kayal/double-tap-to-refresh/pull/7) with commit `049c1e7`; see the hosted verification entry above.
 
 ### Final development snapshot (2026-12-03)
 
@@ -316,7 +333,9 @@ Coverage includes settings validation and clamping, position calculations, rotat
 
 **Visual and package checks:** Screenshots were inspected for the default control, a larger transparent control, a strict-CSP page and the options page in light and dark appearance. Earlier packages were extracted into clean folders, rebuilt and compared with the shipped browser folders. Unit tests and the browser suite were run against the extracted copy.
 
-**Not verified:**
+**Not verified during the original beta development run (historical):**
+
+These limitations describe the earlier test environment, not the current testing status. For my subsequent Android device results and hosted CI verification, see [Testing status](README.md#testing-status).
 - Firefox desktop or Firefox for Android.
 - Any real Android device, including Gecko touch handling, long-press behaviour, dynamic toolbar interaction and fixed-position behaviour.
 - `web-ext lint`, AMO validation and signing.

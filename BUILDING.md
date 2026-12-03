@@ -46,6 +46,8 @@ source archives and signing. For recovery of a missing license, the optional dow
 
 ## Build
 
+The default clone below follows `main`, the integration branch. To build the latest development source instead, add `--branch updated` to the clone command. To reproduce a specific published release, check out its release tag rather than assuming either branch matches it.
+
 ```sh
 git clone https://github.com/Sumon-Kayal/double-tap-to-refresh.git
 cd double-tap-to-refresh
@@ -118,10 +120,13 @@ which is what is committed.
 | `error: the license is empty` | existing license has zero bytes | restore the complete GPLv3 text; recovery does not overwrite an existing file |
 | `error: no local license and no downloader` | local license missing and neither curl nor wget installed | install a downloader or restore the license |
 | `error: downloaded license does not match` | recovered bytes differ from the pinned SHA-256 | restore the original license manually |
+| `error: license recovery requires sha256sum or shasum` | neither checksum utility is installed | install either utility or restore the complete original license |
 | `zip: command not found` | `zip` is not installed | install it (see your system's guide) |
 | `bad substitution` in `scripts/lib.sh` | `bash` is older than 4 | install a newer `bash` (macOS: see its guide) |
 | `touch` or `tar` rejects `-d @…` or `--sort` | BSD or BusyBox tools instead of GNU ones | install GNU coreutils and tar (macOS: see its guide) |
 | `node --test tests/` says `Cannot find module` | Node 22 and newer do not expand a folder | run `node --test` with no argument |
+| `error: invalid build epoch` | the archive script received a nonnumeric epoch | unset an invalid `SOURCE_DATE_EPOCH`, rebuild the affected browser from clean source to regenerate its epoch record, then archive the rebuilt package; for an older or external package, supply its actual original epoch |
+| `error: invalid archived build epoch` | the extracted source has an invalid `.source-date-epoch` | re-extract a known-good source archive or supply its actual original `SOURCE_DATE_EPOCH` explicitly |
 | `error: the working tree has uncommitted changes` | `make-archive.sh` packs the committed source | [follow the archive recovery steps](#source-archives-signing-and-releases) |
 | `error: run this inside a git checkout that has at least one commit` | there is no git history | use a `git clone` |
 | `error: these committed files look like secrets or build output` | a committed file has a name like a key or token file | remove it from git |

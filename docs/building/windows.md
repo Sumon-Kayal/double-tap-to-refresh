@@ -22,6 +22,8 @@ Restart if Windows asks, then open **Ubuntu** from the Start menu and create a u
 Inside the Ubuntu window, follow the [Ubuntu section of the Linux guide](linux.md#ubuntu) and then
 [Build and test](linux.md#build-and-test). In short:
 
+The clone command below follows `main`, the integration branch. For the latest development source, use `git clone --branch updated https://github.com/Sumon-Kayal/double-tap-to-refresh.git` instead. To reproduce a published release, check out its release tag.
+
 ```sh
 sudo apt update
 sudo apt install git zip unzip python3 nodejs

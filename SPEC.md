@@ -198,8 +198,8 @@ Follow the principle of least privilege.
 Potential future features:
 
 - ~~Adjustable floating-button size~~ — done in revision 2.
-- Customizable button appearance.
-- Optional edge snapping.
+- ~~Customizable button appearance~~ — implemented with Dark, Light and Glass looks.
+- ~~Optional edge snapping~~ — implemented with edge docking and automatic tucking after 2.5 seconds of idle time.
 - Multiple quick actions.
 - ~~Configurable double-tap interval~~ — done in revision 2.
 - Import/export of extension preferences.

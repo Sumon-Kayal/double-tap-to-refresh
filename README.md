@@ -302,7 +302,7 @@ executable bit set. The tools you need, and the steps for each system, are in [B
 - `python3 -m unittest discover -s tests -p 'test_*.py'` runs the separate Python signing tests.
 - `tests/docs.test.js` keeps this README and the SPEC in step with the code, the manifests, the scripts and the workflows,
   so a change in one that the other does not follow fails the test.
-- The tests need `bash`, `zip`, `unzip`, `git`, GNU `tar` and `python3` (the build tests skip themselves when a required tool is missing).
+- The tests need `bash`, `zip`, `unzip`, `git`, GNU `tar` and `python3` (the build tests skip themselves when a required tool is missing). The license recovery test additionally needs either `sha256sum` or `shasum`.
 - `tests/e2e/run.js` drives the built Chromium extension in a real browser with touch emulation:
 
   ```sh
@@ -397,7 +397,8 @@ bash scripts/make-archive.sh <chromium|firefox> <development|release> <branch> <
 
 ## Testing status
 
-- **Current final development snapshot 0.1.1-beta:** I've recorded the local verification results in the final development entry in [CHANGELOG.md](CHANGELOG.md). `node --test` includes a wrapper for the separate Python signing suite; do not add their counts as independent coverage.
+- **Current final development snapshot 0.1.1-beta:** I've recorded the local verification results in the final development entry in [CHANGELOG.md](CHANGELOG.md).
+- **Hosted CI verification:** [Test release #9](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47205591651) passed on 4 December 2026 (IST; 3 December UTC) for commit `049c1e7` on `updated`. All 85 tests passed with no failures or skips on Ubuntu 26.04.1 LTS using Node.js 22.23.5. Both unsigned browser packages passed payload verification, and the test-release bundle was uploaded successfully. This run predates the subsequent documentation-only changes; it does not verify Mozilla signing, the separate release workflows or final device testing. `node --test` includes a wrapper for the separate Python signing suite; do not add their counts as independent coverage.
 - **Manual Android browser testing:** I've successfully tested Cromite, Waterfox, Iceraven and
   Fennec F-Droid. See the [Android browser testing](#android-browser-testing) matrix below.
 - **Chromium build, automated:** In an earlier development run, I used Chrome for Testing 153 with touch emulation. Single, slow and double taps, hold-and-drag, saved

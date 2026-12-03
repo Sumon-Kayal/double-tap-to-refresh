@@ -29,6 +29,8 @@ says 3.2, the line is not in effect yet.
 
 ## 3. Build and test
 
+The clone command below follows `main`, the integration branch. For the latest development source, use `git clone --branch updated https://github.com/Sumon-Kayal/double-tap-to-refresh.git` instead. To reproduce a published release, check out its release tag.
+
 ```sh
 git clone https://github.com/Sumon-Kayal/double-tap-to-refresh.git
 cd double-tap-to-refresh

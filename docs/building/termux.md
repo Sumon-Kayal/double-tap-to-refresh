@@ -21,6 +21,8 @@ Node 18 and newer.
 Work in the Termux home folder (`~`), not in shared storage such as `/sdcard` or `~/storage`: shared storage does not keep
 Unix file modes.
 
+The clone command below follows `main`, the integration branch. For the latest development source, use `git clone --branch updated https://github.com/Sumon-Kayal/double-tap-to-refresh.git` instead. To reproduce a published release, check out its release tag.
+
 ```sh
 git clone https://github.com/Sumon-Kayal/double-tap-to-refresh.git
 cd double-tap-to-refresh
