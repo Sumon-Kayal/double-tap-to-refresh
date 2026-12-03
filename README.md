@@ -420,7 +420,7 @@ bash scripts/make-archive.sh <chromium|firefox> <development|release> <branch> <
 |---|---|---|---|
 | [Cromite](https://github.com/uazo/cromite/releases/tag/v153.0.8010.37-11507ac1061b5ea227806f5e84db5a57df6ccf6a) | 153.0.8010.37 | Chromium | ✅ Passed |
 | [Waterfox](https://www.waterfox.com/releases/android/1.2.12/) | 1.2.12 (Gecko 161.0) | Firefox | ✅ Passed |
-| [Iceraven](https://github.com/fork-maintainers/iceraven-browser/releases/tag/iceraven-2.54.0) | 2.54.0 | Firefox | ✅ Passed |
+| [Iceraven](https://github.com/fork-maintainers/iceraven-browser/releases) | 2.54.0 | Firefox | ✅ Passed |
 | [Fennec F-Droid](https://www.apkmirror.com/apk/mozilla/fennec-f-droid/fennec-f-droid-161-0-0-release/) | 161.0.0 | Firefox | ✅ Passed |
 
 I tested these exact browser versions on my physical Android device. For Fennec, the release reference is from APKMirror because the available [F-Droid package index](https://f-droid.org/packages/org.mozilla.fennec_fdroid/) was older. The pass column reflects my overall test results; I haven't recorded individual case results or exact package hashes here. My recorded tests predate the final license-notice and menu-title changes, so I still need to check those UI changes on my device.
