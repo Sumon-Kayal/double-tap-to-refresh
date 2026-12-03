@@ -38,7 +38,7 @@ If you cannot test a browser or platform, say so in your pull request. A local b
 
 ## Submitting a pull request
 
-- Target `updated` unless I specify a different branch.
+- Target `main` unless I specify a different branch.
 - Push your contribution branch to your fork (`git push -u origin my-change`), then open a pull request against upstream `updated`.
 - Use the [pull request template](.github/pull_request_template.md) to describe the problem, the change and how you verified it.
 - Include screenshots for visible UI changes where useful.
