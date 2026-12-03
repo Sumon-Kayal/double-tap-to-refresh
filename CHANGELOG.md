@@ -8,6 +8,13 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+### User and contributor documentation (2026-12-04)
+
+- Streamlined the README, moved download links near the top, clarified browser-specific installation and added instructions for retrieving unsigned test artifacts.
+- Added [CONTRIBUTING.md](CONTRIBUTING.md) and [PRIVACY.md](PRIVACY.md), plus bug report, feature request and pull request templates. These GitHub templates become active through the normal repository interface after reaching the default branch.
+- Synchronized the specification, build guide, platform guides and project layout with the new documentation; clarified the fork-based contribution workflow and privacy reset controls.
+- These are documentation and community-template changes only. The previously recorded hosted CI results remain tied to the tested commit; no fresh hosted verification is claimed here.
+
 ### Documentation synchronization (2026-12-04)
 
 - I've rewritten author-facing prose in the README, specification, changelog and build guides in my own voice, while keeping technical instructions and historical verification limits intact.
@@ -394,8 +401,10 @@ Current source layout (generated folders are not tracked):
 ```text
 project/
 ├── README.md, SPEC.md, CHANGELOG.md, LICENSE.md
-├── BUILDING.md, .gitignore
+├── BUILDING.md, CONTRIBUTING.md, PRIVACY.md, .gitignore
 ├── .github/workflows/         Chromium, Firefox and test-release workflows
+├── .github/ISSUE_TEMPLATE/    bug report and feature request templates
+├── .github/pull_request_template.md
 ├── docs/building/             Linux, macOS, Windows and Termux guides
 ├── src/                       shared runtime, options UI and icons
 ├── manifests/                 chromium.json and firefox.json

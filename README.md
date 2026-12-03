@@ -283,6 +283,10 @@ scripts/            build.sh, make-archive.sh, lib.sh (shared helpers), verify-p
 tests/              node --test (needs no npm packages, python3 for packaging and signing tests)
                     tests/e2e/run.js is the optional browser test (needs Playwright)
 .github/workflows/  chromium.yml, firefox.yml, test release.yml (manual runs only)
+.github/ISSUE_TEMPLATE/  bug and feature request templates
+.github/pull_request_template.md  contribution review checklist
+CONTRIBUTING.md     contributor setup, testing and pull requests
+PRIVACY.md          permissions, local data and network behavior
 BUILDING.md         how to build, test and package it
 docs/building/      linux.md (Ubuntu, Debian, openSUSE, Arch, Fedora), macos.md, windows.md, termux.md
 chromium/           built output, load unpacked          (generated, in .gitignore)
@@ -479,7 +483,7 @@ Open an [issue][Issues-url] to discuss a problem or submit a [pull request][PR-u
 
 Before filing a report, check [Known limitations](#known-limitations) and [Testing status](#testing-status).
 
-Use the [bug report form][Issues-url] and include your browser and extension versions, operating system or Android device, installation method, reproduction steps, and expected versus actual behavior. Remove personal information from URLs, logs and screenshots.
+Use the [issue template chooser](https://github.com/Sumon-Kayal/double-tap-to-refresh/issues/new/choose) and select **Bug report**. Include your browser and extension versions, operating system or Android device, installation method, reproduction steps, and expected versus actual behavior. Remove personal information from URLs, logs and screenshots. The templates become available in the repository interface after they reach the default branch; until then, you can use the [bug report template](.github/ISSUE_TEMPLATE/bug_report.md) as a checklist.
 
 For Firefox for Android, [the troubleshooting notes](CHANGELOG.md#firefox-for-android-troubleshooting-notes) list the first places to look for each symptom.
 

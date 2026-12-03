@@ -176,7 +176,7 @@ Compatibility rules:
 
 ## 7. Permissions and Privacy
 
-Follow the principle of least privilege.
+I follow the principle of least privilege. The user-facing [privacy policy](PRIVACY.md) explains local data storage, permissions and the distinction between runtime behavior and build-time operations.
 
 - Request only permissions required for extension functionality: `storage`, and content-script access to `http://` and `https://` pages in the top frame. No `tabs`, `activeTab` or separate host permissions.
 - Avoid collecting browsing history.
@@ -205,7 +205,7 @@ Potential future features:
 - Import/export of extension preferences.
 - ~~Keeping the ball in view while the page is pinch-zoomed~~ — follows visual viewport dimensions and offsets.
 
-These enhancements should remain optional and should not compromise the simplicity of the core experience.
+These enhancements should remain optional and should not compromise the simplicity of the core experience. For proposed changes, follow [CONTRIBUTING.md](CONTRIBUTING.md) and the [feature request template](.github/ISSUE_TEMPLATE/feature_request.md).
 
 ## 10. Design Goals
 

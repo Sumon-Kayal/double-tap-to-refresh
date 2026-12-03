@@ -44,6 +44,8 @@ argument.
 For optional local license recovery, ensure `curl` or `wget` and `sha256sum` or `shasum` are installed.
 With the bundled root license present, no download is needed. See [BUILDING.md](../../BUILDING.md) for recovery behavior and troubleshooting.
 
+For contributions, follow the fork-based setup in [CONTRIBUTING.md](../../CONTRIBUTING.md). If you only need a ready-built package, see [Install](../../README.md#install) for GitHub release and test-artifact downloads.
+
 
 ## 4. Try it in a browser
 

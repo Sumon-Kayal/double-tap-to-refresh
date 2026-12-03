@@ -5,24 +5,26 @@ I welcome contributions that make refreshing webpages simpler, more reliable and
 ## Before making changes
 
 - Check [existing issues](https://github.com/Sumon-Kayal/double-tap-to-refresh/issues) and the [specification](SPEC.md).
-- Open an issue before a large feature or architectural change so we can agree on the scope.
+- Open an issue before a large feature or architectural change so we can agree on the scope. Use the [bug report](.github/ISSUE_TEMPLATE/bug_report.md) or [feature request](.github/ISSUE_TEMPLATE/feature_request.md) template as appropriate.
 - Keep fixes focused. Avoid unrelated formatting changes, unnecessary dependencies and additional permissions.
 - Work on the shared source, not the generated browser directories.
 
 ## Development setup
 
-Fork the repository, then clone your fork and base your work on the current development branch, `updated`. See [BUILDING.md](BUILDING.md) for platform-specific dependencies.
+Fork the repository, then replace `YOUR-USERNAME` with your GitHub username in the example below. Fetch the current development branch from upstream, even if your fork contains only the default branch. See [BUILDING.md](BUILDING.md) for platform-specific dependencies.
 
 ```sh
-git clone --branch updated https://github.com/Sumon-Kayal/double-tap-to-refresh.git
+git clone https://github.com/YOUR-USERNAME/double-tap-to-refresh.git
 cd double-tap-to-refresh
-git switch -c my-change
+git remote add upstream https://github.com/Sumon-Kayal/double-tap-to-refresh.git
+git fetch upstream updated
+git switch -c my-change upstream/updated
 bash scripts/build.sh
 node --test
 python3 -m unittest discover -s tests -p 'test_*.py'
 ```
 
-The clone example uses the upstream repository for local testing. Use your fork as the remote when you intend to push a contribution.
+For local testing without contributing, use the upstream clone instructions in [BUILDING.md](BUILDING.md#build).
 
 Edit `src/` for shared runtime changes and `manifests/` for browser-specific declarations. Never commit generated `chromium/`, `firefox/` or `dist/` output.
 
@@ -37,9 +39,10 @@ If you cannot test a browser or platform, say so in your pull request. A local b
 ## Submitting a pull request
 
 - Target `updated` unless I specify a different branch.
-- Describe the problem, the change and how you verified it.
+- Push your contribution branch to your fork (`git push -u origin my-change`), then open a pull request against upstream `updated`.
+- Use the [pull request template](.github/pull_request_template.md) to describe the problem, the change and how you verified it.
 - Include screenshots for visible UI changes where useful.
-- Update the relevant documentation if behavior, settings, commands or release procedures change.
+- Update the relevant documentation if behavior, settings, commands or release procedures change. If data handling or permissions change, update [PRIVACY.md](PRIVACY.md) and the specification as well.
 - Never include credentials, personal data, signing secrets or generated packages.
 
 By contributing, you agree that your contribution can be distributed under the project's [GPL-3.0-only license](LICENSE.md).

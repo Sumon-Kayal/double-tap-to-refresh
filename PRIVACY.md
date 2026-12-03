@@ -27,12 +27,12 @@ The full GPLv3 license is bundled and can be read offline. Local **development b
 
 ## Managing local data
 
-Use **Restore defaults** to restore preferences and **Reset position** to clear the saved location. The browser manages extension storage, including what happens when you uninstall it.
+Use **Restore defaults** to restore the six preferences without clearing the saved position. Use **Reset position** separately to clear the saved location and return the ball to its default spot. The browser manages extension storage, including what happens when you uninstall it. See [Settings](README.md#settings) for the controls and defaults.
 
 ## Questions
 
 For questions about this extension's privacy behavior, open an [issue](https://github.com/Sumon-Kayal/double-tap-to-refresh/issues). Do not include private page URLs, credentials or personal data in public reports.
 
-This policy describes the current source snapshot. I will update it if the extension's data handling changes.
+This policy describes the current source snapshot. I will update it if the extension's data handling changes. See the [specification](SPEC.md#7-permissions-and-privacy) for the implementation requirements and [BUILDING.md](BUILDING.md) for the separate build-time license recovery process.
 
 Return to the [README](README.md).
