@@ -32,14 +32,10 @@
 
 </div>
 
-I built Double Tap to Refresh as a small floating ball that you can park anywhere on a web page.
-**Double-tap it to reload the page. Press, hold, then drag to move it.** I designed it for Firefox on Android first,
-and it also runs on Chromium.
+I built Double Tap to Refresh to make refreshing webpages easier, especially on Android. Inspired by MIUI Quick Ball, it puts a movable refresh control within easy reach.
 
 > [!NOTE]
-> **Final development snapshot (0.1.1-beta).** I've tested the extension on Android in Cromite, Waterfox,
-> Iceraven and Fennec F-Droid, with passing results. The final snapshot includes the short GPL notice, local license recovery and the simplified browser-menu title.
-> See [Android browser testing](#android-browser-testing) for release references and test scope.
+> **Development snapshot (0.1.1-beta).** See [Testing status](#testing-status) for the latest verified build and [Android browser testing](#android-browser-testing) for my device test results.
 
 | Property | Value |
 |---|---|
@@ -49,19 +45,16 @@ and it also runs on Chromium.
 | **Network** | None at runtime. No analytics, accounts or browsing-history collection. Local builds may recover a missing license over HTTPS. |
 | **License** | [GPL-3.0-only](LICENSE.md) |
 
-I've documented the full design in [`SPEC.md`](SPEC.md), the build and testing history in [the development record](CHANGELOG.md#development-record-included-in-this-release),
-and the changes in each version in [`CHANGELOG.md`](CHANGELOG.md).
-
 ## Table of contents
 
 - [Quick start](#quick-start)
 - [Features](#features)
 - [Compatibility](#compatibility)
-- [Using it](#using-it)
 - [Install](#install)
   - [Chromium](#chromium)
   - [Firefox desktop](#firefox-desktop)
   - [Firefox for Android](#firefox-for-android)
+- [Using it](#using-it)
 - [Settings](#settings)
 - [Permissions and privacy](#permissions-and-privacy)
 - [Documentation](#documentation)
@@ -80,74 +73,51 @@ and the changes in each version in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Quick start
 
-| Browser | Do this |
-|---|---|
-| Chromium | `chrome://extensions` → **Developer mode** → **Load unpacked** → pick the `chromium/` folder. |
-| Firefox desktop | `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on** → pick `firefox/manifest.json`. |
-| Firefox for Android | Release and Beta only run signed add-ons, so read [Firefox for Android](#firefox-for-android) first. |
-
-Then open a supported HTTP(S) web page and double-tap the ball.
+1. Download a package from [GitHub Releases][Releases-url], or build both browsers with the [Test release workflow](#releases-and-automation).
+2. Follow the installation instructions for [Chromium](#chromium), [Firefox desktop](#firefox-desktop) or [Firefox for Android](#firefox-for-android).
+3. Open a normal HTTP(S) webpage and double-tap the floating ball. Press and hold (about 0.4 s) to move it.
 
 ## Features
 
-- A round refresh ball that stays above the page. A single pointer tap shows a countdown ring but does not reload.
-- Double-tap with a finger, pen or mouse to reload the current tab. Enter or Space on the focused ball works too.
-- Press and hold (about 0.4 s), then drag, with early touch movement cancelling the gesture. With a mouse you can drag at once.
-- Remembers where you put it, as a share of the screen, so it stays put after you rotate the phone or resize the window.
-- Settings with a draggable live preview: transparency, size, double-tap timing, Dark/Light/Glass looks, vibration and optional edge docking. Saved changes propagate to open pages; slider writes are debounced while dragging.
-- Optional edge docking snaps to the nearer side and tucks the ball partly off-screen after 2.5 seconds of idle time.
-- The preview reports successful double-tap timing and near misses without refreshing the settings page.
-- Isolated from the page: a closed shadow root, styled only through the CSSOM, to resist page CSS and restrictive
-  Content-Security-Policy rules.
-- Small and local: about 35 KB of script per page, no libraries, no network requests.
+- **Quick refresh:** double-tap with a finger, pen or mouse; a single pointer tap only shows a countdown ring.
+- **Movable control:** drag the ball to a convenient position, which is remembered across reloads, rotation and window resizing.
+- **Personalized appearance:** adjust size, transparency and Dark, Light or Glass styling.
+- **Interactive settings:** try gestures in a draggable live preview without refreshing the settings page.
+- **Optional docking and vibration:** tuck the ball against the edge and receive tactile feedback on supported devices.
+- **Keyboard access:** focus the ball with Tab and activate it with Enter or Space.
+- **Lightweight and private:** about 35 KB of script per page, no runtime libraries or network requests.
+
+See [Using it](#using-it) for gestures and [Settings](#settings) for configuration.
 
 ## Compatibility
 
 | Browser | Minimum | Build | Notes |
 |---|---|---|---|
-| Firefox for Android | 160 | `firefox/` | My primary target. I've tested Waterfox, Iceraven and Fennec F-Droid successfully. See [Firefox for Android](#firefox-for-android) for installing. |
+| Firefox for Android | 160 | `firefox/` | My primary target; see [installation](#firefox-for-android) and [device testing](#android-browser-testing). |
 | Firefox desktop | 160 | `firefox/` | Same build. |
 | Chromium desktop (Chrome, Edge, Brave, …) | 152 | `chromium/` | |
-| Chromium on Android | 152 | `chromium/` | Only browsers that can load Chrome extensions. I've tested Cromite. |
+| Chromium on Android | 152 | `chromium/` | Requires a browser that can load Chrome extensions; see [device testing](#android-browser-testing). |
 | Firefox Focus | — | — | Firefox Focus has no extension support. |
 
 The minimums are `strict_min_version` in `manifests/firefox.json` and `minimum_chrome_version` in
 `manifests/chromium.json`. Lowering these values alone does not establish compatibility with older browsers; test those builds separately.
-
-## Using it
-
-| You do | It does |
-|---|---|
-| Double-tap the ball | Reloads the current tab (a single pointer tap only arms the countdown ring) |
-| Press and hold ~0.4 s, then drag | Moves the ball; the ring turns blue while you drag; releasing saves the spot |
-| Open the settings | Appearance, size, transparency, timing, vibration and docking, with a live preview |
-
-Where the settings are:
-
-- **Firefox for Android:** browser menu → Extensions (or Add-ons) → Double Tap to Refresh. The action title is just the extension name; the settings page still opens, and the browser-provided gear icon is unchanged.
-- **Firefox desktop:** the toolbar button, or Add-ons → Double Tap to Refresh → Preferences.
-- **Chromium:** the toolbar button, or `chrome://extensions` → Details → Extension options.
-
-The ball is a button, so keyboard users can Tab to it and press Enter or Space; that refreshes right away.
-Firefox runs extensions in private windows only if you allow it (Add-ons → Double Tap to Refresh → Run in Private Windows).
 
 ## Install
 
 [![Download from GitHub][Download button]][Releases-url]
 [![Development builds][Actions button]][Actions-url]
 
-Get published packages from GitHub Releases when available, or build from source using the instructions below.
-For development snapshots, run the appropriate workflow in GitHub Actions; its artifacts expire after 72 hours.
-Official Firefox Release and Beta require a Mozilla-signed XPI. Some Android forks permit unsigned local installation; follow the fork’s own extension installation settings. Chromium packages are unsigned and intended to be extracted and loaded unpacked.
+Choose how to get the extension:
 
-The downloads badge above counts GitHub release-asset downloads, not unique users, installations,
-store downloads or workflow artifacts.
+| Source | When to use it |
+|---|---|
+| [GitHub Releases][Releases-url] | Published packages, when available |
+| [GitHub Actions][Actions-url] | Development builds without a local build environment |
+| [Build from source](#building-and-testing) | Local development or reproducing a specific revision |
 
-`bash scripts/build.sh` puts the packages in `dist/` (`double-tap-to-refresh-chromium-0.1.1-beta.zip` and
-`double-tap-to-refresh-firefox-0.1.1.xpi`) and the unpacked builds in `chromium/` and `firefox/`. Step-by-step instructions
-for Ubuntu, Debian, openSUSE, Arch, Fedora, macOS, Windows and Termux are in [BUILDING.md](BUILDING.md). No computer at hand?
-The [Test release workflow](#releases-and-automation) builds both on GitHub and lets you download them.
-Chromium shows the version as `0.1.1-beta`; Firefox shows `0.1.1` (see [Version numbers](#version-numbers)).
+The downloads badge counts GitHub release-asset downloads, not unique users, installations, store downloads or workflow artifacts.
+
+Chromium packages are unsigned ZIPs intended to be extracted and loaded unpacked. Firefox Release and Beta require a Mozilla-signed XPI; some Android forks permit unsigned local installation.
 
 ### Chromium
 
@@ -161,7 +131,7 @@ It stays until Firefox restarts.
 
 ### Firefox for Android
 
-Release and Beta builds only run add-ons that Mozilla has signed, so there are three routes:
+Choose one of these installation routes:
 
 #### 1. Try it without signing (temporary, gone after Firefox restarts)
 
@@ -207,6 +177,23 @@ Get it signed, then install the signed file:
 Mozilla's add-ons team says Nightly on Android can install a zipped, unsigned add-on from file
 with the same steps as route 2, so you can use the `.xpi` from `dist/` without signing. Release and Beta can't.
 
+## Using it
+
+| You do | It does |
+|---|---|
+| Double-tap the ball | Reloads the current tab (a single pointer tap only arms the countdown ring) |
+| Press and hold ~0.4 s, then drag | Moves the ball; the ring turns blue and releasing saves the spot. Early touch movement cancels the hold; a mouse can drag immediately. |
+| Tab to the ball, then press Enter or Space | Reloads immediately |
+| Open the settings | Opens the live preview and configuration controls |
+
+Where the settings are:
+
+- **Firefox for Android:** browser menu → Extensions (or Add-ons) → Double Tap to Refresh. The action title is just the extension name; the settings page still opens, and the browser-provided gear icon is unchanged.
+- **Firefox desktop:** the toolbar button, or Add-ons → Double Tap to Refresh → Preferences.
+- **Chromium:** the toolbar button, or `chrome://extensions` → Details → Extension options.
+
+For private windows in Firefox, allow the extension through Add-ons → Double Tap to Refresh → Run in Private Windows.
+
 ## Settings
 
 | Setting | Range | Default |
@@ -218,23 +205,24 @@ with the same steps as route 2, so you can use the `.xpi` from `dist/` without s
 | Vibration | On / Off (when supported) | On |
 | Dock to the edge | On / Off | Off |
 
-Settings and the ball's position live in `storage.local` on your device. Nothing is sent anywhere.
-In the options page, *Reset position* puts the ball back at its starting spot (right edge, 70 % down) and
-*Restore defaults* resets all six settings without clearing the saved position.
+**Behavior and preview**
 
-Transparency changes the disc background, not the arrow; docking additionally reduces the whole ball’s opacity
-while tucked. Glass uses backdrop blur when supported, otherwise a plain tint. Vibration uses short pulses
-(15 ms when a hold registers and 10 ms on refresh), subject to browser support and user activation. When
-docking is enabled, a dropped ball snaps to the nearer side, starts tucked on a new page, and tucks again
-after 2.5 seconds of idle time. Touch, mouse hover or focus wakes it.
+- Glass uses backdrop blur when supported, otherwise a plain tint.
+- Vibration uses short pulses (15 ms for a hold, 10 ms for refresh), subject to browser support and user activation.
+- Edge docking snaps to the nearer side, starts tucked on a new page, and tucks again after 2.5 seconds of idle time. Tucking also reduces opacity. Touch, mouse hover or focus wakes the ball.
+- The preview reports successful double-tap timing and near misses. Saved settings propagate to open pages; slider writes are debounced while dragging.
+
+**Reset controls**
+
+- *Reset position* returns the ball to its starting spot (right edge, 70 % down).
+- *Restore defaults* resets all six settings without clearing the saved position.
 
 ## Permissions and privacy
 
-- Permission: `storage`. The script runs on `http://` and `https://` pages in the top frame only.
-- No external network requests, analytics or browsing-history collection by the extension. The options page shows a static copyright and GPLv3 notice and links to the bundled full license. Firefox gets `data_collection_permissions: none`.
-- The ball sits in a closed shadow root and is styled only through the CSSOM, to resist page CSS and restrictive
-  Content-Security-Policy rules.
-- No third-party code is included in the extension.
+- The only requested permission is `storage`. Settings and position are kept on your device in `storage.local`.
+- The extension runs on HTTP(S) pages in the top frame only. It makes no external network requests and collects no analytics, accounts or browsing history. Firefox gets `data_collection_permissions: none`.
+- The ball uses a closed shadow root and CSSOM styling to resist page CSS and restrictive Content-Security-Policy rules.
+- I use no third-party runtime code. The [license notice](#license) and full bundled GPLv3 text are available offline.
 
 ## Documentation
 
@@ -243,9 +231,7 @@ after 2.5 seconds of idle time. Touch, mouse hover or focus wakes it.
 | [Specification](SPEC.md) | Design, gestures, architecture and planned features |
 | [Build guide](BUILDING.md) | Complete build, test, packaging, signing and troubleshooting guide |
 | [Linux](docs/building/linux.md) · [macOS](docs/building/macos.md) · [Windows](docs/building/windows.md) · [Termux](docs/building/termux.md) | Platform-specific setup |
-| [Changelog](CHANGELOG.md) | Release history and development record |
-| [Permissions and privacy](#permissions-and-privacy) | Data handling and browser permissions |
-| [Releases and automation](#releases-and-automation) | GitHub workflows and Mozilla signing |
+| [Changelog](CHANGELOG.md) | Release history and [development record](CHANGELOG.md#development-record-included-in-this-release) |
 | [License](LICENSE.md) | GPL-3.0-only license text |
 
 ## Built with
@@ -264,8 +250,7 @@ after 2.5 seconds of idle time. Touch, mouse hover or focus wakes it.
 [![GitHub Actions][Actions]][Actions-url]
 
 I built the extension with vanilla JavaScript, HTML and CSS using native WebExtensions APIs.
-No runtime frameworks, third-party libraries or network services are required. Playwright is optional
-and used for browser tests only; Node.js and Python are development tools.
+Playwright is optional and used for browser tests only; Node.js and Python are development tools.
 
 ## Building and testing
 
@@ -285,16 +270,27 @@ BUILDING.md         how to build, test and package it
 docs/building/      linux.md (Ubuntu, Debian, openSUSE, Arch, Fedora), macos.md, windows.md, termux.md
 chromium/           built output, load unpacked          (generated, in .gitignore)
 firefox/            built output, load or package        (generated, in .gitignore)
-dist/               zip and unsigned xpi of the builds   (generated, in .gitignore)
+dist/               zip, unsigned xpi and build epoch records (generated, in .gitignore)
 LICENSE.md          GNU General Public License, version 3 (saved as LICENSE.txt in every build)
 CHANGELOG.md        what changed in each version
 ```
 
-`bash scripts/build.sh [chromium|firefox|all]` rebuilds `chromium/`, `firefox/` and `dist/` from `src/`, `manifests/` and
-`LICENSE.md`, which each build gets as `LICENSE.txt`. The same source, build epoch and toolchain give byte-identical unsigned packages. Never edit `chromium/` or
-`firefox/` by hand; the next build overwrites them. They are generated and listed in `.gitignore`; if an older commit already
-tracks them, run `git rm -r --cached chromium firefox` once. Run the scripts with `bash`, because a fresh clone may not have the
-executable bit set. The tools you need, and the steps for each system, are in [BUILDING.md](BUILDING.md).
+**Local build**
+
+```sh
+bash scripts/build.sh [chromium|firefox|all]
+```
+
+Omit the argument to build both browsers. The generated directories are `chromium/`, `firefox/` and `dist/`. Current packages:
+
+| Browser | Package in `dist/` |
+|---|---|
+| Chromium | `double-tap-to-refresh-chromium-0.1.1-beta.zip` |
+| Firefox | `double-tap-to-refresh-firefox-0.1.1.xpi` (unsigned) |
+
+Never edit the generated browser folders by hand; the next build overwrites them. They are ignored by Git. If an older commit already tracks them, run `git rm -r --cached chromium firefox` once. Run the scripts with `bash` because a fresh clone may not have the executable bit set. See [BUILDING.md](BUILDING.md) for dependencies and platform setup.
+
+**Tests and development tools**
 
 - `node --test` (no folder argument; checked on Node 18, 20, 22 and 24) runs the unit tests (settings and position maths),
   checks that the two manifests agree, ask for nothing extra and carry a valid version, and checks the build scripts, the
@@ -317,11 +313,9 @@ executable bit set. The tools you need, and the steps for each system, are in [B
 Both manifests carry `"version": "0.1.1"`, the number the browsers compare. It must be one to four numbers separated by dots:
 addons.mozilla.org accepts nothing else, and Chromium wants plain numbers too. A suffix such as `-beta` therefore can't go in `version`.
 
-The beta label is `"version_name": "0.1.1-beta"` in `manifests/chromium.json`, which Chromium shows on its extensions page.
-Firefox has no such field here, so it shows `0.1.1`. `build.sh` names each file in `dist/` after its own manifest's label
-(`0.1.1-beta` for Chromium, `0.1.1` for Firefox), and `node --test` checks both rules.
+Chromium shows the version as `0.1.1-beta`; Firefox shows `0.1.1`. The beta label comes from `"version_name": "0.1.1-beta"` in `manifests/chromium.json`; Firefox has no corresponding field here. `build.sh` names each package using its manifest label, and `node --test` checks both rules.
 
-To cut a release:
+**Release checklist**
 
 1. Set `version` in both manifests and `version_name` in the Chromium manifest.
 2. Update this README's version table, displayed browser versions, package names and other version references to match
@@ -333,9 +327,7 @@ To cut a release:
 
 ## Releases and automation
 
-Three workflows in `.github/workflows/` build the extensions on GitHub. They run **only when you start them by hand**
-(Actions, pick the workflow, *Run workflow*); nothing runs on a push or a pull request. All three start with `node --test`
-and build with `scripts/build.sh`. With the same source, epoch and toolchain, the unsigned packages match a local build; Mozilla signing adds its own signature files.
+I use three manual workflows in `.github/workflows/`. Open **Actions → workflow → Run workflow** to start one. Nothing runs on a push or pull request. Each runs `node --test` and builds with `scripts/build.sh`.
 
 | Workflow | Use it for | Result |
 |---|---|---|
@@ -361,31 +353,33 @@ firefox-main-release-0.1.1.tar.gz
 └── source/      the committed files of that exact revision, plus .source-date-epoch
 ```
 
-**Signing.** Firefox build is three jobs: *Test, build and lint* (no secrets), *Sign and pack* (the only job that can read
+### Firefox signing
+
+Firefox build is three jobs: *Test, build and lint* (no secrets), *Sign and pack* (the only job that can read
 the secrets) and, for a release, *Add to the GitHub Release* (the only job that can write to the repository). The first job
 hands the built `firefox/` folder to the signing job as a one-day artifact, and the signing job checks out the same commit,
 so a tag that moves in between cannot change what is signed. The downloaded directory is verified against that commit, including its complete license, before the signing credentials are used. Signing is as an unlisted add-on. Add two repository secrets
 (Settings, Secrets and variables, Actions): `WEB_EXT_API_KEY` and `WEB_EXT_API_SECRET`, the JWT issuer and JWT secret from
-<https://addons.mozilla.org/developers/addon/api/key/>. Only the signing step can read them; the Chromium workflow and the
-test release use no secrets.
+<https://addons.mozilla.org/developers/addon/api/key/>. The Chromium workflow and Test release use no Mozilla signing secrets.
 
 Mozilla signs each version number only once. Before submitting, `scripts/resume-firefox-signing.py` asks Mozilla whether this
 version already exists. If it does and its files are identical to this build (Mozilla's own signature files aside), the run
 reuses that submission and waits for approval if it is still pending, so an identical retry works. If the files differ, the run
 stops and asks you to raise `version` in both manifests; do that whenever the contents change, development builds included.
-The Chromium zip is not signed.
+### Package integrity and reproducibility
 
-**Safety.** Every action is pinned to a commit SHA. Only the signing step can read the Mozilla keys, and only the short
-release job can write to the repository (it just adds files to the release). The typed tag goes through an environment
+Every action is pinned to a commit SHA. The workflow isolates Mozilla credentials in the signing step and repository write access in the release job. The typed tag goes through an environment
 variable and is validated first. A source archive comes from `git archive`, so it holds exactly the committed files of that
 revision. Before any archive is made, the scripts stop if a committed file's name looks like a key, a token, a credentials
 file or an environment file (the list is `secret_like_files` in `scripts/lib.sh`); this is a filename heuristic, not a content-based secret scan. All three workflows check package payloads against committed source using `scripts/verify-package.py`. Only known Mozilla signature entries are permitted as additional files in signed Firefox packages; this is not cryptographic signature verification.
 `node --test` checks these rules (`tests/workflows.test.js`, `tests/build.test.js`).
 
-The packages are reproducible: files carry the selected build epoch, are sorted and have fixed permissions, so the same
-source, build epoch and toolchain give reproducible unsigned `.zip` and `.xpi` files. Archive reproducibility also
-requires an identical input package; Mozilla-generated signatures are not controlled by the local build. Each successful build records its epoch in `dist/.build-epoch-<browser>`; `make-archive.sh` uses that record unless `SOURCE_DATE_EPOCH` is explicitly set. For a package from another build, supply its original epoch explicitly. The Firefox workflow passes its build epoch to the signing job. An archive has no git history, so `make-archive.sh` keeps the build
-time in `source/.source-date-epoch`; the test release also preserves it at the root of `source.tar.gz`. Building from the unpacked source reads it and reproduces the unsigned packages with the same toolchain.
+**Reproducible builds:** the same source, build epoch and toolchain give byte-identical unsigned packages because files are sorted and use fixed permissions and timestamps. Reproducing an archive also requires an identical input package; Mozilla signatures are not controlled by the local build.
+
+- Each build records its epoch in `dist/.build-epoch-<browser>`.
+- `make-archive.sh` uses that record unless you explicitly set `SOURCE_DATE_EPOCH`. For packages from another build, supply their original epoch.
+- The Firefox workflow passes the epoch to the signing job.
+- Source archives retain the epoch in `source/.source-date-epoch` (at the root of `source.tar.gz` for Test release), allowing unsigned rebuilds with the same toolchain.
 
 To make the same archive by hand, commit your changes (`make-archive.sh` refuses to run with uncommitted changes, so the
 package payload is checked against the committed source), then run:
@@ -397,19 +391,20 @@ bash scripts/make-archive.sh <chromium|firefox> <development|release> <branch> <
 
 ## Testing status
 
-- **Current final development snapshot 0.1.1-beta:** I've recorded the local verification results in the final development entry in [CHANGELOG.md](CHANGELOG.md).
-- **Hosted CI verification:** [Test release #9](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47205591651) passed on 4 December 2026 (IST; 3 December UTC) for commit `049c1e7` on `updated`. All 85 tests passed with no failures or skips on Ubuntu 26.04.1 LTS using Node.js 22.23.5. Both unsigned browser packages passed payload verification, and the test-release bundle was uploaded successfully. This run predates the subsequent documentation-only changes; it does not verify Mozilla signing, the separate release workflows or final device testing. `node --test` includes a wrapper for the separate Python signing suite; do not add their counts as independent coverage.
-- **Manual Android browser testing:** I've successfully tested Cromite, Waterfox, Iceraven and
-  Fennec F-Droid. See the [Android browser testing](#android-browser-testing) matrix below.
-- **Chromium build, automated:** In an earlier development run, I used Chrome for Testing 153 with touch emulation. Single, slow and double taps, hold-and-drag, saved
-  position, rotation, live settings, a strict-CSP page, keyboard activation, the options page, and both reload fallbacks
-  were covered. I haven't run the current suite (38 browser checks) against
-  this merged revision.
-- **Firefox build:** the manifest follows MDN (event-page background, `gecko_android`, `data_collection_permissions`) and the workflow runs
-  `web-ext lint` with warnings treated as errors. I recorded an earlier successful lint run; I haven't rerun lint or signing
-  for this build-system stabilization. I don't yet have test results for Mozilla's own
-  Firefox builds, on Android or on the desktop. If something misbehaves, the touch gestures in `src/shared.js` are the first
-  place to look.
+| Check | Latest recorded result |
+|---|---|
+| Hosted Test release #9 | 85 passed, 0 failed, 0 skipped |
+| Chromium and Firefox unsigned packages | Built and payload-verified |
+| Shared source archive and test bundle | Successfully uploaded |
+| Android browser testing | Four browsers passed earlier device checks; see below |
+| Chromium browser end-to-end suite | Earlier development run; latest revision not rerun |
+| Mozilla lint and signing | Earlier lint success; not rerun for this stabilization |
+
+[Hosted CI run #9](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47205591651) tested commit `049c1e7` on `updated` on 4 December 2026 (IST; 3 December UTC), using Ubuntu 26.04.1 LTS and Node.js 22.23.5. It predates later documentation-only commits. The 85 tests include the Python signing-test wrapper; do not count its tests again as independent coverage.
+
+I used Chrome for Testing 153 with touch emulation in an earlier development run covering single, slow and double taps, hold-and-drag, position persistence, rotation, live settings, strict CSP, keyboard activation, options controls and both reload fallbacks. I haven't rerun the current suite (38 browser checks) against this merged revision.
+
+I don't yet have test results for Mozilla's own Firefox desktop or Android builds. Separate release workflows, Mozilla signing and final device testing remain unverified by Test release #9. See [CHANGELOG.md](CHANGELOG.md) for the full verification history.
 
 ### Android browser testing
 
@@ -424,7 +419,7 @@ bash scripts/make-archive.sh <chromium|firefox> <development|release> <branch> <
 | [Iceraven](https://github.com/fork-maintainers/iceraven-browser/releases) | 2.54.0 | Firefox | ✅ Passed |
 | [Fennec F-Droid](https://www.apkmirror.com/apk/mozilla/fennec-f-droid/fennec-f-droid-161-0-0-release/) | 161.0.0 | Firefox | ✅ Passed |
 
-I tested these exact browser versions on my physical Android device. For Fennec, the release reference is from APKMirror because the available [F-Droid package index](https://f-droid.org/packages/org.mozilla.fennec_fdroid/) was older. The pass column reflects my overall test results; I haven't recorded individual case results or exact package hashes here. My recorded tests predate the final license-notice and menu-title changes, so I still need to check those UI changes on my device.
+The pass column reflects my overall physical-device test results; individual cases and exact package hashes are not recorded. These tests predate the final license-notice and menu-title changes, which still need a device check. The Fennec release reference is from APKMirror because the available [F-Droid package index](https://f-droid.org/packages/org.mozilla.fennec_fdroid/) was older.
 
 #### Manual regression checklist
 
@@ -453,7 +448,6 @@ These checks complement the automated tests; they do not imply coverage of every
 - Firefox lets you revoke an add-on's site access. If the ball disappears everywhere, check Add-ons → Double Tap to Refresh →
   Permissions. Keep the match patterns the same in updates: Firefox does not show newly requested host permissions on update.
 - I haven't tested screen-reader activation (for example TalkBack's double-tap).
-- The add-on ID in `manifests/firefox.json` (`double-tap-to-refresh@sumon-kayal`) becomes permanent with the first Mozilla signing.
 - Not in this version: other quick actions (including cache clearing), import/export of settings (see `SPEC.md` §9).
 
 ## Contributing
@@ -493,8 +487,9 @@ See [`CHANGELOG.md`](CHANGELOG.md). The current version, **0.1.1-beta**, is the 
 ## License
 
 I release Double Tap to Refresh as free software under the GNU General Public License, version 3 only (`GPL-3.0-only`).
-The full text is in [`LICENSE.md`](LICENSE.md). Every package built by `scripts/build.sh` includes a copy as `LICENSE.txt`, which the
-options page links to below the short license notice. The complete license is available offline. Local builds can recover a missing license from GNU over HTTPS, verify its SHA-256 against the original and save it as `LICENSE.md`. Failed recovery or an empty license aborts the build; GitHub Actions still requires the committed license. Release packaging checks the bundled text against the source. The Firefox signing job also checks the downloaded unsigned directory before using Mozilla signing credentials. The extension JavaScript, HTML and CSS source files carry an SPDX header (`GPL-3.0-only`).
+The full text is in [`LICENSE.md`](LICENSE.md). Every package includes it as `LICENSE.txt`, linked from the short notice on the options page and readable offline. JavaScript, HTML and CSS source files carry the `GPL-3.0-only` SPDX header.
+
+Local builds can recover a missing license over HTTPS from GNU only after verifying its SHA-256 against the original. Failed recovery or an empty license aborts the build; GitHub Actions requires the committed license. See [BUILDING.md](BUILDING.md) for recovery instructions and [package integrity](#package-integrity-and-reproducibility) for verification.
 
 ```text
 Copyright (C) 2026 Sumon Kayal
