@@ -124,7 +124,7 @@ I use Manifest V3 with the WebExtensions API on both browser families.
 | Options page | Preferences with a live preview, opened in a tab. |
 | Storage API | `storage.local`, keys `settings` and `position`. |
 
-I build both browser variants from one source: `src/` is copied next to the right manifest by `scripts/build.sh`, which also saves the complete, unchanged license as `LICENSE.txt` in each build. A local build may recover a missing license from GNU over HTTPS only if the download matches the original license SHA-256. Failed recovery and existing empty licenses must fail the build. GitHub Actions must fail on missing licenses without downloading a replacement. CI verifies the packaged license and options page against source, including the unsigned Firefox directory before signing.
+Both browser variants share one source: `src/` is copied next to the right manifest by `scripts/build.sh`, which also saves the complete, unchanged license as `LICENSE.txt` in each build. A local build may recover a missing license from GNU over HTTPS only if the download matches the original license SHA-256. Failed recovery and existing empty licenses must fail the build. GitHub Actions must fail on missing licenses without downloading a replacement. CI verifies the packaged license and options page against source, including the unsigned Firefox directory before signing.
 
 ### 6.2 APIs
 

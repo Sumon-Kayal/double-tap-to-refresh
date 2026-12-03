@@ -1,13 +1,14 @@
-## Summary
+# Summary
 
 What problem does this change solve?
 
 ## Verification
 
-- [ ] I ran `node --test`, or explained why I could not.
-- [ ] I tested affected browser behavior, or noted what remains untested.
-- [ ] I updated relevant documentation and regression tests where needed.
-- [ ] I excluded generated packages, unrelated edits and secrets.
+- [ ] The PR base matches the integration branch used for development, or this is an integration-cycle PR targeting `main`.
+- [ ] Ran `node --test`, or explained why it could not run.
+- [ ] Tested affected browser behavior, or noted what remains untested.
+- [ ] Updated relevant documentation and regression tests where needed.
+- [ ] Excluded generated packages, unrelated edits and secrets.
 
 ## Test results and limitations
 

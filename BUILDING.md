@@ -46,7 +46,7 @@ source archives and signing. For recovery of a missing license, the optional dow
 
 ## Build
 
-The default clone below follows `main`, the integration branch. To build the latest development source instead, add `--branch updated` to the clone command. To reproduce a specific published release, check out its release tag rather than assuming either branch matches it.
+The default clone below follows `main`. To build development source, add `--branch BRANCH_NAME` to the clone command, replacing `BRANCH_NAME` with the active integration branch or the sub-branch you want to test. See [Branching workflow](CONTRIBUTING.md#branching-workflow) for how integration branches rotate. To reproduce a published release, check out its release tag.
 
 ```sh
 git clone https://github.com/Sumon-Kayal/double-tap-to-refresh.git

@@ -8,6 +8,13 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+### Documentation review and branch workflow (2026-12-04)
+
+- Addressed both actionable CodeRabbit findings in [PR #7](https://github.com/Sumon-Kayal/double-tap-to-refresh/pull/7): clarified downloaded Firefox XPI extraction for temporary testing and aligned contribution branch bases with their PR targets.
+- Documented the sequential integration branches (`update`, `updatea` through `updatez`, `updateaa` onward), arbitrary sub-branch names and integration PRs targeting `main`.
+- Kept default local builds on `main`, made development branch selection reusable, and switched permanent CI badges to `main`. Historical verification records retain their actual branch names.
+- Fixed the reported Markdown heading and checklist formatting. No runtime, manifest, workflow or license changes.
+
 ### User and contributor documentation (2026-12-04)
 
 - Streamlined the README, moved download links near the top, clarified browser-specific installation and added instructions for retrieving unsigned test artifacts.
@@ -276,7 +283,7 @@ A separate suspicion that the background's missing response caused the duplicate
 
 **Page isolation and styling.** The control is mounted in a closed Shadow DOM. Styling uses CSSOM operations rather than a `<style>` element or inline style attribute. The host is reset and styled defensively. The icon is constructed with SVG DOM methods rather than `innerHTML`.
 
-I have a Chromium check of this approach on a page using `style-src 'none'`. I have not verified Firefox behaviour.
+I checked this approach in Chromium on a page using `style-src 'none'`; Firefox behaviour remained unverified at this stage.
 
 **Pointer-event gesture model.**
 - A tap must finish within 380 ms and move no more than 10 px.

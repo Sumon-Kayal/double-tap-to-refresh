@@ -49,7 +49,7 @@ sudo dnf install git zip unzip python3 nodejs
 
 ## Build and test
 
-The clone command below follows `main`, the integration branch. For the latest development source, use `git clone --branch updated https://github.com/Sumon-Kayal/double-tap-to-refresh.git` instead. To reproduce a published release, check out its release tag.
+The clone command below follows `main`. To build another branch, add `--branch BRANCH_NAME`, replacing `BRANCH_NAME` with the branch you want to test. See [Branching workflow](../../CONTRIBUTING.md#branching-workflow) for the active integration cycle. To reproduce a published release, check out its release tag.
 
 ```sh
 git clone https://github.com/Sumon-Kayal/double-tap-to-refresh.git

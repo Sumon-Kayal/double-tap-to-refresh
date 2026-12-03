@@ -81,7 +81,7 @@ Choose the package for your browser, then follow the matching installation instr
 | Browser | Package | Installation |
 |---|---|---|
 | Chromium desktop or compatible Android fork | ZIP | [Extract and load unpacked](#chromium) |
-| Firefox desktop | XPI | [Temporary installation for testing](#firefox-desktop) |
+| Firefox desktop | XPI | [Extract for temporary testing, or install a signed XPI](#firefox-desktop) |
 | Firefox for Android | XPI | [Signed, temporary or fork-specific installation](#firefox-for-android) |
 
 Get packages from [GitHub Releases][Releases-url] when available, or use [Test release](#releases-and-automation) for unsigned development builds. Open a normal HTTP(S) webpage and double-tap the floating ball. Press and hold (about 0.4 s) to move it.
@@ -139,8 +139,16 @@ Open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked**
 
 ### Firefox desktop
 
-Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and pick `firefox/manifest.json`.
-It stays until Firefox restarts.
+For temporary testing, use the generated `firefox/` directory if you built from source. If you downloaded an unsigned XPI instead, extract it into a new, empty folder named `firefox`. The XPI is a ZIP archive; for example, run the following from the directory containing the downloaded test package:
+
+```sh
+mkdir firefox
+unzip double-tap-to-refresh-firefox-0.1.1.xpi -d firefox
+```
+
+Use the actual downloaded filename if it differs. Extract only into an empty folder, with `manifest.json` directly inside `firefox/`. A graphical archive manager can do the same (rename a copy to `.zip` if necessary).
+
+Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and pick `firefox/manifest.json`. The temporary add-on stays until Firefox restarts. For permanent installation of an already signed XPI, use Add-ons → Extensions → gear menu → Install Add-on From File, without extracting the signed package. See [Mozilla's temporary installation guide](https://extensionworkshop.com/documentation/develop/temporary-installation-in-firefox/).
 
 ### Firefox for Android
 
@@ -148,7 +156,7 @@ For an Android fork that permits unsigned local add-ons, use the fork's own inst
 
 #### 1. Try it without signing (temporary, gone after Firefox restarts)
 
-Uses `web-ext` over `adb`:
+Uses `web-ext` over `adb`. On the development computer, build the Firefox variant from source or extract the downloaded unsigned XPI into `firefox/` as described in [Firefox desktop](#firefox-desktop). The `--source-dir=firefox` argument requires that unpacked directory, not the XPI file. See [Mozilla's Android development guide](https://extensionworkshop.com/documentation/develop/developing-extensions-for-firefox-for-android/).
 
 1. Android: turn on *Developer options → USB debugging* (or *Wireless debugging*).
 2. Firefox: *Settings → Remote debugging via USB* on.
@@ -175,7 +183,7 @@ Get it signed, then install the signed file:
 
 1. The add-on ID in `manifests/firefox.json` (`double-tap-to-refresh@sumon-kayal`) becomes permanent with the first
    signing, so change it now if you want a different one.
-2. `bash scripts/build.sh firefox`, then
+2. If building from source, run `bash scripts/build.sh firefox`; if using a downloaded unsigned XPI, unpack it as described in [Firefox desktop](#firefox-desktop). From the directory containing `firefox/`, run
    `web-ext sign --channel=unlisted --source-dir=firefox --api-key=<key> --api-secret=<secret>`
    (keys come from your addons.mozilla.org developer account). This writes a signed `.xpi` to `web-ext-artifacts/`.
    The [Firefox build workflow](#releases-and-automation) does the same on GitHub, with the keys stored as secrets.
@@ -183,12 +191,12 @@ Get it signed, then install the signed file:
    Settings, copy or download the XPI from your computer to your phone, and choose **Install extension from file**. (Mozilla's bug tracker says that option needs Android 10 or newer.)
 
 > [!IMPORTANT]
-> The `.xpi` that `build.sh` puts in `dist/` is **not signed**, so release Firefox rejects it as it is.
+> The `.xpi` from `build.sh` or Test release is **not signed**. Normal permanent installation in Release and Beta Firefox requires a Mozilla-signed XPI; use a signed file unchanged.
 
 #### 3. Firefox Nightly
 
 Mozilla's add-ons team says Nightly on Android can install a zipped, unsigned add-on from file
-with the same steps as route 2, so you can use the `.xpi` from `dist/` without signing. Release and Beta can't.
+using the device installation steps in route 2, without the signing commands. Select the original unsigned `.xpi` from `dist/` or Test release; do not extract it for this route. Release and Beta require signing for normal permanent installation.
 
 ## Using it
 
@@ -356,7 +364,7 @@ I use three manual workflows in `.github/workflows/`. Open **Actions → workflo
 | **Chromium build** (`chromium.yml`) | Development and release builds | `chromium-<branch>-<mode>-<version>.tar.gz` |
 | **Firefox build** (`firefox.yml`) | Development and release builds, signed by Mozilla | `firefox-<branch>-<mode>-<version>.tar.gz` |
 
-The branch always comes from *Use workflow from*. Chromium build and Firefox build take one optional input, **tag**:
+The branch always comes from *Use workflow from*. Select `main` for integrated source or the branch you want to test. The status badges track `main`; open the workflow run history for other branches. Chromium build and Firefox build take one optional input, **tag**:
 
 - **Tag empty: development build.** Builds that branch. The archive is the artifact `Chromium-Development` or
   `Firefox-Development` and is deleted after 72 hours. No release is touched.
@@ -387,6 +395,7 @@ Mozilla signs each version number only once. Before submitting, `scripts/resume-
 version already exists. If it does and its files are identical to this build (Mozilla's own signature files aside), the run
 reuses that submission and waits for approval if it is still pending, so an identical retry works. If the files differ, the run
 stops and asks you to raise `version` in both manifests; do that whenever the contents change, development builds included.
+
 ### Package integrity and reproducibility
 
 Every action is pinned to a commit SHA. The workflow isolates Mozilla credentials in the signing step and repository write access in the release job. The typed tag goes through an environment
@@ -425,7 +434,7 @@ bash scripts/make-archive.sh <chromium|firefox> <development|release> <branch> <
 
 I used Chrome for Testing 153 with touch emulation in an earlier development run covering single, slow and double taps, hold-and-drag, position persistence, rotation, live settings, strict CSP, keyboard activation, options controls and both reload fallbacks. I haven't rerun the current suite (38 browser checks) against this merged revision.
 
-I don't yet have test results for Mozilla's own Firefox desktop or Android builds. Separate release workflows, Mozilla signing and final device testing remain unverified by Test release #9. See [CHANGELOG.md](CHANGELOG.md) for the full verification history.
+Test results for Mozilla's own Firefox desktop and Android builds are still unavailable. Separate release workflows, Mozilla signing and final device testing remain unverified by Test release #9. See [CHANGELOG.md](CHANGELOG.md) for the full verification history.
 
 ### Android browser testing
 
@@ -473,7 +482,7 @@ These checks complement the automated tests; they do not imply coverage of every
 
 ## Contributing
 
-I welcome bug fixes, accessibility improvements, browser compatibility reports and feature ideas. Start with [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup, testing checklist and pull request guidance.
+I welcome bug fixes, accessibility improvements, browser compatibility reports and feature ideas. Start with [CONTRIBUTING.md](CONTRIBUTING.md) for the [rotating integration-branch workflow](CONTRIBUTING.md#branching-workflow), development setup, testing and pull request guidance.
 
 Open an [issue][Issues-url] to discuss a problem or submit a [pull request][PR-url] with focused changes and test results.
 
@@ -529,11 +538,11 @@ program. If not, see <https://www.gnu.org/licenses/>.
 [Stars-url]: https://github.com/Sumon-Kayal/double-tap-to-refresh/stargazers
 [Forks]: https://img.shields.io/github/forks/Sumon-Kayal/double-tap-to-refresh?style=flat&logo=github
 [Forks-url]: https://github.com/Sumon-Kayal/double-tap-to-refresh/forks
-[Test build]: https://img.shields.io/github/actions/workflow/status/Sumon-Kayal/double-tap-to-refresh/test%20release.yml?branch=updated&style=flat&label=test%20release
+[Test build]: https://img.shields.io/github/actions/workflow/status/Sumon-Kayal/double-tap-to-refresh/test%20release.yml?branch=main&style=flat&label=test%20release
 [Test build-url]: https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/workflows/test%20release.yml
-[Chromium build]: https://img.shields.io/github/actions/workflow/status/Sumon-Kayal/double-tap-to-refresh/chromium.yml?branch=updated&style=flat&label=Chromium%20build
+[Chromium build]: https://img.shields.io/github/actions/workflow/status/Sumon-Kayal/double-tap-to-refresh/chromium.yml?branch=main&style=flat&label=Chromium%20build
 [Chromium build-url]: https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/workflows/chromium.yml
-[Firefox build]: https://img.shields.io/github/actions/workflow/status/Sumon-Kayal/double-tap-to-refresh/firefox.yml?branch=updated&style=flat&label=Firefox%20build
+[Firefox build]: https://img.shields.io/github/actions/workflow/status/Sumon-Kayal/double-tap-to-refresh/firefox.yml?branch=main&style=flat&label=Firefox%20build
 [Firefox build-url]: https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/workflows/firefox.yml
 [Firefox]: https://img.shields.io/badge/Firefox-160%2B-FF7139?style=flat&logo=firefoxbrowser&logoColor=white
 [Firefox-url]: https://www.mozilla.org/firefox/

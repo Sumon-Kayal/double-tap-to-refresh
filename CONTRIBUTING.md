@@ -9,16 +9,34 @@ I welcome contributions that make refreshing webpages simpler, more reliable and
 - Keep fixes focused. Avoid unrelated formatting changes, unnecessary dependencies and additional permissions.
 - Work on the shared source, not the generated browser directories.
 
+## Branching workflow
+
+I use sequential alphabetical integration branches, independent of extension version numbers. `main` is the default branch for integrated changes. Each integration cycle has a branch named `update` followed, in later cycles, by an alphabetical suffix:
+
+```text
+update → updatea → updateb → … → updatez
+       → updateaa → updateab → … → updateaz
+       → updateba → … → updatezz → updateaaa → …
+```
+
+- Start each new integration cycle from the current `main`.
+- Create feature, fix or experiment branches from the active integration branch. Their names can be chosen freely.
+- Submit sub-branch pull requests to that same integration branch, not directly to `main`.
+- Once the cycle is ready, review and test the integration branch, then merge it into `main` through its own pull request.
+- Use the next alphabetical integration branch for the following cycle. Use release tags to reproduce published builds.
+
+Find the active integration branch in the [open pull requests](https://github.com/Sumon-Kayal/double-tap-to-refresh/pulls) targeting `main`, or ask me if no integration pull request is open or the active cycle is unclear. Do not assume that a particular suffix is permanent.
+
 ## Development setup
 
-Fork the repository, then replace `YOUR-USERNAME` with your GitHub username in the example below. Fetch the current development branch from upstream, even if your fork contains only the default branch. See [BUILDING.md](BUILDING.md) for platform-specific dependencies.
+Fork the repository, replace `YOUR-USERNAME` with your GitHub username, and enter the active integration branch when prompted. Fetch it from upstream even if your fork contains only the default branch. See [BUILDING.md](BUILDING.md) for platform-specific dependencies.
 
 ```sh
 git clone https://github.com/YOUR-USERNAME/double-tap-to-refresh.git
 cd double-tap-to-refresh
 git remote add upstream https://github.com/Sumon-Kayal/double-tap-to-refresh.git
-git fetch upstream updated
-git switch -c my-change upstream/updated
+read -r -p 'Active integration branch: ' integration_branch
+git fetch upstream "refs/heads/$integration_branch" && git switch -c my-change FETCH_HEAD
 bash scripts/build.sh
 node --test
 python3 -m unittest discover -s tests -p 'test_*.py'
@@ -38,8 +56,8 @@ If you cannot test a browser or platform, say so in your pull request. A local b
 
 ## Submitting a pull request
 
-- Target `main` unless I specify a different branch.
-- Push your contribution branch to your fork (`git push -u origin my-change`), then open a pull request against upstream `main`.
+- Push your contribution branch to your fork (`git push -u origin my-change`), then select the same upstream integration branch you fetched during setup as the PR base. Only the integration-cycle PR targets `main`.
+- If the integration cycle has already merged, rebase or recreate your change on the next active integration branch and verify the diff before submitting.
 - Use the [pull request template](.github/pull_request_template.md) to describe the problem, the change and how you verified it.
 - Include screenshots for visible UI changes where useful.
 - Update the relevant documentation if behavior, settings, commands or release procedures change. If data handling or permissions change, update [PRIVACY.md](PRIVACY.md) and the specification as well.

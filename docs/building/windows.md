@@ -22,7 +22,7 @@ Restart if Windows asks, then open **Ubuntu** from the Start menu and create a u
 Inside the Ubuntu window, follow the [Ubuntu section of the Linux guide](linux.md#ubuntu) and then
 [Build and test](linux.md#build-and-test). In short:
 
-The clone command below follows `main`, the integration branch. For the latest development source, use `git clone --branch updated https://github.com/Sumon-Kayal/double-tap-to-refresh.git` instead. To reproduce a published release, check out its release tag.
+The clone command below follows `main`. To build another branch, add `--branch BRANCH_NAME`, replacing `BRANCH_NAME` with the branch you want to test. See [Branching workflow](../../CONTRIBUTING.md#branching-workflow) for the active integration cycle. To reproduce a published release, check out its release tag.
 
 ```sh
 sudo apt update
