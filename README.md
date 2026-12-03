@@ -28,7 +28,10 @@
 [![Chromium][Chromium]][Chromium-url]
 [![Privacy][Privacy]][Privacy-url]
 
-[Download][Releases-url] · [Features](#features) · [Install](#install) · [Documentation](#documentation) · [Build guide](BUILDING.md) · [Browser tests](#android-browser-testing) · [Changelog](CHANGELOG.md) · [Report an issue][Issues-url]
+[![Download from GitHub][Download button]][Releases-url]
+[![Development builds][Actions button]][Actions-url]
+
+[Install](#install) · [Features](#features) · [Documentation](#documentation) · [Testing](#testing-status) · [Contributing](#contributing)
 
 </div>
 
@@ -73,9 +76,15 @@ I built Double Tap to Refresh to make refreshing webpages easier, especially on 
 
 ## Quick start
 
-1. Download a package from [GitHub Releases][Releases-url], or build both browsers with the [Test release workflow](#releases-and-automation).
-2. Follow the installation instructions for [Chromium](#chromium), [Firefox desktop](#firefox-desktop) or [Firefox for Android](#firefox-for-android).
-3. Open a normal HTTP(S) webpage and double-tap the floating ball. Press and hold (about 0.4 s) to move it.
+Choose the package for your browser, then follow the matching installation instructions.
+
+| Browser | Package | Installation |
+|---|---|---|
+| Chromium desktop or compatible Android fork | ZIP | [Extract and load unpacked](#chromium) |
+| Firefox desktop | XPI | [Temporary installation for testing](#firefox-desktop) |
+| Firefox for Android | XPI | [Signed, temporary or fork-specific installation](#firefox-for-android) |
+
+Get packages from [GitHub Releases][Releases-url] when available, or use [Test release](#releases-and-automation) for unsigned development builds. Open a normal HTTP(S) webpage and double-tap the floating ball. Press and hold (about 0.4 s) to move it.
 
 ## Features
 
@@ -104,9 +113,6 @@ The minimums are `strict_min_version` in `manifests/firefox.json` and `minimum_c
 
 ## Install
 
-[![Download from GitHub][Download button]][Releases-url]
-[![Development builds][Actions button]][Actions-url]
-
 Choose how to get the extension:
 
 | Source | When to use it |
@@ -115,7 +121,14 @@ Choose how to get the extension:
 | [GitHub Actions][Actions-url] | Development builds without a local build environment |
 | [Build from source](#building-and-testing) | Local development or reproducing a specific revision |
 
-The downloads badge counts GitHub release-asset downloads, not unique users, installations, store downloads or workflow artifacts.
+**Download a test build without a computer**
+
+1. Sign in to GitHub and open the [Test release workflow][Test build-url].
+2. Select a completed successful run for your chosen branch, or run the workflow if you have repository permissions.
+3. Open its **Artifacts** section and download `test-release-bundle.tar.gz` before it expires.
+4. Extract the bundle and select the package for your browser. The shared `source.tar.gz` is included for reproducible builds.
+
+These are development builds, not store releases. The downloads badge counts GitHub release assets, not installations or workflow artifacts.
 
 Chromium packages are unsigned ZIPs intended to be extracted and loaded unpacked. Firefox Release and Beta require a Mozilla-signed XPI; some Android forks permit unsigned local installation.
 
@@ -131,7 +144,7 @@ It stays until Firefox restarts.
 
 ### Firefox for Android
 
-Choose one of these installation routes:
+For an Android fork that permits unsigned local add-ons, use the fork's own installation menu and select the XPI. For Mozilla Firefox, choose one of these routes:
 
 #### 1. Try it without signing (temporary, gone after Firefox restarts)
 
@@ -224,6 +237,8 @@ For private windows in Firefox, allow the extension through Add-ons → Double T
 - The ball uses a closed shadow root and CSSOM styling to resist page CSS and restrictive Content-Security-Policy rules.
 - I use no third-party runtime code. The [license notice](#license) and full bundled GPLv3 text are available offline.
 
+See [PRIVACY.md](PRIVACY.md) for the complete extension privacy policy.
+
 ## Documentation
 
 | Resource | What it covers |
@@ -232,6 +247,8 @@ For private windows in Firefox, allow the extension through Add-ons → Double T
 | [Build guide](BUILDING.md) | Complete build, test, packaging, signing and troubleshooting guide |
 | [Linux](docs/building/linux.md) · [macOS](docs/building/macos.md) · [Windows](docs/building/windows.md) · [Termux](docs/building/termux.md) | Platform-specific setup |
 | [Changelog](CHANGELOG.md) | Release history and [development record](CHANGELOG.md#development-record-included-in-this-release) |
+| [Privacy policy](PRIVACY.md) | Data stored locally, permissions and network behavior |
+| [Contribution guide](CONTRIBUTING.md) | Development setup, tests and submitting changes |
 | [License](LICENSE.md) | GPL-3.0-only license text |
 
 ## Built with
@@ -452,31 +469,17 @@ These checks complement the automated tests; they do not imply coverage of every
 
 ## Contributing
 
-I welcome bug fixes, accessibility improvements, browser compatibility reports and feature ideas.
-Work on the shared source in `src/`, not the generated browser folders. For the current development branch:
+I welcome bug fixes, accessibility improvements, browser compatibility reports and feature ideas. Start with [CONTRIBUTING.md](CONTRIBUTING.md) for the development setup, testing checklist and pull request guidance.
 
-```sh
-git clone --branch updated https://github.com/Sumon-Kayal/double-tap-to-refresh.git
-cd double-tap-to-refresh
-node --test
-python3 -m unittest discover -s tests -p 'test_*.py'
-bash scripts/build.sh
-```
-
-See [BUILDING.md](BUILDING.md) for dependencies and platform-specific instructions.
 Open an [issue][Issues-url] to discuss a problem or submit a [pull request][PR-url] with focused changes and test results.
 
 [![Contributors][Contributors]][Contributors-url]
 
 ## Reporting a problem
 
-Please say:
+Before filing a report, check [Known limitations](#known-limitations) and [Testing status](#testing-status).
 
-- which browser and version you use (and the device and Android version, if it is a phone)
-- the page where it happened
-- what you did
-- what you expected and what happened instead
-- whether the ball appeared at all
+Use the [bug report form][Issues-url] and include your browser and extension versions, operating system or Android device, installation method, reproduction steps, and expected versus actual behavior. Remove personal information from URLs, logs and screenshots.
 
 For Firefox for Android, [the troubleshooting notes](CHANGELOG.md#firefox-for-android-troubleshooting-notes) list the first places to look for each symptom.
 
