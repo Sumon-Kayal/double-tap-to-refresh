@@ -31,6 +31,10 @@ node --test
 The build creates `chromium/`, `firefox/` and `dist/`; BUILDING.md explains what is in them. `node --test` takes no folder
 argument.
 
+For optional local license recovery, ensure `curl` or `wget` and `sha256sum` or `shasum` are installed.
+With the bundled root license present, no download is needed. See [BUILDING.md](../../BUILDING.md) for recovery behavior and troubleshooting.
+
+
 ## 3. Get the packages to the browser
 
 Termux files are private to Termux, so copy the packages to your Downloads folder. Run `termux-setup-storage` once and allow
@@ -40,8 +44,8 @@ the permission, then:
 cp dist/*.xpi dist/*.zip ~/storage/downloads/
 ```
 
-Then open the file from the browser, or from your file manager. How to install it, and which browsers can, is in
-[Install](../../README.md#install) in the README; in short, release and Beta Firefox only run signed add-ons, and the `.xpi`
+For Chromium, extract the ZIP and load the resulting directory using the browser’s extension manager. For Firefox forks that permit unsigned local installation, select the XPI using their extension manager. How to install it, and which browsers can, is in
+[Install](../../README.md#install) in the README; in short, official release and Beta Firefox only run signed add-ons, and the `.xpi`
 that `build.sh` makes is not signed. The [Firefox build workflow](../../README.md#releases-and-automation) makes a signed one
 on GitHub.
 

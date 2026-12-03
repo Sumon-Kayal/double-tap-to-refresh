@@ -113,6 +113,8 @@ jobs:
           {
             echo "### Chromium ${MODE} build"
             echo
+            echo 'Verified extension payloads, including the bundled full GPLv3 license, against committed source.'
+            echo
             echo '```'
             sha256sum "$archive" dist/chromium.zip
             echo '```'

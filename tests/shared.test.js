@@ -39,6 +39,23 @@ test('sanitizeSettings clamps to the limits and rounds whole-number settings', (
   assert.equal(rounded.doubleTapMs, 349);
 });
 
+test('sanitizeSettings accepts only the known looks and real booleans for the switches', () => {
+  assert.deepEqual([...DTR.LOOKS], ['dark', 'light', 'glass']);
+  for (const look of DTR.LOOKS) assert.equal(DTR.sanitizeSettings({ look }).look, look);
+  for (const look of ['neon', 'GLASS', '', 3, null, ['glass']]) assert.equal(DTR.sanitizeSettings({ look }).look, DTR.DEFAULTS.look);
+  assert.equal(DTR.sanitizeSettings({ haptics: false }).haptics, false);
+  assert.equal(DTR.sanitizeSettings({ dock: true }).dock, true);
+  for (const value of [0, 1, 'true', 'yes', null]) {
+    assert.equal(DTR.sanitizeSettings({ haptics: value }).haptics, DTR.DEFAULTS.haptics, `haptics: ${JSON.stringify(value)}`);
+    assert.equal(DTR.sanitizeSettings({ dock: value }).dock, DTR.DEFAULTS.dock, `dock: ${JSON.stringify(value)}`);
+  }
+});
+
+test('settings saved by version 0.1.0 (three numbers) load with the defaults for the newer ones', () => {
+  const loaded = plain(DTR.sanitizeSettings({ transparency: 0.5, size: 60, doubleTapMs: 400 }));
+  assert.deepEqual(loaded, { ...plain(DTR.DEFAULTS), transparency: 0.5, size: 60, doubleTapMs: 400 });
+});
+
 test('sanitizeSettings ignores values that are not finite numbers', () => {
   const defaults = plain(DTR.DEFAULTS);
   const result = plain(DTR.sanitizeSettings({ transparency: NaN, size: Infinity, doubleTapMs: '350' }));

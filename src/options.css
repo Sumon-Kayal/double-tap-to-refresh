@@ -417,17 +417,27 @@ summary {
   cursor: pointer;
 }
 
-pre {
-  max-height: 18rem;
+#license-text {
   margin: 4px 0 0;
   padding: 12px;
-  overflow: auto;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
   color: var(--ink);
-  font: 0.75rem/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  white-space: pre-wrap;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+#license-text p {
+  margin: 0 0 12px;
+}
+
+#license-text p:last-child {
+  margin-bottom: 0;
+}
+
+#license-text a {
+  color: var(--accent);
 }
 
 /* ---- Small screens held sideways: no room to pin the preview */

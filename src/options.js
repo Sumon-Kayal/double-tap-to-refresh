@@ -4,7 +4,7 @@
  *
  * This file is part of Double Tap to Refresh, free software under version 3 of the
  * GNU General Public License. It comes WITHOUT ANY WARRANTY. The license text is in
- * LICENSE.txt (source) and LICENSE.txt (packages), or at https://www.gnu.org/licenses/.
+ * LICENSE.md (source) and LICENSE.txt (packages), or at https://www.gnu.org/licenses/.
  */
 
 /*
@@ -69,23 +69,6 @@
   }
 
   if (!canVibrate) byId('haptics-help').textContent = 'This browser can’t vibrate.';
-
-  // The license text ships inside the extension; read it the first time the section opens.
-  const license = byId('license');
-  let licenseLoaded = false;
-  license.addEventListener('toggle', async () => {
-    if (!license.open || licenseLoaded) return;
-    licenseLoaded = true;
-    const out = byId('license-text');
-    try {
-      const response = await fetch(api.runtime.getURL('LICENSE.txt'));
-      if (!response.ok) throw new Error(String(response.status));
-      out.textContent = await response.text();
-    } catch (_) {
-      licenseLoaded = false;
-      out.textContent = 'Couldn’t load the license text. It ships with the extension as LICENSE.txt.';
-    }
-  });
 
   // ---- Status messages (the pill in the corner of the preview).
 

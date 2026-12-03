@@ -1,19 +1,9 @@
 #!/usr/bin/env bash
-# Builds the two browser extensions from src/ + manifests/ + the license.
-#
-#   chromium/   unpacked build for Chrome, Edge, Brave and other Chromium browsers
-#   firefox/    unpacked build for Firefox (load it, or sign it: see README.md)
-#   dist/       double-tap-to-refresh-chromium-<label>.zip
-#               double-tap-to-refresh-firefox-<label>.xpi   (not signed)
-#
-# Usage: scripts/build.sh [chromium|firefox|all]        (default: all)
-# Needs: bash, cp, find, sort, touch, zip (Termux: pkg install zip).
-#
-# Each build folder gets src/, its own manifest as manifest.json, and the license from the
-# project root saved as LICENSE.txt (a .txt opens as plain text in a browser tab, and the
-# options page links to it). The folders and dist/ are generated: never edit or commit them.
-#
-# Same source, same bytes: files are stamped with one fixed time and zipped in sorted order.
+# Chromium: unpacked extension packaged as ZIP.
+# Firefox: unsigned XPI; signed separately via GitHub Actions.
+# Usage: scripts/build.sh [chromium|firefox|all] (default: all)
+# The settings notice is in options.html; the complete license is bundled as LICENSE.txt.
+# Documentation: BUILDING.md
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -39,7 +29,43 @@ for candidate in LICENSE.md LICENSE LICENSE.txt; do
     break
   fi
 done
-[ -n "$license" ] || die "the license is missing: put LICENSE.md (or LICENSE) in the project root"
+if [ -z "$license" ]; then
+  [ "${GITHUB_ACTIONS:-}" != true ] || die "the license is missing: restore the committed license for GitHub Actions"
+  echo "warning: No local license found. Attempting to download the full GNU GPLv3 license." >&2
+  url=https://www.gnu.org/licenses/gpl-3.0.txt
+  # Match the original repository license exactly, not a partial download or HTML error page.
+  expected=3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986
+  if command -v sha256sum >/dev/null 2>&1; then
+    checksum=(sha256sum)
+  elif command -v shasum >/dev/null 2>&1; then
+    checksum=(shasum -a 256)
+  else
+    die "license recovery requires sha256sum or shasum; restore LICENSE.md manually"
+  fi
+  temp_license=$(mktemp .license-download.XXXXXX)
+  trap 'rm -f -- "$temp_license"' EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+  if command -v curl >/dev/null 2>&1; then
+    curl --fail --location --silent --show-error --proto '=https' --proto-redir '=https' \
+      --connect-timeout 10 --max-time 30 --output "$temp_license" "$url" ||
+      die "no local license and unable to download it: no internet or download failed. Restore LICENSE.md and retry; build aborted."
+  elif command -v wget >/dev/null 2>&1; then
+    wget --https-only --timeout=10 --tries=1 -O "$temp_license" "$url" ||
+      die "no local license and unable to download it: no internet or download failed. Restore LICENSE.md and retry; build aborted."
+  else
+    die "no local license and no downloader: install curl or wget, or restore LICENSE.md; build aborted."
+  fi
+  actual=$("${checksum[@]}" < "$temp_license")
+  [ "${actual%% *}" = "$expected" ] || die "downloaded license does not match the original GPLv3 text; build aborted. Restore LICENSE.md manually."
+  chmod 644 "$temp_license"
+  mv -- "$temp_license" LICENSE.md
+  trap - EXIT INT TERM
+  license=LICENSE.md
+  echo "Recovered and verified LICENSE.md; continuing build."
+fi
+
+[ -s "$license" ] || die "the license is empty: $license"
 
 epoch=$(source_epoch)
 export TZ=UTC LC_ALL=C # zip stores local time and sorts by locale
@@ -65,7 +91,7 @@ for target in "${targets[@]}"; do
   mkdir "$target"
   cp -R src/. "$target/"
   cp "$manifest" "$target/manifest.json"
-  cp "$license" "$target/LICENSE.txt" # the GPL asks for the license text to travel with every copy
+  cp "$license" "$target/LICENSE.txt"
   find "$target" \( -name '.DS_Store' -o -name 'Thumbs.db' -o -name '*~' \) -delete
 
   # Fixed modes and dates, so rebuilding unchanged source gives an identical file.

@@ -1,6 +1,6 @@
 # Changelog — Double Tap to Refresh
 
-All changes, development work, design decisions and verification notes for the **first release, `0.1.0-beta`**, are consolidated below.
+Release history, development decisions and verification notes for Double Tap to Refresh. The first beta was `0.1.0-beta`; the current source manifests identify `0.1.1` (Chromium label `0.1.1-beta`).
 
 This project is released under **GPL-3.0-only**.
 
@@ -8,7 +8,53 @@ This project is released under **GPL-3.0-only**.
 
 ## [Unreleased]
 
-<small>Build, release and licensing work on top of `0.1.0-beta`. Includes the imported floating-ball and settings features.</small>
+### Final development snapshot (2026-12-03)
+
+- Removed the `settings` suffix from the action title in both manifests; the menu entry and toolbar action continue opening the options page.
+- Consolidated the short GPL notice, local-only license recovery, and existing verified packaging workflows into one source snapshot.
+- Synchronized README, SPEC, BUILDING and platform guides with actual commands, package names, license behavior and unsigned/signed distribution paths.
+- Retained the maintainer-reported Android results as historical device tests; the latest license and menu UI still need final device verification.
+- Manifest versions remain `0.1.1` (Chromium label `0.1.1-beta`). This is a development snapshot, not a published or Mozilla-signed release.
+- Final local verification: 84/84 Node tests passed (including the Python signing-test wrapper); the 11 Python signing tests passed separately. Both unsigned packages built twice with identical SHA-256 hashes, matched the preceding clean-title packages byte-for-byte, and passed payload verification. All workflow YAML files parsed. The test-release packaging and archived-source reproduction checks passed in the Node suite. Live GNU download, hosted GitHub Actions, Mozilla signing and final device testing were not performed.
+
+### Local build license recovery (2026-12-03)
+
+- Local builds warn and recover a missing license from GNU using `curl` or `wget`, checking SHA-256 before saving `LICENSE.md`.
+- Offline, failed or invalid downloads abort before packaging. Existing empty license files still fail; GitHub Actions behavior and workflows remain unchanged.
+
+### License display (2026-12-03)
+
+- Replaced the full inline GPLv3 text with the short copyright and GPL-3.0-only notice, with a link to the full bundled `LICENSE.txt`.
+- Removed the lazy license-fetch handler and nested scrolling; kept the full license and all manifest permissions unchanged.
+- Builds reject an empty license; the Firefox signing job verifies its downloaded unsigned directory against source before accessing signing credentials. All three workflow summaries report full-license payload verification.
+- Added regression coverage for missing or altered packaged licenses, the pre-signing directory check, and empty license rejection.
+
+### Build and release stabilization (2026-12-03)
+
+- Removed redundant CodeRabbit HTML metadata and shortened build-script comments; preserved ShellCheck directives and runtime code.
+- Test release now bundles both unsigned packages with one committed `source.tar.gz`, including `.source-date-epoch`.
+- All three workflows verify package payloads against committed source before archiving. Signed Firefox packages may contain known Mozilla signature files; verification does not authenticate the signature.
+- Maintainer confirmed real-device testing on the exact Android browser versions recorded in the README. Individual case results remain unrecorded.
+- Verification: 81 Node test cases passed (including the Python signing-test wrapper); all 11 Python signing cases also passed separately. Both unsigned packages and the test-release bundle were reproduced locally. Live GitHub Actions, Mozilla signing and browser tests were not rerun.
+- No extension version, permissions, runtime files, workflow triggers or signing credentials changed.
+
+### Documentation audit (2026-12-03)
+
+- Reconciled README settings, gestures, docking, privacy, version labels and test status with the merged source.
+- Separated historical `0.1.0-beta` development notes from current implementation and verification claims.
+- No changes to runtime code, permissions, manifests or build automation.
+
+## [0.1.1-beta] — current source snapshot (2026-12-03)
+
+<small>Follow-up to `0.1.0-beta`. Both manifests use numeric version `0.1.1`; Chromium displays `0.1.1-beta`. The date records the merged snapshot, not a confirmed public release.</small>
+
+### Selective merge (2026-12-03)
+
+- Kept `updated` (archive commit `a384fe5d6a57538de6d1259ead53e9dd768386b0`) as the baseline. The Sonnet 5 snapshot contains identical file content.
+- Imported eight additional UI2 regression tests for tap timing, vibration, docking, settings validation and migration, preference persistence, unsupported vibration, and lazy license loading. Preserved all baseline tests and tightened the packaged-license assertion.
+- Corrected the source license filename comment in `options.js` and the README description of Restore defaults.
+- Preserved baseline gesture deferral, position startup race protection, control initialization, UI, manifest versions, build and signing automation. No executable production logic changed.
+- Verification: 77 JavaScript tests and 11 Python signing tests passed; both browser packages built. Browser end-to-end and Android device tests were not run in this environment.
 
 ### Imported UI features
 
@@ -16,7 +62,7 @@ This project is released under **GPL-3.0-only**.
 
 - **Armed ring.** After the first tap a thin accent ring drains clockwise over
   the double-tap window (the `doubleTapMs` setting), so the gesture is visible.
-  It disappears the moment the second tap lands. With reduced motion it is a
+  It disappears when a qualifying second tap lands. With reduced motion it is a
   static ring shown for the same time.
 - **Vibration** (`haptics`, default on). 15 ms when press-and-hold registers,
   10 ms when a refresh starts. Skipped until the page has had a tap, because
@@ -26,8 +72,8 @@ This project is released under **GPL-3.0-only**.
   A dropped ball snaps to the nearer side edge. After 2.5 s idle it tucks 40%
   into the edge at 60% opacity, with the arrow re-centred in the visible part.
   Touch, mouse hover or keyboard focus slides it back out. The stored position
-  stays what the user last placed (x is 0 or 1 once docked). A docked ball
-  starts out tucked on page load.
+  is saved at the edge after a moved drag (x is 0 or 1); enabling docking alone
+  does not overwrite the stored position. A docked ball starts out tucked on page load.
 - **Looks** (`look`: `dark` | `light` | `glass`). Dark is the 0.1.0 look. Light
   has a dark arrow with a white halo. Glass is a tinted frosted disc using
   `backdrop-filter`, and falls back to a plain tint where that is unsupported.
@@ -60,20 +106,28 @@ This project is released under **GPL-3.0-only**.
 - Styling stays CSSOM-only, so strict-CSP pages still show the ball.
 
 
+### Reliability fixes retained from the updated baseline
+
+- Defer position updates and viewport relayout during an active gesture; apply deferred state on cancellation or a stationary hold. A moved drag takes precedence over deferred position changes.
+- Cancel early touch movement even when the hold timer has fired; keep mouse dragging and keyboard activation independent.
+- Disable options controls until the initial storage read completes; preserve newer position updates if that read is stale or fails. Merge pending settings edits with stored values.
+- Reobserve replacement document roots, limit direct remount attempts, and skip failed back/forward-cache storage reads.
+- Restore defaults resets settings only; Reset position removes the separate stored position.
+
 ### Added
 
 - GitHub Actions that start by hand only: `chromium.yml` and `firefox.yml` (development and release builds, an optional release tag, the archive `<browser>-<branch>-<mode>-<version>.tar.gz` holding the package and its source, Mozilla signing for Firefox) and `test release.yml` (both extensions as plain downloads, not signed).
 - `.gitignore` for the generated `chromium/`, `firefox/` and `dist/` folders, signing leftovers and secrets.
 - `scripts/make-archive.sh`, which packs a package with the exact committed source (`git archive`) and refuses tracked files that look like keys or tokens, and `scripts/lib.sh` with the helpers both scripts share.
-- Tests for the build scripts, the workflow rules (manual trigger only, pinned actions, least privilege, secrets only in the Firefox signing step, no typed input inside scripts), the license headers and the per-page script size: 46 tests in all.
-- A license line with a link to `LICENSE.txt` on the options page, and an SPDX header (`GPL-3.0-only`) in every source file. The headers are comments; no JavaScript changed.
+- Tests for the build scripts, the workflow rules (manual trigger only, pinned actions, least privilege, secrets only in the Firefox signing step, no typed input inside scripts), the license headers and the per-page script size (earlier milestone: 46 tests; merged snapshot: 77 JavaScript tests plus 11 Python tests).
+- An expandable license section on the options page, originally loading the bundled `LICENSE.txt` on first open (superseded by the short notice and local link above), and SPDX headers (`GPL-3.0-only`) in extension source files.
 
 ### Changed
 
-- `scripts/build.sh` saves `LICENSE.md` as `LICENSE.txt` in both builds, builds one browser on request (`build.sh firefox`), gives byte-identical packages for the same source, and names each file after its own manifest, so the Firefox package is `double-tap-to-refresh-firefox-0.1.0.xpi` (it was `-0.1.0-beta.xpi`).
+- `scripts/build.sh` saves `LICENSE.md` as `LICENSE.txt` in both builds, builds one browser on request (`build.sh firefox`), gives byte-identical unsigned packages for the same source and build epoch, and names each file after its own manifest, so the current Firefox package is `double-tap-to-refresh-firefox-0.1.1.xpi` (no beta suffix).
 - `scripts/make-icons.py` can use the optional `pyoxipng` to make the PNGs about 40% smaller, and uses the current Pillow name for LANCZOS.
 - Icons recompressed without changing a pixel: 25.5 KB down to 14.3 KB, so each package is about 11 KB smaller.
-- README and SPEC brought up to date: the real Firefox add-on ID instead of a placeholder, `LICENSE.md`, the per-page script size (about 24 KB), the Waterfox for Android 160 report, and the new scripts and workflows.
+- README and SPEC brought up to date: the real Firefox add-on ID instead of a placeholder, `LICENSE.md`, the per-page script size (about 35 KB in the merged source), the Waterfox for Android 160 report, and the new scripts and workflows.
 
 ### Fixed
 
@@ -103,7 +157,7 @@ This project is released under **GPL-3.0-only**.
 - Reload handling through the background script with page-side fallbacks.
 - Closed Shadow DOM and CSSOM-based styling intended to resist interference from page CSS and restrictive Content Security Policies.
 - Unit tests, manifest tests and a Playwright-based Chromium browser suite.
-- GPL-3.0-only `LICENSE`, included at the project root and copied into both browser builds.
+- GPL-3.0-only license (now `LICENSE.md`), included at the project root and copied into both browser builds.
 - This consolidated changelog and development record.
 
 ### Changed
@@ -141,11 +195,13 @@ This project is released under **GPL-3.0-only**.
 - Runs its content script on `http://*/*` and `https://*/*`, in the top frame.
 - Does not run on `file://` or `ftp://` pages; this is an intentional reduction from the original `<all_urls>` match pattern.
 - Firefox manifest declares `data_collection_permissions` as `none`.
-- Firefox add-on ID in this beta is still a placeholder and must be replaced with a permanent unique ID before signing.
+- At this historical stage the Firefox add-on ID was a placeholder; the current manifest uses `double-tap-to-refresh@sumon-kayal`.
 
 ---
 
 ## Development record included in this release
+
+> Historical record of the original `0.1.0-beta` rebuild. Counts, version fields, filenames, deferred features, placeholder IDs and unverified items below describe that stage, not the current merged snapshot. See the `0.1.1-beta` entry above for current behavior.
 
 ### Origin and rebuild rationale
 
@@ -232,7 +288,7 @@ The Firefox manifest uses:
 - A `gecko_android` declaration with minimum version 160.0.
 - `data_collection_permissions` declaring `none`.
 
-The beta's Gecko ID is still a placeholder. It must be replaced before signing.
+At that stage the Gecko ID was a placeholder; this was subsequently replaced with the current manifest ID.
 
 The Chromium manifest uses a service worker and `minimum_chrome_version` 152. It does not include Firefox-specific keys.
 
@@ -279,7 +335,7 @@ The Chromium browser suite was not rerun after beta renumbering because the pack
 | Button animates but page does not reload | `tabs.reload` support on Android and the `dtr:reload-failed` fallback path |
 | Refresh animation does not play | `Element.animate()` support in the content-script context |
 | Button is misplaced after toolbar changes or rotation | `viewport()` and resize handling in `src/shared.js` |
-| Signing or AMO validation fails | Run `web-ext lint`; replace the placeholder Gecko ID and verify manifest metadata |
+| Signing or AMO validation fails | Run `web-ext lint` and verify manifest metadata, including the add-on ID |
 
 Keep content-script match patterns stable across updates. Firefox may not show users a new host-access prompt when an update adds host access through changed content-script matches.
 
@@ -298,8 +354,8 @@ The beta preparation pass combined the original archive with the rebuilt project
 
 ### Open items after the first beta
 
-- Replace `double-tap-to-refresh@example.invalid` with the permanent Firefox add-on ID before signing.
-- Confirm the copyright holder for the README license notice.
+- Replace `double-tap-to-refresh@example.invalid` with the permanent Firefox add-on ID before signing. (Done in the current manifest.)
+- Confirm the copyright holder for the README license notice. (Current README and source headers name Sumon Kayal.)
 - Run `web-ext lint` and validate the Firefox package.
 - Test Firefox desktop and Firefox for Android on real devices.
 - Re-run the Chromium browser suite after packaging in an environment with a supported browser.
@@ -309,34 +365,21 @@ The beta preparation pass combined the original archive with the rebuilt project
 
 ## Project structure
 
+Current source layout (generated folders are not tracked):
+
 ```text
 project/
-├── README.md                 installation, use, settings and limitations
-├── SPEC.md                   design specification
-├── CHANGELOG.md              this release and development record
-├── LICENSE                   GNU GPL version 3
-├── src/                      shared extension implementation
-│   ├── shared.js             settings, position maths and floating button
-│   ├── content.js            page integration, messaging and storage sync
-│   ├── background.js         reload handling and toolbar action
-│   ├── options.html
-│   ├── options.css
-│   ├── options.js
-│   └── icons/
-├── manifests/
-│   ├── chromium.json
-│   └── firefox.json
-├── scripts/
-│   ├── build.sh
-│   └── make-icons.py
-├── tests/
-│   ├── shared.test.js
-│   ├── manifests.test.js
-│   └── e2e/
-│       └── run.js
-├── chromium/                 generated Chromium build
-├── firefox/                  generated Firefox build
-└── dist/                     generated release packages
+├── README.md, SPEC.md, CHANGELOG.md, LICENSE.md
+├── BUILDING.md, .gitignore
+├── .github/workflows/         Chromium, Firefox and test-release workflows
+├── docs/building/             Linux, macOS, Windows and Termux guides
+├── src/                       shared runtime, options UI and icons
+├── manifests/                 chromium.json and firefox.json
+├── scripts/                   build, archive, helpers, icons and signing
+├── tests/                     JavaScript, Python signing and optional browser tests
+├── chromium/                  generated Chromium build
+├── firefox/                   generated Firefox build
+└── dist/                      generated packages
 ```
 
 ## Development references
