@@ -10,23 +10,23 @@
 | **Primary inspiration** | Xiaomi MIUI Quick Ball |
 | **Primary purpose** | Provide a floating, draggable refresh control accessible anywhere on a webpage. |
 
-Revision 2 adds Firefox, with Android as its focus, and sets the minimum browser versions. What changed from revision 1 is listed in [Appendix B](#appendix-b--revision-notes).
+In revision 2, I added Firefox, with Android as its focus, and set the minimum browser versions. I've listed the changes from revision 1 in [Appendix B](#appendix-b--revision-notes).
 
 ---
 
 ## 1. Project Overview
 
-Double Tap to Refresh is a lightweight browser extension that makes refreshing a webpage more convenient on mobile devices.
+I designed Double Tap to Refresh as a lightweight browser extension to make refreshing a webpage more convenient on mobile devices.
 
-It introduces a floating control inspired by Xiaomi MIUI Quick Ball. Users can position the control anywhere on the webpage and customize its transparency.
+Inspired by Xiaomi MIUI Quick Ball, I added a floating control that you can position anywhere on the webpage and customize for transparency.
 
-Instead of navigating browser menus or reaching for browser controls, users can simply double-tap the floating control to refresh the current webpage.
+Instead of navigating browser menus or reaching for browser controls, you can simply double-tap the floating control to refresh the current webpage.
 
-It targets Firefox for Android first and also runs on desktop Firefox and on Chromium browsers.
+I target Firefox for Android first, while also supporting desktop Firefox and Chromium browsers.
 
 ## 2. Design Philosophy
 
-The extension follows four principles:
+I follow four design principles:
 
 - **Accessibility:** Refresh functionality should always be within easy reach.
 - **Minimalism:** The floating control should occupy minimal screen space.
@@ -111,7 +111,7 @@ All of it is kept in `storage.local` on the device.
 
 ## 6. Technical Architecture
 
-The extension uses Manifest V3 with the WebExtensions API on both browser families.
+I use Manifest V3 with the WebExtensions API on both browser families.
 
 ### 6.1 Components
 
@@ -124,7 +124,7 @@ The extension uses Manifest V3 with the WebExtensions API on both browser famili
 | Options page | Preferences with a live preview, opened in a tab. |
 | Storage API | `storage.local`, keys `settings` and `position`. |
 
-Both browsers are built from one source: `src/` is copied next to the right manifest by `scripts/build.sh`, which also saves the complete, unchanged license as `LICENSE.txt` in each build. A local build may recover a missing license from GNU over HTTPS only if the download matches the original license SHA-256. Failed recovery and existing empty licenses must fail the build. GitHub Actions must fail on missing licenses without downloading a replacement. CI verifies the packaged license and options page against source, including the unsigned Firefox directory before signing.
+I build both browser variants from one source: `src/` is copied next to the right manifest by `scripts/build.sh`, which also saves the complete, unchanged license as `LICENSE.txt` in each build. A local build may recover a missing license from GNU over HTTPS only if the download matches the original license SHA-256. Failed recovery and existing empty licenses must fail the build. GitHub Actions must fail on missing licenses without downloading a replacement. CI verifies the packaged license and options page against source, including the unsigned Firefox directory before signing.
 
 ### 6.2 APIs
 
@@ -213,7 +213,7 @@ The project aims to deliver a small, reliable and convenient browser utility.
 
 Its central idea is simple:
 
-*Inspired by MIUI Quick Ball. Built for Firefox on Android and Chromium. Designed for effortless webpage refreshing.*
+*I took inspiration from MIUI Quick Ball and built this extension for Firefox on Android and Chromium to make refreshing webpages effortless.*
 
 ---
 

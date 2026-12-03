@@ -2,7 +2,7 @@
 
 Release history, development decisions and verification notes for Double Tap to Refresh. The first beta was `0.1.0-beta`; the current source manifests identify `0.1.1` (Chromium label `0.1.1-beta`).
 
-This project is released under **GPL-3.0-only**.
+I release this project under **GPL-3.0-only**.
 
 ---
 
@@ -18,9 +18,9 @@ This project is released under **GPL-3.0-only**.
 - Removed the `settings` suffix from the action title in both manifests; the menu entry and toolbar action continue opening the options page.
 - Consolidated the short GPL notice, local-only license recovery, and existing verified packaging workflows into one source snapshot.
 - Synchronized README, SPEC, BUILDING and platform guides with actual commands, package names, license behavior and unsigned/signed distribution paths.
-- Retained the maintainer-reported Android results as historical device tests; the latest license and menu UI still need final device verification.
+- I kept my earlier Android test results as historical device tests; I still need to verify the latest license and menu UI on my device.
 - Manifest versions remain `0.1.1` (Chromium label `0.1.1-beta`). This is a development snapshot, not a published or Mozilla-signed release.
-- Final local verification: 84/84 Node tests passed (including the Python signing-test wrapper); the 11 Python signing tests passed separately. Both unsigned packages built twice with identical SHA-256 hashes, matched the preceding clean-title packages byte-for-byte, and passed payload verification. All workflow YAML files parsed. The test-release packaging and archived-source reproduction checks passed in the Node suite. Live GNU download, hosted GitHub Actions, Mozilla signing and final device testing were not performed.
+- Final local verification: 84/84 Node tests passed (including the Python signing-test wrapper); the 11 Python signing tests passed separately. Both unsigned packages built twice with identical SHA-256 hashes, matched the preceding clean-title packages byte-for-byte, and passed payload verification. All workflow YAML files parsed. The test-release packaging and archived-source reproduction checks passed in the Node suite. At this stage, I had not verified live GNU downloading, hosted GitHub Actions, Mozilla signing or final device testing.
 
 ### Local build license recovery (2026-12-03)
 
@@ -39,8 +39,8 @@ This project is released under **GPL-3.0-only**.
 - Removed redundant CodeRabbit HTML metadata and shortened build-script comments; preserved ShellCheck directives and runtime code.
 - Test release now bundles both unsigned packages with one committed `source.tar.gz`, including `.source-date-epoch`.
 - All three workflows verify package payloads against committed source before archiving. Signed Firefox packages may contain known Mozilla signature files; verification does not authenticate the signature.
-- Maintainer confirmed real-device testing on the exact Android browser versions recorded in the README. Individual case results remain unrecorded.
-- Verification: 81 Node test cases passed (including the Python signing-test wrapper); all 11 Python signing cases also passed separately. Both unsigned packages and the test-release bundle were reproduced locally. Live GitHub Actions, Mozilla signing and browser tests were not rerun.
+- I tested the exact Android browser versions recorded in the README on my physical device. I have not recorded individual case results.
+- Verification: 81 Node test cases passed (including the Python signing-test wrapper); all 11 Python signing cases also passed separately. Both unsigned packages and the test-release bundle were reproduced locally. At this stage, I had not rerun hosted GitHub Actions, Mozilla signing or browser tests.
 - No extension version, permissions, runtime files, workflow triggers or signing credentials changed.
 
 ### Documentation audit (2026-12-03)
@@ -59,7 +59,7 @@ This project is released under **GPL-3.0-only**.
 - Imported eight additional UI2 regression tests for tap timing, vibration, docking, settings validation and migration, preference persistence, unsupported vibration, and lazy license loading. Preserved all baseline tests and tightened the packaged-license assertion.
 - Corrected the source license filename comment in `options.js` and the README description of Restore defaults.
 - Preserved baseline gesture deferral, position startup race protection, control initialization, UI, manifest versions, build and signing automation. No executable production logic changed.
-- Verification: 77 JavaScript tests and 11 Python signing tests passed; both browser packages built. Browser end-to-end and Android device tests were not run in this environment.
+- Verification: 77 JavaScript tests and 11 Python signing tests passed; both browser packages built. I had no fresh browser end-to-end or Android device test results from this environment.
 
 ### Imported UI features
 
@@ -242,7 +242,7 @@ The number of actual page loads observed by the local test server varied because
 
 The rebuilt gesture handler uses one Pointer Events path and does not listen for `dblclick`. The browser suite asserts exactly one background message and one reload per double tap.
 
-A separate suspicion that the background's missing response caused the duplicate reload was not supported by the measurement. The reply-first design was retained as defensive handling.
+A separate suspicion that the background's missing response caused the duplicate reload was not supported by the measurement. I retained the reply-first design as defensive handling.
 
 ### Architecture and implementation decisions
 
@@ -252,7 +252,7 @@ A separate suspicion that the background's missing response caused the duplicate
 
 **Page isolation and styling.** The control is mounted in a closed Shadow DOM. Styling uses CSSOM operations rather than a `<style>` element or inline style attribute. The host is reset and styled defensively. The icon is constructed with SVG DOM methods rather than `innerHTML`.
 
-This approach was checked in Chromium on a page using `style-src 'none'`. Firefox behaviour remains unverified.
+I have a Chromium check of this approach on a page using `style-src 'none'`. I have not verified Firefox behaviour.
 
 **Pointer-event gesture model.**
 - A tap must finish within 380 ms and move no more than 10 px.
@@ -264,7 +264,7 @@ This approach was checked in Chromium on a page using `style-src 'none'`. Firefo
 - Mouse dragging can begin immediately.
 - Pointer and click events are stopped from bubbling out of the floating control.
 
-**Position persistence.** The button position is stored as normalized X/Y ratios from 0 to 1. It is clamped inside the viewport with a 6 px edge gap and recalculated after resize or rotation. Pinch-zoom compensation using `visualViewport` was deliberately deferred because fixed-element behaviour differs between engines and could not be verified in Gecko during development.
+**Position persistence.** The button position is stored as normalized X/Y ratios from 0 to 1. It is clamped inside the viewport with a 6 px edge gap and recalculated after resize or rotation. I deliberately deferred pinch-zoom compensation using `visualViewport` because fixed-element behaviour differs between engines and I could not verify it in Gecko during development.
 
 **Reload path.** The content script sends a reload request to the background script. The background replies before calling `tabs.reload`, because navigation may unload the page immediately. If the API is missing or rejects, the page can reload itself. If the content script is orphaned after an extension update, message failure also triggers the fallback. The background route remains primary.
 
@@ -306,7 +306,7 @@ Firefox for Android has additional installation and development constraints. The
 **Unit and manifest tests:**
 - 14 tests passed during the main development run.
 - One version-format test was added for beta packaging.
-- 15 unit and manifest tests are reported passing in the beta archive.
+- My beta archive records 15 passing unit and manifest tests.
 
 Coverage includes settings validation and clamping, position calculations, rotation, small viewports, message-name consistency, manifest parity, permissions and version formatting.
 
@@ -327,7 +327,7 @@ Coverage includes settings validation and clamping, position calculations, rotat
 - Pinch-zoom behaviour.
 - Print hiding, remounting after page removal, back/forward-cache restoration, reduced-motion feedback, mouse hover scaling and position sync across tabs.
 
-The Chromium browser suite was not rerun after beta renumbering because the packaging environment did not have browser binaries. The source remained unchanged; the beta build differences were manifest version fields and the addition of the license.
+I did not rerun the Chromium browser suite after beta renumbering because the packaging environment did not have browser binaries. The source remained unchanged; the beta build differences were manifest version fields and the addition of the license.
 
 ### Firefox for Android troubleshooting notes
 
@@ -355,7 +355,7 @@ The beta preparation pass combined the original archive with the rebuilt project
 - The build script reads the release label for package names, copies the license and refuses to build without it.
 - A version-format test was added, bringing the unit and manifest total to 15.
 - `src/` remains byte-identical to the source tested in the Chromium browser suite.
-- The browser suite was not rerun during beta packaging because the packaging environment had no browser binaries.
+- I did not rerun the browser suite during beta packaging because the packaging environment had no browser binaries.
 
 ### Open items after the first beta
 

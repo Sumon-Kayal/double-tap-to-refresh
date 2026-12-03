@@ -1,6 +1,6 @@
 # Building on macOS
 
-Part of [BUILDING.md](../../BUILDING.md). **Not run on a Mac yet:** this page is written from what the scripts need, so tell us
+Part of [BUILDING.md](../../BUILDING.md). **I haven't tested this on a Mac yet:** I've based this guide on what the scripts need, so tell me
 if a step fails.
 
 macOS ships `bash` 3.2 and the BSD versions of `touch` and `tar`. The scripts need `bash` 4 or newer, GNU `touch -d @…`

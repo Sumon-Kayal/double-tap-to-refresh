@@ -1,7 +1,7 @@
 # Building on Linux
 
-Part of [BUILDING.md](../../BUILDING.md). The build and test commands below were run in a fresh clone on Ubuntu. The package
-lines for each distribution were not run on a fresh install, so tell us if a package name is wrong.
+Part of [BUILDING.md](../../BUILDING.md). I've verified the build and test commands below in a fresh clone on Ubuntu. I haven't run the package
+installation commands on a fresh install of each distribution, so tell me if a package name is wrong.
 
 Pick your distribution, install the tools, then go to [Build and test](#build-and-test). `bash`, GNU `tar`, `gzip`, `find`,
 `sed` and the other basics are already installed on all of them.

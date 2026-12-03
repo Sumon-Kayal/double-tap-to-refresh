@@ -1,7 +1,7 @@
 # Building on Android with Termux
 
-Part of [BUILDING.md](../../BUILDING.md). **Not run in Termux yet:** this page is written from what the scripts need, so tell
-us if a step fails. Termux has the GNU `touch`, `tar` and `bash` the scripts want, so no extra setup is needed beyond the
+Part of [BUILDING.md](../../BUILDING.md). **I haven't tested this guide in Termux yet:** I've based it on what the scripts need, so tell
+me if a step fails. Termux has the GNU `touch`, `tar` and `bash` the scripts want, so no extra setup is needed beyond the
 packages below.
 
 ## 1. Install the tools

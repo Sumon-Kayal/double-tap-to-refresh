@@ -1,8 +1,8 @@
 # Building Double Tap to Refresh
 
-This is the single build, test and packaging guide for both extensions. If you only want to use the extension, the
-[README](README.md) is enough. The commands are the same everywhere; what differs is how you install the tools, so each
-system has its own guide:
+I've put the build, test and packaging instructions for both extensions in this single guide. If you only want to use the extension, the
+[README](README.md) is enough. The commands are the same everywhere; what differs is how you install the tools, so I've included a separate guide for each
+system:
 
 | System | Guide |
 |---|---|
@@ -80,8 +80,8 @@ Playwright; see [Testing status](README.md#testing-status) in the README.
 ## Source archives, signing and releases
 
 `bash scripts/make-archive.sh <chromium|firefox> <development|release> <branch> <package>` packs a package together with
-the committed source, after checking every payload file with `scripts/verify-package.py`. It needs a git checkout with nothing uncommitted. The GitHub workflows do this, and the Mozilla
-signing, for you; see [Releases and automation](README.md#releases-and-automation) in the README.
+the committed source, after checking every payload file with `scripts/verify-package.py`. It needs a git checkout with nothing uncommitted. I've set up the GitHub workflows to handle this and Mozilla
+signing for you; see [Releases and automation](README.md#releases-and-automation) in the README.
 
 If the script reports uncommitted changes, commit or stash them, then run `bash scripts/build.sh` from the final clean
 checkout. Replace the old package with the rebuilt one (sign the rebuilt package again if signing is required), then

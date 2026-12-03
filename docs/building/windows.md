@@ -1,7 +1,7 @@
 # Building on Windows
 
-Part of [BUILDING.md](../../BUILDING.md). **Not run on Windows yet:** this page is written from what the scripts need, so tell
-us if a step fails.
+Part of [BUILDING.md](../../BUILDING.md). **I haven't tested this on Windows yet:** I've based this guide on what the scripts need, so tell
+me if a step fails.
 
 The scripts are written for `bash` and GNU tools, which Windows does not have, so build inside WSL (Windows Subsystem for
 Linux). PowerShell, `cmd` and Git Bash are not supported: Git Bash does not ship `zip` by default, and the Python signing
