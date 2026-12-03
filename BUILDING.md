@@ -20,7 +20,7 @@ system has its own guide:
 |---|---|
 | `chromium/` | the unpacked Chromium extension: `src/`, `manifests/chromium.json` as `manifest.json`, and the license as `LICENSE.txt` |
 | `firefox/` | the same for Firefox, with `manifests/firefox.json` |
-| `dist/` | `double-tap-to-refresh-chromium-<label>.zip` and `double-tap-to-refresh-firefox-<label>.xpi` (the `.xpi` is not signed) |
+| `dist/` | `double-tap-to-refresh-chromium-<label>.zip` and `double-tap-to-refresh-firefox-<label>.xpi` (the `.xpi` is not signed), plus per-browser `.build-epoch-<browser>` metadata |
 
 The settings page displays a short GPL-3.0-only notice. Its **View full GPLv3 license** link opens the local `LICENSE.txt`,
 which is copied unchanged from the complete root license. Never replace the root license with the short notice. Local builds first look for `LICENSE.md`, `LICENSE` or `LICENSE.txt`. If all are missing, the script warns and attempts to download the official GPLv3 plain text from GNU over HTTPS using `curl` (or `wget` if curl is unavailable). It verifies SHA-256 against the original repository license, saves it as `LICENSE.md`, and continues. A failed download (including no internet), missing downloader or checksum tool, or mismatched checksum aborts before packaging. If curl is installed but its download fails, the script aborts; wget is used only if curl is unavailable. An existing empty license fails rather than being overwritten. GitHub Actions still requires a local committed license and never uses this fallback. No network access is needed when a nonempty local license exists or to read the bundled license.
@@ -66,7 +66,7 @@ node --test
 Give it no folder argument: `node --test tests/` fails on Node 22 and newer. The tests cover the settings and position
 maths, both manifests, the build and archive scripts, the workflow rules, the Mozilla signing script, the license headers,
 and whether the README and SPEC still match the code. A test that needs a missing tool (`bash`, `zip`, `unzip`, `git`,
-`tar`, `python3`) skips itself; the signing tests need `python3`. `tests/e2e/run.js` is an optional browser test that needs
+`tar`, `python3`) skips itself; the license recovery test also requires either `sha256sum` or `shasum`. The signing tests need `python3`. `tests/e2e/run.js` is an optional browser test that needs
 Playwright; see [Testing status](README.md#testing-status) in the README.
 
 ## Try the build in a browser
@@ -85,7 +85,7 @@ signing, for you; see [Releases and automation](README.md#releases-and-automatio
 
 If the script reports uncommitted changes, commit or stash them, then run `bash scripts/build.sh` from the final clean
 checkout. Replace the old package with the rebuilt one (sign the rebuilt package again if signing is required), then
-rerun `make-archive.sh` with the replacement package.
+rerun `make-archive.sh` with the replacement package. Each successful build records its exact epoch in `dist/.build-epoch-<browser>`. The archive script reads that record unless an explicit `SOURCE_DATE_EPOCH` is supplied; when packaging a package from another build, provide its original epoch explicitly. The Firefox workflow passes the epoch from the build job to the signing job.
 
 The manual **Test release** workflow produces `test-release-bundle.tar.gz` with the Chromium ZIP, unsigned Firefox XPI and one shared `source.tar.gz`. All source archives retain `.source-date-epoch` for unsigned rebuilds with the same toolchain. The verifier rejects missing, extra, duplicate or changed payload files; it permits known Mozilla signature files only for signed Firefox packaging. Before the Firefox signing job uses Mozilla credentials, it also verifies the downloaded unsigned directory against the checked-out source. It does not validate signatures cryptographically. All three workflow summaries report successful payload verification, including the full license. The filename check for committed secrets is a heuristic, not a content scan.
 

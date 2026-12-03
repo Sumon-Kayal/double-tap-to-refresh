@@ -173,11 +173,14 @@ test('release archive verifies payload before packaging for both browsers', () =
 test('Firefox signing uses the verified build commit, even if the release tag moves', () => {
   const t = text('firefox.yml');
   assert.match(t, /sha: \$\{\{ steps\.revision\.outputs\.sha \}\}/);
+  assert.match(t, /epoch: \$\{\{ steps\.build\.outputs\.epoch \}\}/);
+  assert.match(t, /echo "epoch=\$\(cat dist\/\.build-epoch-firefox\)" >> "\$GITHUB_OUTPUT"/);
   assert.match(t, /id: revision/);
   assert.match(t, /echo "sha=\$expected" >> "\$GITHUB_OUTPUT"/);
   const sign = t.split(/^  sign:$/m)[1].split(/^  publish:$/m)[0];
   assert.match(sign, /ref: \$\{\{ needs\.build\.outputs\.sha \}\}/);
   assert.match(sign, /EXPECTED_SHA: \$\{\{ needs\.build\.outputs\.sha \}\}/);
+  assert.match(sign, /SOURCE_DATE_EPOCH: \$\{\{ needs\.build\.outputs\.epoch \}\}/);
   assert.match(sign, /git rev-parse HEAD\)" != "\$EXPECTED_SHA"/);
   assert.doesNotMatch(sign, /refs\/tags/);
 });

@@ -87,7 +87,7 @@ for target in "${targets[@]}"; do
   package="dist/double-tap-to-refresh-$target-$label.$extension"
 
   rm -rf "$target"
-  rm -f dist/double-tap-to-refresh-"$target"-*
+  rm -f dist/double-tap-to-refresh-"$target"-* "dist/.build-epoch-$target"
   mkdir "$target"
   cp -R src/. "$target/"
   cp "$manifest" "$target/manifest.json"
@@ -101,5 +101,6 @@ for target in "${targets[@]}"; do
   (cd "$target" && find . -type f | sed 's|^\./||' | sort | zip -q -X -D -9 "../$package" -@)
 
   [ "$(manifest_value "$target/manifest.json" version)" = "$version" ] || die "$target/manifest.json lost its version"
+  printf '%s\n' "$epoch" > "dist/.build-epoch-$target"
   echo "Built $target $label (version $version): $target/ and $package ($(wc -c <"$package") bytes)"
 done

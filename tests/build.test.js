@@ -14,6 +14,8 @@ const ROOT = path.join(__dirname, '..');
 const probe = { bash: ['--version'], zip: ['-v'], unzip: ['-v'], git: ['--version'], tar: ['--version'], python3: ['--version'] };
 const missing = Object.keys(probe).find((tool) => spawnSync(tool, probe[tool], { stdio: 'ignore' }).status !== 0);
 const SKIP = missing ? `needs ${missing}` : false;
+const RECOVERY_SKIP = SKIP || (spawnSync('bash', ['-c', 'command -v sha256sum >/dev/null || command -v shasum >/dev/null'],
+  { stdio: 'ignore' }).status !== 0 ? 'needs sha256sum or shasum' : false);
 
 const read = (file) => fs.readFileSync(file);
 const sha = (file) => crypto.createHash('sha256').update(read(file)).digest('hex');
@@ -94,7 +96,10 @@ test('build.sh zips each folder: manifest at the root, same files, no folder ent
     assert.ok(listed.includes('manifest.json'), 'manifest.json sits at the root of the package');
     assert.ok(listed.every((name) => !name.endsWith('/')), 'no folder entries');
   }
-  assert.equal(fs.readdirSync(path.join(dir, 'dist')).length, 2);
+  assert.equal(fs.readdirSync(path.join(dir, 'dist')).length, 4);
+  for (const browser of ['chromium', 'firefox']) {
+    assert.match(read(path.join(dir, 'dist', `.build-epoch-${browser}`)).toString(), /^\d+\n$/);
+  }
 });
 
 test('the same source gives byte-identical packages, even after the files were touched', { skip: SKIP }, (t) => {
@@ -145,7 +150,7 @@ test('build.sh needs a license: LICENSE.md, or LICENSE as a fallback', { skip: S
   assert.deepEqual(read(path.join(plain, 'firefox', 'LICENSE.txt')), read(path.join(plain, 'LICENSE')));
 });
 
-test('local license recovery verifies the original bytes and aborts safely on failed or invalid downloads', { skip: SKIP }, (t) => {
+test('local license recovery verifies the original bytes and aborts safely on failed or invalid downloads', { skip: RECOVERY_SKIP }, (t) => {
   for (const mode of ['success', 'offline', 'invalid', 'local']) {
     const dir = scratch(t);
     const bin = path.join(dir, 'mock-bin');
@@ -273,6 +278,37 @@ test('source archive rebuilds reproduce the original packages without Git or epo
     'ordinary checkout uses Git even if an archived epoch exists');
   assert.equal(build(source, 'chromium').status, 0);
   assert.equal(sha(path.join(source, 'dist', pkg)), original);
+});
+
+test('archive preserves separate command-scoped build epochs for both browsers', { skip: SKIP }, (t) => {
+  const dir = scratch(t, { git: true });
+  const env = { ...process.env };
+  delete env.SOURCE_DATE_EPOCH;
+  for (const [browser, epoch] of [['chromium', '1800000001'], ['firefox', '1800000103']]) {
+    const built = spawnSync('bash', ['scripts/build.sh', browser], {
+      cwd: dir, encoding: 'utf8', env: { ...env, SOURCE_DATE_EPOCH: epoch },
+    });
+    assert.equal(built.status, 0, built.stderr);
+  }
+  for (const [browser, epoch, ext, renamed] of [
+    ['chromium', '1800000001', '.zip', 'chromium.zip'],
+    ['firefox', '1800000103', '.xpi', 'firefox-signed.xpi'],
+  ]) {
+    const pkg = fs.readdirSync(path.join(dir, 'dist')).find((name) => name.startsWith(`double-tap-to-refresh-${browser}-`) && name.endsWith(ext));
+    fs.copyFileSync(path.join(dir, 'dist', pkg), path.join(dir, 'dist', renamed));
+    const made = spawnSync('bash', ['scripts/make-archive.sh', browser, 'development', 'main', `dist/${renamed}`], {
+      cwd: dir, encoding: 'utf8', env,
+    });
+    assert.equal(made.status, 0, made.stderr);
+    const extracted = path.join(dir, 'dist', `extracted-${browser}`);
+    fs.mkdirSync(extracted);
+    assert.equal(run('tar', ['-xzf', path.join(dir, made.stdout.trim()), '-C', extracted], dir).status, 0);
+    const source = path.join(extracted, 'source');
+    assert.equal(read(path.join(source, '.source-date-epoch')).toString().trim(), epoch);
+    const rebuilt = spawnSync('bash', ['scripts/build.sh', browser], { cwd: source, encoding: 'utf8', env });
+    assert.equal(rebuilt.status, 0, rebuilt.stderr);
+    assert.equal(sha(path.join(source, 'dist', pkg)), sha(path.join(dir, 'dist', pkg)));
+  }
 });
 
 // A package built from the working tree must travel with the source it was built from.

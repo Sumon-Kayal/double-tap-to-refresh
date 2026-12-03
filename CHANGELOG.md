@@ -8,6 +8,11 @@ This project is released under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+### Release review fixes (2026-12-04)
+
+- Preserve the actual per-browser build epoch when archiving, including command-scoped overrides, and pass the Firefox build epoch to the signing job.
+- Add regression coverage for independently overridden epochs and skip the license recovery test when both checksum utilities are unavailable.
+
 ### Final development snapshot (2026-12-03)
 
 - Removed the `settings` suffix from the action title in both manifests; the menu entry and toolbar action continue opening the options page.

@@ -35,6 +35,7 @@ jobs:
     outputs:
       mode: ${{ steps.source.outputs.mode }}
       sha: ${{ steps.revision.outputs.sha }}
+      epoch: ${{ steps.build.outputs.epoch }}
       tag: ${{ steps.source.outputs.tag }}
     steps:
       # The tag is typed by a person, so it only ever travels through env: and is checked before use.
@@ -105,7 +106,11 @@ jobs:
         run: npm install --global --ignore-scripts --no-audit --no-fund web-ext@10.8.0
 
       - name: Build the Firefox extension
-        run: bash scripts/build.sh firefox
+        id: build
+        run: |
+          set -euo pipefail
+          bash scripts/build.sh firefox
+          echo "epoch=$(cat dist/.build-epoch-firefox)" >> "$GITHUB_OUTPUT"
 
       - name: Lint it
         run: web-ext lint --source-dir firefox --warnings-as-errors --no-config-discovery
@@ -186,6 +191,7 @@ jobs:
         env:
           MODE: ${{ needs.build.outputs.mode }}
           BRANCH: ${{ github.ref_name }}
+          SOURCE_DATE_EPOCH: ${{ needs.build.outputs.epoch }}
         run: |
           set -euo pipefail
           archive=$(bash scripts/make-archive.sh firefox "$MODE" "$BRANCH" dist/firefox-signed.xpi)

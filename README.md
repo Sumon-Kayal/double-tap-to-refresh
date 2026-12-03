@@ -382,9 +382,9 @@ revision. Before any archive is made, the scripts stop if a committed file's nam
 file or an environment file (the list is `secret_like_files` in `scripts/lib.sh`); this is a filename heuristic, not a content-based secret scan. All three workflows check package payloads against committed source using `scripts/verify-package.py`. Only known Mozilla signature entries are permitted as additional files in signed Firefox packages; this is not cryptographic signature verification.
 `node --test` checks these rules (`tests/workflows.test.js`, `tests/build.test.js`).
 
-The packages are reproducible: files carry the time of the last commit, are sorted and have fixed permissions, so the same
+The packages are reproducible: files carry the selected build epoch, are sorted and have fixed permissions, so the same
 source, build epoch and toolchain give reproducible unsigned `.zip` and `.xpi` files. Archive reproducibility also
-requires an identical input package; Mozilla-generated signatures are not controlled by the local build. An archive has no git history, so `make-archive.sh` keeps that
+requires an identical input package; Mozilla-generated signatures are not controlled by the local build. Each successful build records its epoch in `dist/.build-epoch-<browser>`; `make-archive.sh` uses that record unless `SOURCE_DATE_EPOCH` is explicitly set. For a package from another build, supply its original epoch explicitly. The Firefox workflow passes its build epoch to the signing job. An archive has no git history, so `make-archive.sh` keeps the build
 time in `source/.source-date-epoch`; the test release also preserves it at the root of `source.tar.gz`. Building from the unpacked source reads it and reproduces the unsigned packages with the same toolchain.
 
 To make the same archive by hand, commit your changes (`make-archive.sh` refuses to run with uncommitted changes, so the

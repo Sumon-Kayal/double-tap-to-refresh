@@ -37,7 +37,14 @@ safe_branch=$(printf '%s' "$branch" | LC_ALL=C sed 's/[^A-Za-z0-9._-]/-/g' | cut
 
 out_dir=${OUT_DIR:-dist}
 archive="$out_dir/$browser-$safe_branch-$mode-$version.tar.gz"
-epoch=$(source_epoch)
+# Reuse the last successful build epoch, including a command-scoped override.
+# For a package from another build, the caller can supply its original epoch.
+if [ -z "${SOURCE_DATE_EPOCH:-}" ] && [ -f "dist/.build-epoch-$browser" ]; then
+  epoch=$(cat "dist/.build-epoch-$browser")
+else
+  epoch=$(source_epoch)
+fi
+[[ "$epoch" =~ ^[0-9]+$ ]] || die "invalid build epoch"
 
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
