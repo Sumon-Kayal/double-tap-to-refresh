@@ -32,13 +32,13 @@
 
 </div>
 
-A small floating ball that you can park anywhere on a web page.
-**Double-tap it to reload the page. Press, hold, then drag to move it.** Built for Firefox on Android first,
+I built Double Tap to Refresh as a small floating ball that you can park anywhere on a web page.
+**Double-tap it to reload the page. Press, hold, then drag to move it.** I designed it for Firefox on Android first,
 and it also runs on Chromium.
 
 > [!NOTE]
-> **Final development snapshot (0.1.1-beta).** The maintainer reports passing Android browser checks in Cromite, Waterfox,
-> Iceraven and Fennec F-Droid. The final snapshot includes the short GPL notice, local license recovery and the simplified browser-menu title.
+> **Final development snapshot (0.1.1-beta).** I've tested the extension on Android in Cromite, Waterfox,
+> Iceraven and Fennec F-Droid, with passing results. The final snapshot includes the short GPL notice, local license recovery and the simplified browser-menu title.
 > See [Android browser testing](#android-browser-testing) for release references and test scope.
 
 | Property | Value |
@@ -49,8 +49,8 @@ and it also runs on Chromium.
 | **Network** | None at runtime. No analytics, accounts or browsing-history collection. Local builds may recover a missing license over HTTPS. |
 | **License** | [GPL-3.0-only](LICENSE.md) |
 
-The full design is in [`SPEC.md`](SPEC.md), how it was built and tested is in [the development record](CHANGELOG.md#development-record-included-in-this-release),
-and what changed in each version is in [`CHANGELOG.md`](CHANGELOG.md).
+I've documented the full design in [`SPEC.md`](SPEC.md), the build and testing history in [the development record](CHANGELOG.md#development-record-included-in-this-release),
+and the changes in each version in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Table of contents
 
@@ -105,10 +105,10 @@ Then open a supported HTTP(S) web page and double-tap the ball.
 
 | Browser | Minimum | Build | Notes |
 |---|---|---|---|
-| Firefox for Android | 160 | `firefox/` | Primary target. Maintainer-reported passes in Waterfox, Iceraven and Fennec F-Droid. See [Firefox for Android](#firefox-for-android) for installing. |
+| Firefox for Android | 160 | `firefox/` | My primary target. I've tested Waterfox, Iceraven and Fennec F-Droid successfully. See [Firefox for Android](#firefox-for-android) for installing. |
 | Firefox desktop | 160 | `firefox/` | Same build. |
 | Chromium desktop (Chrome, Edge, Brave, …) | 152 | `chromium/` | |
-| Chromium on Android | 152 | `chromium/` | Only browsers that can load Chrome extensions. Tested in Cromite. |
+| Chromium on Android | 152 | `chromium/` | Only browsers that can load Chrome extensions. I've tested Cromite. |
 | Firefox Focus | — | — | Firefox Focus has no extension support. |
 
 The minimums are `strict_min_version` in `manifests/firefox.json` and `minimum_chrome_version` in
@@ -263,7 +263,7 @@ after 2.5 seconds of idle time. Touch, mouse hover or focus wakes it.
 [![Playwright][Playwright]][Playwright-url]
 [![GitHub Actions][Actions]][Actions-url]
 
-The extension is written in vanilla JavaScript, HTML and CSS using native WebExtensions APIs.
+I built the extension with vanilla JavaScript, HTML and CSS using native WebExtensions APIs.
 No runtime frameworks, third-party libraries or network services are required. Playwright is optional
 and used for browser tests only; Node.js and Python are development tools.
 
@@ -397,38 +397,38 @@ bash scripts/make-archive.sh <chromium|firefox> <development|release> <branch> <
 
 ## Testing status
 
-- **Current final development snapshot 0.1.1-beta :** local verification results are recorded in the final development entry in [CHANGELOG.md](CHANGELOG.md). `node --test` includes a wrapper for the separate Python signing suite; do not add their counts as independent coverage.
-- **Manual Android browser testing:** the maintainer reports passes in Cromite, Waterfox, Iceraven and
+- **Current final development snapshot 0.1.1-beta:** I've recorded the local verification results in the final development entry in [CHANGELOG.md](CHANGELOG.md). `node --test` includes a wrapper for the separate Python signing suite; do not add their counts as independent coverage.
+- **Manual Android browser testing:** I've successfully tested Cromite, Waterfox, Iceraven and
   Fennec F-Droid. See the [Android browser testing](#android-browser-testing) matrix below.
-- **Chromium build, automated:** run in Chrome for Testing 153 with touch emulation: single, slow and double taps, hold-and-drag, saved
+- **Chromium build, automated:** In an earlier development run, I used Chrome for Testing 153 with touch emulation. Single, slow and double taps, hold-and-drag, saved
   position, rotation, live settings, a strict-CSP page, keyboard activation, the options page, and both reload fallbacks
-  in an earlier development run. The current suite (38 browser checks) has not been run against
+  were covered. I haven't run the current suite (38 browser checks) against
   this merged revision.
 - **Firefox build:** the manifest follows MDN (event-page background, `gecko_android`, `data_collection_permissions`) and the workflow runs
-  `web-ext lint` with warnings treated as errors. Earlier lint success was reported; lint and signing were
-  not rerun for this build-system stabilization. There is no report yet for Mozilla's own
+  `web-ext lint` with warnings treated as errors. I recorded an earlier successful lint run; I haven't rerun lint or signing
+  for this build-system stabilization. I don't yet have test results for Mozilla's own
   Firefox builds, on Android or on the desktop. If something misbehaves, the touch gestures in `src/shared.js` are the first
   place to look.
 
 ### Android browser testing
 
-![Android manual testing: 4 browsers reported passing](https://img.shields.io/badge/Android%20manual%20testing-4%20browsers%20reported%20passing-brightgreen?style=flat&logo=android&logoColor=white)
+![Android manual testing: 4 browsers passed](https://img.shields.io/badge/Android%20manual%20testing-4%20browsers%20passed-brightgreen?style=flat&logo=android&logoColor=white)
 
-**Release reference date:** 3 December 2026 · **Method:** manual Android testing, as reported by the maintainer.
+**Release reference date:** 3 December 2026 · **Method:** manual testing on my Android device.
 
-| Android browser | Maintainer-tested version | Extension build | Manual result |
+| Android browser | Version I tested | Extension build | Manual result |
 |---|---|---|---|
 | [Cromite](https://github.com/uazo/cromite/releases/tag/v153.0.8010.37-11507ac1061b5ea227806f5e84db5a57df6ccf6a) | 153.0.8010.37 | Chromium | ✅ Passed |
 | [Waterfox](https://www.waterfox.com/releases/android/1.2.12/) | 1.2.12 (Gecko 161.0) | Firefox | ✅ Passed |
 | [Iceraven](https://github.com/fork-maintainers/iceraven-browser/releases/tag/iceraven-2.54.0) | 2.54.0 | Firefox | ✅ Passed |
 | [Fennec F-Droid](https://www.apkmirror.com/apk/mozilla/fennec-f-droid/fennec-f-droid-161-0-0-release/) | 161.0.0 | Firefox | ✅ Passed |
 
-The maintainer confirmed testing these exact browser versions on a physical Android device. The Fennec release reference was found via APKMirror; the available [F-Droid package index](https://f-droid.org/packages/org.mozilla.fennec_fdroid/) was older. The pass column records the overall maintainer report; individual case results and exact package hashes were not supplied. These reports predate the final license-notice and menu-title changes; the final packages still need a device check for those UI changes.
+I tested these exact browser versions on my physical Android device. For Fennec, the release reference is from APKMirror because the available [F-Droid package index](https://f-droid.org/packages/org.mozilla.fennec_fdroid/) was older. The pass column reflects my overall test results; I haven't recorded individual case results or exact package hashes here. My recorded tests predate the final license-notice and menu-title changes, so I still need to check those UI changes on my device.
 
 #### Manual regression checklist
 
-Use this checklist when repeating the Android browser tests on a new build. Individual results are not recorded
-here until confirmed by a device test:
+Use this checklist when repeating the Android browser tests on a new build. I'll record individual results
+here once I've confirmed them on a device:
 
 - [ ] Install and enable the appropriate extension package.
 - [ ] Confirm the floating ball appears on normal HTTP(S) pages.
@@ -448,16 +448,16 @@ These checks complement the automated tests; they do not imply coverage of every
 - Extensions can't run on browser-internal pages (`about:`, `chrome://`), the Chrome Web Store, `addons.mozilla.org`,
   or in the built-in PDF viewers, so the ball doesn't appear there. `file://` pages are not matched.
 - The code follows the visual viewport when you pinch-zoom or pan, keeping its saved relative position;
-  this has not been verified on a real Android device for this revision.
+  I haven't verified this on a real Android device for this revision.
 - Firefox lets you revoke an add-on's site access. If the ball disappears everywhere, check Add-ons → Double Tap to Refresh →
   Permissions. Keep the match patterns the same in updates: Firefox does not show newly requested host permissions on update.
-- Screen-reader activation (for example TalkBack's double-tap) hasn't been tried.
+- I haven't tested screen-reader activation (for example TalkBack's double-tap).
 - The add-on ID in `manifests/firefox.json` (`double-tap-to-refresh@sumon-kayal`) becomes permanent with the first Mozilla signing.
 - Not in this version: other quick actions (including cache clearing), import/export of settings (see `SPEC.md` §9).
 
 ## Contributing
 
-Bug fixes, accessibility improvements, browser compatibility reports and feature ideas are welcome.
+I welcome bug fixes, accessibility improvements, browser compatibility reports and feature ideas.
 Work on the shared source in `src/`, not the generated browser folders. For the current development branch:
 
 ```sh
@@ -491,7 +491,7 @@ See [`CHANGELOG.md`](CHANGELOG.md). The current version, **0.1.1-beta**, is the 
 
 ## License
 
-Double Tap to Refresh is free software, released under the GNU General Public License, version 3 only (`GPL-3.0-only`).
+I release Double Tap to Refresh as free software under the GNU General Public License, version 3 only (`GPL-3.0-only`).
 The full text is in [`LICENSE.md`](LICENSE.md). Every package built by `scripts/build.sh` includes a copy as `LICENSE.txt`, which the
 options page links to below the short license notice. The complete license is available offline. Local builds can recover a missing license from GNU over HTTPS, verify its SHA-256 against the original and save it as `LICENSE.md`. Failed recovery or an empty license aborts the build; GitHub Actions still requires the committed license. Release packaging checks the bundled text against the source. The Firefox signing job also checks the downloaded unsigned directory before using Mozilla signing credentials. The extension JavaScript, HTML and CSS source files carry an SPDX header (`GPL-3.0-only`).
 
