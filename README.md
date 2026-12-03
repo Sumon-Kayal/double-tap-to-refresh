@@ -291,7 +291,7 @@ CHANGELOG.md        what changed in each version
 ```
 
 `bash scripts/build.sh [chromium|firefox|all]` rebuilds `chromium/`, `firefox/` and `dist/` from `src/`, `manifests/` and
-`LICENSE.md`, which each build gets as `LICENSE.txt`. The same source and build epoch give byte-identical unsigned packages. Never edit `chromium/` or
+`LICENSE.md`, which each build gets as `LICENSE.txt`. The same source, build epoch and toolchain give byte-identical unsigned packages. Never edit `chromium/` or
 `firefox/` by hand; the next build overwrites them. They are generated and listed in `.gitignore`; if an older commit already
 tracks them, run `git rm -r --cached chromium firefox` once. Run the scripts with `bash`, because a fresh clone may not have the
 executable bit set. The tools you need, and the steps for each system, are in [BUILDING.md](BUILDING.md).
@@ -383,7 +383,7 @@ file or an environment file (the list is `secret_like_files` in `scripts/lib.sh`
 `node --test` checks these rules (`tests/workflows.test.js`, `tests/build.test.js`).
 
 The packages are reproducible: files carry the time of the last commit, are sorted and have fixed permissions, so the same
-source and build epoch give reproducible unsigned `.zip` and `.xpi` files. Archive reproducibility also
+source, build epoch and toolchain give reproducible unsigned `.zip` and `.xpi` files. Archive reproducibility also
 requires an identical input package; Mozilla-generated signatures are not controlled by the local build. An archive has no git history, so `make-archive.sh` keeps that
 time in `source/.source-date-epoch`; the test release also preserves it at the root of `source.tar.gz`. Building from the unpacked source reads it and reproduces the unsigned packages with the same toolchain.
 

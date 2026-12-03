@@ -145,7 +145,11 @@ test('the test release packs both extensions and one epoch-preserving committed 
   assert.match(lib, /git archive --format=tar HEAD \| tar -x -C "\$destination"/);
   assert.match(lib, /\$destination\/\.source-date-epoch/);
   const stage = lib.split('stage_source() {')[1];
-  assert.ok(stage.indexOf('refuse_secret_like_files') < stage.indexOf('git archive'));
+  const refusalIndex = stage.indexOf('refuse_secret_like_files');
+  const archiveIndex = stage.indexOf('git archive');
+  assert.ok(refusalIndex >= 0);
+  assert.ok(archiveIndex >= 0);
+  assert.ok(refusalIndex < archiveIndex);
   for (const browser of ['chromium', 'firefox']) {
     assert.ok(t.includes(`python3 scripts/verify-package.py ${browser} "$stage/source" "$${browser}" --unsigned`));
   }
