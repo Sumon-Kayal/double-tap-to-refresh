@@ -442,14 +442,20 @@ test('payload verification rejects missing, extra, changed and duplicate files, 
   assert.equal(build(dir).status, 0);
   const verify = (browser, ...args) => run('python3', ['scripts/verify-package.py', browser, '.', 'modified.zip', ...args], dir);
   const modify = (browser, mode) => {
-    const script = `import sys, zipfile, warnings
+    const script = `import json, sys, zipfile, warnings
 from pathlib import Path
 browser, mode = sys.argv[1:]
 pkg = next(Path('dist').glob(f'double-tap-to-refresh-{browser}-*'))
 with zipfile.ZipFile(pkg) as original, zipfile.ZipFile('modified.zip', 'w') as changed:
     for name in original.namelist():
         if (mode, name) in [('missing', 'shared.js'), ('missing-license', 'LICENSE.txt')]: continue
-        changed.writestr(name, b'changed' if (mode, name) in [('changed', 'shared.js'), ('changed-license', 'LICENSE.txt'), ('changed-notice', 'options.html')] else original.read(name))
+        data = original.read(name)
+        if name == 'manifest.json' and mode == 'format': data = json.dumps(json.loads(data), sort_keys=True).encode()
+        if name == 'manifest.json' and mode == 'permissions':
+            manifest = json.loads(data)
+            manifest['permissions'].append('tabs')
+            data = json.dumps(manifest).encode()
+        changed.writestr(name, b'changed' if (mode, name) in [('changed', 'shared.js'), ('changed-license', 'LICENSE.txt'), ('changed-notice', 'options.html')] else data)
     if mode == 'extra': changed.writestr('META-INF/extra.js', b'extra')
     if mode == 'signature': changed.writestr('META-INF/mozilla.rsa', b'fixture, not a real signature')
     if mode == 'duplicate':
@@ -466,6 +472,11 @@ with zipfile.ZipFile(pkg) as original, zipfile.ZipFile('modified.zip', 'w') as c
       assert.notEqual(result.status, 0, `${browser} ${mode}`);
       assert.match(result.stderr, /package differs|duplicate ZIP entries/);
     }
+    modify(browser, 'format');
+    assert.notEqual(verify(browser, '--unsigned').status, 0);
+    assert.equal(verify(browser).status, browser === 'firefox' ? 0 : 1);
+    modify(browser, 'permissions');
+    assert.notEqual(verify(browser).status, 0);
     modify(browser, 'signature');
     assert.notEqual(verify(browser, '--unsigned').status, 0);
     assert.equal(verify(browser).status, browser === 'firefox' ? 0 : 1);

@@ -2,6 +2,7 @@
 
 API: https://mozilla.github.io/addons-server/topics/api/addons.html#version-detail
 """
+import argparse
 import base64
 import hashlib
 import hmac
@@ -10,11 +11,14 @@ import json
 import os
 from pathlib import Path
 import secrets
+import stat
 import time
 from urllib.error import HTTPError
 from urllib.parse import quote, urlparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 import zipfile
+
+from package_integrity import manifests_match
 
 API = "https://addons.mozilla.org/api/v5/addons/addon/"
 SIGNATURES = {"META-INF/manifest.mf", "META-INF/mozilla.sf", "META-INF/mozilla.rsa",
@@ -58,18 +62,26 @@ def verify_payload(data, source):
     expected = {p.relative_to(source).as_posix(): p.read_bytes()
                 for p in source.rglob("*") if p.is_file()}
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
-        entries = [entry for entry in archive.infolist() if not entry.is_dir()]
-        by_name = {entry.filename: entry for entry in entries}
-        if len(entries) != len(by_name):
+        entries = archive.infolist()
+        if len({entry.filename for entry in entries}) != len(entries):
             raise ValueError("Existing version contains duplicate ZIP entries")
+        if any(stat.S_ISLNK(entry.external_attr >> 16) for entry in entries):
+            raise ValueError("Existing version contains symbolic links")
+        entries = [entry for entry in entries if not entry.is_dir()]
+        by_name = {entry.filename: entry for entry in entries}
         actual = {name: archive.read(entry) for name, entry in by_name.items()
                   if name not in SIGNATURES}
+    if ("manifest.json" in actual and "manifest.json" in expected
+            and manifests_match(expected["manifest.json"], actual["manifest.json"])):
+        actual["manifest.json"] = expected["manifest.json"]
     if actual != expected:
         raise ValueError("Existing Mozilla version has different contents; bump the manifest version")
 
 
 def resume(source=Path("firefox"), destination=Path("dist/firefox-signed.xpi"),
-           fetch=request, sleep=time.sleep, clock=time.monotonic):
+           fetch=request, sleep=time.sleep, clock=time.monotonic, *, channel="unlisted"):
+    if channel not in {"listed", "unlisted"}:
+        raise ValueError("Invalid Mozilla distribution channel")
     manifest = json.loads((source / "manifest.json").read_text())
     addon = manifest["browser_specific_settings"]["gecko"]["id"]
     # The API reads a version without a dot as an id; a "v" prefix makes it a lookup by number.
@@ -83,8 +95,8 @@ def resume(source=Path("firefox"), destination=Path("dist/firefox-signed.xpi"),
         raise
     deadline = clock() + 900
     while True:
-        if version.get("channel") != "unlisted" or version.get("version") != manifest["version"]:
-            raise ValueError("Existing Mozilla version does not match the requested unlisted version")
+        if version.get("channel") != channel or version.get("version") != manifest["version"]:
+            raise ValueError("Existing Mozilla version does not match the requested distribution channel and version")
         file = version.get("file") or {}
         if file.get("status") in {"disabled", "rejected"}:
             raise ValueError("Existing Mozilla version is disabled or rejected")
@@ -105,7 +117,10 @@ def resume(source=Path("firefox"), destination=Path("dist/firefox-signed.xpi"),
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--channel", choices=("listed", "unlisted"), default="unlisted")
+    args = parser.parse_args()
     try:
-        raise SystemExit(0 if resume() else 3)
+        raise SystemExit(0 if resume(channel=args.channel) else 3)
     except Exception as error:
         raise SystemExit(f"Signing resume failed: {error}") from None

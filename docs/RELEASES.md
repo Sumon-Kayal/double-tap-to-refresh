@@ -15,7 +15,7 @@ The branch always comes from *Use workflow from*. Select `main` for integrated s
 
 ### Unified release workflow
 
-I use [Release](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/workflows/release.yml) to publish both browser variants together. Choose **Run workflow**, select a branch under *Use workflow from*, and enter the required **tag**. GitHub's workflow form accepts the tag as text. Create the tag and its GitHub Release first; the tag must identify a commit reachable from the selected branch. The workflow builds that exact tagged commit, not the latest branch contents.
+I use [Release](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/workflows/release.yml) to publish both browser variants together. Choose **Run workflow**, select a branch under *Use workflow from*, and enter the required **tag**. Choose **listed** (default) to recover a manually submitted AMO version, or **unlisted** for self-distribution. GitHub's workflow form accepts the tag as text. Create the tag and its GitHub Release first; the tag must identify a commit reachable from the selected branch. The workflow builds that exact tagged commit, not the latest branch contents.
 
 The workflow runs tests once, builds both variants, lints Firefox and verifies both unsigned payloads against committed source. It creates the source archive once, then copies it to the two requested source filenames because both browsers share the complete repository. A separate signing job verifies the downloaded Firefox directory and signs or reuses a matching Mozilla submission. Only after both jobs succeed does the publish job upload these five assets:
 
@@ -23,7 +23,7 @@ The workflow runs tests once, builds both variants, lints Firefox and verifies b
 |---|---|
 | `chromium.zip` | Unsigned Chromium extension; extract and load unpacked |
 | `chromium-source.tar.gz` | Full tagged source, including the original build epoch |
-| `firefox-signed.xpi` | Mozilla-signed unlisted Firefox extension |
+| `firefox-signed.xpi` | Mozilla-signed Firefox extension from the selected channel |
 | `firefox-unsigned.xpi` | Unsigned Firefox extension for compatible development installations |
 | `firefox-source.tar.gz` | Same full tagged source as the Chromium archive |
 
@@ -33,11 +33,11 @@ Intermediate artifacts `Unified-Unsigned-Files`, `Unified-Firefox-Unsigned-Dir` 
 
 ### Firefox signing
 
-Release has three jobs: *Test, build and lint both extensions* (no signing secrets), *Sign and verify Firefox* (the only job using Mozilla signing secrets) and *Publish all release assets* (the only job with repository write access). The build job hands over the built `firefox/` directory as a one-day artifact; the signing job checks out the same commit and verifies the downloaded directory before using the signing credentials. Signing is as an unlisted add-on. Add two repository secrets (Settings, Secrets and variables, Actions): `WEB_EXT_API_KEY` and `WEB_EXT_API_SECRET`, the JWT issuer and JWT secret from
+Release has three jobs: *Test, build and lint both extensions* (no signing secrets), *Sign and verify Firefox* (the only job using Mozilla signing secrets) and *Publish all release assets* (the only job with repository write access). The build job hands over the built `firefox/` directory as a one-day artifact; the signing job checks out the same commit and verifies the downloaded directory before using the signing credentials. The default channel is listed: run Test release, submit its unsigned Firefox XPI via AMO using **On this site**, and wait for approval before running Release for the same source revision. Release only retrieves the existing listed version; it never automatically submits a new listed version. Choose unlisted explicitly for self-distribution; this may submit a new version. Do not submit the same numeric version to both channels. Add two repository secrets (Settings, Secrets and variables, Actions): `WEB_EXT_API_KEY` and `WEB_EXT_API_SECRET`, the JWT issuer and JWT secret from
 <https://addons.mozilla.org/developers/addon/api/key/>. Test release uses no Mozilla signing secrets.
 
 Mozilla signs each version number only once. Before submitting, `scripts/resume-firefox-signing.py` asks Mozilla whether this
-version already exists. If it does and its files are identical to this build (Mozilla's own signature files aside), the run
+version already exists. If it does in the selected channel and its files match this build (known signature files and equivalent manifest JSON formatting aside), the run
 reuses that submission and waits for approval if it is still pending, so an identical retry works. If the files differ, the run
 stops and asks you to raise `version` in both manifests; do that whenever the contents change, development builds included.
 
@@ -46,7 +46,7 @@ stops and asks you to raise `version` in both manifests; do that whenever the co
 Every action is pinned to a commit SHA. The workflow isolates Mozilla credentials in the signing step and repository write access in the release job. The typed tag goes through an environment
 variable and is validated first. A source archive comes from `git archive`, so it holds exactly the committed files of that
 revision. Before any archive is made, the scripts stop if a committed file's name looks like a key, a token, a credentials
-file or an environment file (the list is `secret_like_files` in `scripts/lib.sh`); this is a filename heuristic, not a content-based secret scan. Both workflows check package payloads against committed source using `scripts/verify-package.py`. Only known Mozilla signature entries are permitted as additional files in signed Firefox packages; this is not cryptographic signature verification.
+file or an environment file (the list is `secret_like_files` in `scripts/lib.sh`); this is a filename heuristic, not a content-based secret scan. Both workflows check package payloads against committed source using `scripts/verify-package.py`. Only known Mozilla signature entries are permitted as additional files in signed Firefox packages. Signed Firefox archives may differ in JSON formatting, not manifest content; all other payload files and all unsigned payloads remain byte-checked; this is not cryptographic signature verification.
 `node --test` checks these rules (`tests/workflows.test.js`, `tests/build.test.js`).
 
 **Reproducible builds:** the same source, build epoch and toolchain give byte-identical unsigned packages because files are sorted and use fixed permissions and timestamps. Reproducing an archive also requires an identical input package; Mozilla signatures are not controlled by the local build.

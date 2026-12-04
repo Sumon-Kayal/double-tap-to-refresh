@@ -89,6 +89,9 @@ test('Mozilla credentials exist only in the Firefox signing step', () => {
     assert.ok(sign, 'the signing step exists');
     assert.equal((sign.match(/secrets\./g) || []).length, 2, 'both secrets sit inside that one step');
     assert.match(sign, /--channel unlisted/);
+    assert.ok(sign.includes('python3 scripts/resume-firefox-signing.py --channel "$FIREFOX_CHANNEL"'));
+    assert.ok(sign.indexOf('[ "$FIREFOX_CHANNEL" != unlisted ]') < sign.indexOf('web-ext sign'));
+    assert.match(text(name), /default: listed/);
   }
 });
 

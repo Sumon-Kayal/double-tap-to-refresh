@@ -37,11 +37,11 @@
 I built Double Tap to Refresh to make refreshing webpages easier, especially on Android. Inspired by MIUI Quick Ball, it puts a movable refresh control within easy reach.
 
 > [!NOTE]
-> **Development snapshot (0.1.1-beta).** See [testing results](docs/TESTING.md) for verified builds and Android device checks.
+> **Development snapshot (0.1.2-beta; first public Firefox listing planned).** See [testing results](docs/TESTING.md) for verified builds and Android device checks.
 
 | Property | Value |
 |---|---|
-| **Version** | 0.1.1-beta |
+| **Version** | 0.1.2-beta |
 | **Browsers** | Firefox 160+ (desktop and Android), Chromium 152+ |
 | **Permissions** | `storage` only. Runs on `http://` and `https://` pages, top frame only. |
 | **Network** | None at runtime. No analytics, accounts or browsing-history collection. Local builds may recover a missing license over HTTPS. |

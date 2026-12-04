@@ -10,6 +10,14 @@ on:
         description: Release tag (must already have a GitHub Release)
         required: true
         type: string
+      firefox_channel:
+        description: Firefox distribution (listed requires manual AMO submission first)
+        required: true
+        type: choice
+        default: listed
+        options:
+          - listed
+          - unlisted
 
 permissions:
   contents: read
@@ -171,8 +179,9 @@ jobs:
       - name: Install web-ext
         run: npm install --global --ignore-scripts --no-audit --no-fund web-ext@10.9.0
 
-      - name: Sign with Mozilla (unlisted)
+      - name: Sign with Mozilla or recover approved listed version
         env:
+          FIREFOX_CHANNEL: ${{ inputs.firefox_channel }}
           WEB_EXT_API_KEY: ${{ secrets.WEB_EXT_API_KEY }}
           WEB_EXT_API_SECRET: ${{ secrets.WEB_EXT_API_SECRET }}
         run: |
@@ -182,11 +191,15 @@ jobs:
             exit 1
           fi
           mkdir -p dist
-          if python3 scripts/resume-firefox-signing.py; then
+          if python3 scripts/resume-firefox-signing.py --channel "$FIREFOX_CHANNEL"; then
             echo "Reused the matching Mozilla submission."
           else
             status=$?
             [ "$status" -eq 3 ] || exit "$status"
+            if [ "$FIREFOX_CHANNEL" != unlisted ]; then
+              echo "::error::Submit this version as listed on AMO and obtain approval before running Release."
+              exit 1
+            fi
             web-ext sign --source-dir firefox --artifacts-dir web-ext-artifacts \
               --channel unlisted --approval-timeout 900000 --no-config-discovery
             cp web-ext-artifacts/*.xpi dist/firefox-signed.xpi

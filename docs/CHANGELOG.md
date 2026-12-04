@@ -1,12 +1,20 @@
 # Changelog — Double Tap to Refresh
 
-Release history, development decisions and verification notes for Double Tap to Refresh. The first beta was `0.1.0-beta`; the current source manifests identify `0.1.1` (Chromium label `0.1.1-beta`).
+Release history, development decisions and verification notes for Double Tap to Refresh. The first beta was `0.1.0-beta`; the current source manifests identify `0.1.2` (Chromium label `0.1.2-beta`).
 
 I release this project under **GPL-3.0-only**.
 
 ---
 
 ## [Unreleased]
+
+### [0.1.2-beta] — official Firefox listing preparation (2026-12-05)
+
+- I bumped both browser manifests to numeric version `0.1.2` (Chromium display label `0.1.2-beta`) for the first planned public listing on Mozilla Add-ons (AMO). The existing Gecko ID, permissions and runtime source are unchanged.
+- Mozilla signed the previous unlisted `0.1.1` submission successfully on 4 December, but GitHub Actions run [47394386778](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47394386778) rejected the signed XPI because `manifest.json` differed byte-for-byte. The exact signed manifest difference has not been independently inspected.
+- Package verification and signing recovery now accept only equivalent JSON serialization differences in Firefox manifests; semantic changes, malformed or duplicate JSON keys and other payload changes are rejected. Unsigned package verification remains byte-for-byte.
+- The Release workflow defaults to retrieving the matching manually submitted listed AMO version; unlisted signing remains an explicit choice. Use Test release to build the unsigned XPI for manual public submission first.
+- Public AMO listing approval and end-to-end hosted release verification are pending; this entry does not claim publication.
 
 ### Tracked source epoch fallback (2026-12-04)
 
@@ -170,7 +178,7 @@ I release this project under **GPL-3.0-only**.
 - Separated historical `0.1.0-beta` development notes from current implementation and verification claims.
 - No changes to runtime code, permissions, manifests or build automation.
 
-## [0.1.1-beta] — current source snapshot (2026-12-03)
+## [0.1.1-beta] — previous source snapshot (2026-12-03)
 
 <small>Follow-up to `0.1.0-beta`. Both manifests use numeric version `0.1.1`; Chromium displays `0.1.1-beta`. The date records the merged snapshot, not a confirmed public release.</small>
 

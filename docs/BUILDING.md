@@ -56,7 +56,7 @@ bash scripts/build.sh
 
 Run the scripts with `bash`: a fresh clone may not have the executable bit set, and then `./scripts/build.sh` says
 `Permission denied`. The build prints one line per browser, for example
-`Built firefox 0.1.1 (version 0.1.1): firefox/ and dist/double-tap-to-refresh-firefox-0.1.1.xpi (… bytes)`.
+`Built firefox 0.1.2 (version 0.1.2): firefox/ and dist/double-tap-to-refresh-firefox-0.1.2.xpi (… bytes)`.
 Build one browser with `bash scripts/build.sh chromium` or `bash scripts/build.sh firefox`.
 
 ## Run the tests
@@ -89,15 +89,15 @@ If the script reports uncommitted changes, commit or stash them, then run `bash 
 checkout. Replace the old package with the rebuilt one (sign the rebuilt package again if signing is required), then
 rerun `make-archive.sh` with the replacement package. Each successful build records its exact epoch in `dist/.build-epoch-<browser>`. The archive script reads that record unless an explicit `SOURCE_DATE_EPOCH` is supplied; when packaging a package from another build, provide its original epoch explicitly. Both workflows use a shared build epoch for their unsigned packages and source archives.
 
-The manual **Test release** workflow produces `test-release-bundle.tar.gz` with the Chromium ZIP, unsigned Firefox XPI and one shared `source.tar.gz`. Download it from the successful run's Artifacts section before its three-day retention expires; see [Install](INSTALL.md#install). All source archives retain `.source-date-epoch` for unsigned rebuilds with the same toolchain. The verifier rejects missing, extra, duplicate or changed payload files; it permits known Mozilla signature files only for signed Firefox packaging. Before the Firefox signing job uses Mozilla credentials, it also verifies the downloaded unsigned directory against the checked-out source. It does not validate signatures cryptographically. Both workflow summaries report successful payload verification, including the full license. The filename check for committed secrets is a heuristic, not a content scan.
+The manual **Test release** workflow produces `test-release-bundle.tar.gz` with the Chromium ZIP, unsigned Firefox XPI and one shared `source.tar.gz`. Download it from the successful run's Artifacts section before its three-day retention expires; see [Install](INSTALL.md#install). All source archives retain `.source-date-epoch` for unsigned rebuilds with the same toolchain. The verifier rejects missing, extra, duplicate or changed payload files; it permits known Mozilla signature files and equivalent manifest JSON formatting only for signed Firefox archives. Before the Firefox signing job uses Mozilla credentials, it also verifies the downloaded unsigned directory against the checked-out source. It does not validate signatures cryptographically. Both workflow summaries report successful payload verification, including the full license. The filename check for committed secrets is a heuristic, not a content scan.
 
 ## Verify a local package
 
 After building from the source archive, run:
 
 ```sh
-python3 scripts/verify-package.py chromium . dist/double-tap-to-refresh-chromium-0.1.1-beta.zip --unsigned
-python3 scripts/verify-package.py firefox . dist/double-tap-to-refresh-firefox-0.1.1.xpi --unsigned
+python3 scripts/verify-package.py chromium . dist/double-tap-to-refresh-chromium-0.1.2-beta.zip --unsigned
+python3 scripts/verify-package.py firefox . dist/double-tap-to-refresh-firefox-0.1.2.xpi --unsigned
 ```
 
 Both commands compare every packaged file against local source, including the full license. The same verifier accepts an unpacked directory instead of a ZIP/XPI. `--unsigned` rejects Mozilla signature entries. This is payload verification, not signature authentication.

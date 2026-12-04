@@ -59,7 +59,7 @@ For temporary testing, use the generated `firefox/` directory if you built from 
 
 ```sh
 mkdir firefox
-unzip double-tap-to-refresh-firefox-0.1.1.xpi -d firefox
+unzip double-tap-to-refresh-firefox-0.1.2.xpi -d firefox
 ```
 
 Use the actual downloaded filename if it differs. Extract only into an empty folder, with `manifest.json` directly inside `firefox/`. A graphical archive manager can do the same (rename a copy to `.zip` if necessary).

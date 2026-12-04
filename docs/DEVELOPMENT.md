@@ -30,7 +30,7 @@ including platform-specific setup, source archives, signing and troubleshooting.
 ```
 src/                the extension's code, shared by both browsers (edit here)
 manifests/          chromium.json and firefox.json (browser-specific manifest configuration)
-scripts/            build.sh, make-archive.sh, lib.sh (shared helpers), verify-package.py, resume-firefox-signing.py, make-icons.py
+scripts/            build.sh, make-archive.sh, lib.sh (shared helpers), verify-package.py, package_integrity.py, resume-firefox-signing.py, make-icons.py
 tests/              node --test (needs no npm packages, python3 for packaging and signing tests)
                     tests/e2e/run.js is the optional browser test (needs Playwright)
 .github/workflows/  test release.yml, release.yml (manual runs only)
@@ -69,8 +69,8 @@ Omit the argument to build both browsers. The generated directories are `chromiu
 
 | Browser | Package in `dist/` |
 |---|---|
-| Chromium | `double-tap-to-refresh-chromium-0.1.1-beta.zip` |
-| Firefox | `double-tap-to-refresh-firefox-0.1.1.xpi` (unsigned) |
+| Chromium | `double-tap-to-refresh-chromium-0.1.2-beta.zip` |
+| Firefox | `double-tap-to-refresh-firefox-0.1.2.xpi` (unsigned) |
 
 Never edit the generated browser folders by hand; the next build overwrites them. They are ignored by Git. If an older commit already tracks them, run `git rm -r --cached chromium firefox` once. Run the scripts with `bash` because a fresh clone may not have the executable bit set. See [BUILDING.md](BUILDING.md) for dependencies and platform setup.
 
@@ -94,10 +94,10 @@ Never edit the generated browser folders by hand; the next build overwrites them
 
 ### Version numbers
 
-Both manifests carry `"version": "0.1.1"`, the number the browsers compare. It must be one to four numbers separated by dots:
+Both manifests carry `"version": "0.1.2"`, the number the browsers compare. It must be one to four numbers separated by dots:
 addons.mozilla.org accepts nothing else, and Chromium wants plain numbers too. A suffix such as `-beta` therefore can't go in `version`.
 
-Chromium shows the version as `0.1.1-beta`; Firefox shows `0.1.1`. The beta label comes from `"version_name": "0.1.1-beta"` in `manifests/chromium.json`; Firefox has no corresponding field here. `build.sh` names each package using its manifest label, and `node --test` checks both rules.
+Chromium shows the version as `0.1.2-beta`; Firefox shows `0.1.2`. The beta label comes from `"version_name": "0.1.2-beta"` in `manifests/chromium.json`; Firefox has no corresponding field here. `build.sh` names each package using its manifest label, and `node --test` checks both rules.
 
 **Release checklist**
 
