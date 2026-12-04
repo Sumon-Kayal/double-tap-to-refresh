@@ -55,7 +55,7 @@ chromium/           built output, load unpacked          (generated, in .gitigno
 firefox/            built output, load or package        (generated, in .gitignore)
 dist/               zip, unsigned xpi and build epoch records (generated, in .gitignore)
 LICENSE.md          GNU General Public License, version 3 (saved as LICENSE.txt in every build)
-source-date-epoch   fallback build timestamp for non-Git source trees
+source-date-epoch   tracked fallback build timestamp, after Git and archived epoch
 docs/CHANGELOG.md   what changed in each version
 ```
 

@@ -11,7 +11,7 @@ manifest_value() {
   sed -n "s/^[[:space:]]*\"$2\":[[:space:]]*\"\\([^\"]*\\)\".*/\\1/p" "$1" | head -n 1
 }
 
-# Epoch precedence: environment, Git commit, archived epoch, fixed fallback.
+# Epoch precedence: environment, Git commit, archived epoch, tracked fallback, fixed fallback.
 source_epoch() {
   if [ -n "${SOURCE_DATE_EPOCH:-}" ]; then
     printf '%s\n' "$SOURCE_DATE_EPOCH"
@@ -22,6 +22,11 @@ source_epoch() {
     archived_epoch=$(cat .source-date-epoch)
     [[ "$archived_epoch" =~ ^[0-9]+$ ]] || die "invalid archived build epoch"
     printf '%s\n' "$archived_epoch"
+  elif [ -f source-date-epoch ]; then
+    local fallback_epoch
+    fallback_epoch=$(cat source-date-epoch)
+    [[ "$fallback_epoch" =~ ^[0-9]+$ ]] || die "invalid fallback build epoch in source-date-epoch"
+    printf '%s\n' "$fallback_epoch"
   else
     printf '%s\n' 1767225600 # 2026-01-01 00:00:00 UTC
   fi

@@ -8,6 +8,13 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+### Tracked source epoch fallback (2026-12-04)
+
+- Addressed CodeRabbit's new PR #7 finding on `aa0efb9`: the tracked root `source-date-epoch` file is now read by the shared build helper when there is no explicit override, repository-root Git commit time or archived `.source-date-epoch`. The existing fixed emergency fallback remains available; malformed tracked timestamps fail with an explanatory error.
+- Both local browser builds, archive tooling and hosted workflows use the shared helper; existing explicit and recorded package epochs retain precedence. Source archives retain the tracked fallback and separately record the actual build epoch.
+- Added regression coverage for timestamp precedence, both browser build records, malformed fallback metadata and the missing-file fallback; synchronized build, release and development guides.
+- Extension runtime, manifests and workflow definitions are unchanged. Fresh hosted regression and live signing remain pending.
+
 ### Archived test-bundle rebuild isolation (2026-12-04)
 
 - Addressed the new CodeRabbit finding in PR #7 on `394410f`: the test-release bundle fixture now removes the inherited `SOURCE_DATE_EPOCH` from the archived-source rebuild environment so both packages use the saved archive epoch. Explicit fixture epochs and package hash assertions are preserved.

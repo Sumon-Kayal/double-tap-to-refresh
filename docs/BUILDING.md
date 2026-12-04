@@ -102,7 +102,7 @@ python3 scripts/verify-package.py firefox . dist/double-tap-to-refresh-firefox-0
 
 Both commands compare every packaged file against local source, including the full license. The same verifier accepts an unpacked directory instead of a ZIP/XPI. `--unsigned` rejects Mozilla signature entries. This is payload verification, not signature authentication.
 
-For byte-identical unsigned rebuilds, use the supplied `.source-date-epoch` in an extracted source archive and the same toolchain. `SOURCE_DATE_EPOCH` takes precedence, followed by the Git commit time (at the repository root), the archived epoch, and a fixed fallback.
+For byte-identical unsigned rebuilds, use the supplied `.source-date-epoch` in an extracted source archive and the same toolchain. `SOURCE_DATE_EPOCH` takes precedence, followed by the Git commit time (at the repository root), the archived `.source-date-epoch`, the tracked root `source-date-epoch` (for non-Git source trees), and the fixed last-resort epoch if both files are absent. A malformed selected epoch file aborts the build.
 
 ## Redraw the icons
 
@@ -126,6 +126,7 @@ which is what is committed.
 | `touch` or `tar` rejects `-d @…` or `--sort` | BSD or BusyBox tools instead of GNU ones | install GNU coreutils and tar (macOS: see its guide) |
 | `node --test tests/` says `Cannot find module` | Node 22 and newer do not expand a folder | run `node --test` with no argument |
 | `error: invalid build epoch` | the archive script received a nonnumeric epoch | unset an invalid `SOURCE_DATE_EPOCH`, rebuild the affected browser from clean source to regenerate its epoch record, then archive the rebuilt package; for an older or external package, supply its actual original epoch |
+| `error: invalid fallback build epoch in source-date-epoch` | the tracked fallback file contains a nonnumeric or empty timestamp | restore the original `source-date-epoch` from the matching source revision or provide a valid explicit epoch |
 | `error: invalid archived build epoch` | the extracted source has an invalid `.source-date-epoch` | re-extract a known-good source archive or supply its actual original `SOURCE_DATE_EPOCH` explicitly |
 | `error: the working tree has uncommitted changes` | `make-archive.sh` packs the committed source | [follow the archive recovery steps](#source-archives-signing-and-releases) |
 | `error: run this inside a git checkout that has at least one commit` | there is no git history | use a `git clone` |

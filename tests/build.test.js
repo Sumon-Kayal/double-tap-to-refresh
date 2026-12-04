@@ -28,7 +28,7 @@ const commit = (dir, message) => assert.equal(run('git', [...GIT, 'commit', '-q'
 function scratch(t, { git = false } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dtr-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  for (const name of ['src', 'manifests', 'scripts', 'LICENSE.md', '.gitignore']) {
+  for (const name of ['src', 'manifests', 'scripts', 'LICENSE.md', '.gitignore', 'source-date-epoch']) {
     fs.cpSync(path.join(ROOT, name), path.join(dir, name), { recursive: true });
   }
   if (git) {
@@ -216,7 +216,7 @@ test('make-archive.sh packs extension/ and source/ under <browser>-<branch>-<mod
   const archive = path.join(dir, made.stdout.trim());
   const listed = tarList(archive);
   for (const entry of ['extension/firefox-signed.xpi', 'source/manifests/firefox.json', 'source/manifests/chromium.json',
-    'source/scripts/build.sh', 'source/LICENSE.md', 'source/src/shared.js', 'source/.gitignore']) {
+    'source/scripts/build.sh', 'source/LICENSE.md', 'source/src/shared.js', 'source/.gitignore', 'source/source-date-epoch']) {
     assert.ok(listed.includes(entry), `${entry} is missing`);
   }
   assert.ok(listed.every((e) => /^(extension|source)(\/|$)/.test(e)), 'only extension/ and source/ at the top');
@@ -273,6 +273,36 @@ test('.gitignore keeps the generated folders, signing leftovers and secrets out 
   for (const tracked of ['src/shared.js', 'manifests/chromium.json', 'tests/build.test.js', '.github/workflows/release.yml', 'scripts/build.sh']) {
     assert.equal(run('git', ['check-ignore', '-q', tracked], dir).status, 1, `${tracked} must not be ignored`);
   }
+});
+
+test('source_epoch honors the tracked fallback without overriding the environment, Git or archive epoch', { skip: SKIP }, (t) => {
+  const dir = scratch(t);
+  const env = { ...process.env };
+  delete env.SOURCE_DATE_EPOCH;
+  const epoch = (overrides = env) => run('bash', ['-c', 'set -euo pipefail; . scripts/lib.sh; source_epoch'], dir, overrides);
+  const fallback = read(path.join(dir, 'source-date-epoch')).toString().trim();
+  assert.match(fallback, /^\d+$/);
+  assert.equal(epoch().stdout.trim(), fallback);
+  const built = run('bash', ['scripts/build.sh'], dir, env);
+  assert.equal(built.status, 0, built.stderr);
+  for (const browser of ['chromium', 'firefox']) {
+    assert.equal(read(path.join(dir, 'dist', `.build-epoch-${browser}`)).toString().trim(), fallback);
+  }
+  fs.writeFileSync(path.join(dir, '.source-date-epoch'), '1800000000\n');
+  assert.equal(epoch().stdout.trim(), '1800000000', 'archive epoch takes precedence over tracked fallback');
+  assert.equal(run('git', ['init', '-q'], dir).status, 0);
+  assert.equal(run('git', ['add', '-A'], dir).status, 0);
+  commit(dir, 'epoch precedence');
+  assert.equal(epoch().stdout.trim(), run('git', ['log', '-1', '--format=%ct'], dir).stdout.trim());
+  assert.equal(epoch({ ...env, SOURCE_DATE_EPOCH: '1700000000' }).stdout.trim(), '1700000000');
+  fs.rmSync(path.join(dir, '.git'), { recursive: true, force: true });
+  fs.rmSync(path.join(dir, '.source-date-epoch'));
+  fs.writeFileSync(path.join(dir, 'source-date-epoch'), 'invalid\n');
+  const invalid = epoch();
+  assert.notEqual(invalid.status, 0);
+  assert.match(invalid.stderr, /invalid fallback build epoch in source-date-epoch/);
+  fs.rmSync(path.join(dir, 'source-date-epoch'));
+  assert.equal(epoch().stdout.trim(), '1767225600', 'last-resort fallback remains available');
 });
 
 // An archive has no .git; it must retain the exact timestamp selected at packaging time.
