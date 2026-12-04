@@ -88,10 +88,18 @@ test('Mozilla credentials exist only in the Firefox signing step', () => {
     const sign = text(name).split(/^ {6}- name: /m).find((step) => step.startsWith('Sign with Mozilla'));
     assert.ok(sign, 'the signing step exists');
     assert.equal((sign.match(/secrets\./g) || []).length, 2, 'both secrets sit inside that one step');
-    assert.match(sign, /--channel unlisted/);
-    assert.ok(sign.includes('python3 scripts/resume-firefox-signing.py --channel "$FIREFOX_CHANNEL"'));
-    assert.ok(sign.indexOf('[ "$FIREFOX_CHANNEL" != unlisted ]') < sign.indexOf('web-ext sign'));
+    assert.match(sign, /--channel "\$FIREFOX_CHANNEL" --approval-timeout 0/);
+    const recover = 'python3 scripts/resume-firefox-signing.py --channel "$FIREFOX_CHANNEL"';
+    assert.equal(sign.split(recover).length - 1, 2, 'recover before submission and after submission');
+    assert.ok(sign.indexOf(recover) < sign.indexOf('web-ext sign'));
+    assert.ok(sign.includes('cp -a firefox/. "$submit_dir/"'));
+    assert.ok(sign.includes('web-ext sign --source-dir "$submit_dir"'));
+    assert.ok(sign.indexOf('web-ext sign') < sign.lastIndexOf(recover));
+    assert.ok(sign.indexOf('[ "$status" -eq 3 ] || exit "$status"') < sign.indexOf('web-ext sign'));
+    assert.match(sign, /if \[ "\$FIREFOX_CHANNEL" = listed \]; then/);
+    assert.match(sign, /--amo-metadata amo-metadata\.json --upload-source-code dist\/firefox-source\.tar\.gz/);
     assert.match(text(name), /default: listed/);
+    assert.match(text(name), /concurrency:\n  group: double-tap-to-refresh-release\n  cancel-in-progress: false/);
   }
 });
 
@@ -123,7 +131,7 @@ test('release handoff artifacts have a one-day retention and matching download n
   const uploads = t.split(/^ {6}- name: /m).filter((step) => step.includes('uses: actions/upload-artifact@'));
   const downloads = t.split(/^ {6}- name: /m).filter((step) => step.includes('uses: actions/download-artifact@'));
   assert.equal(uploads.length, names.length);
-  assert.equal(downloads.length, names.length);
+  assert.equal(downloads.length, names.length + 1); // listed signing also downloads the tagged source archive
   for (const name of names) {
     const upload = uploads.find((step) => step.includes('name: ' + name + '\n'));
     assert.ok(upload, name);
@@ -131,6 +139,26 @@ test('release handoff artifacts have a one-day retention and matching download n
     assert.match(upload, /if-no-files-found: error/);
     assert.ok(downloads.some((step) => step.includes('name: ' + name + '\n')), name);
   }
+});
+
+test('listed submissions use tracked metadata and the tagged source archive', () => {
+  const t = text('release.yml');
+  const sign = t.split(/^  sign:$/m)[1].split(/^  publish:$/m)[0];
+  const download = sign.split(/^ {6}- name: /m).find((step) => step.startsWith('Download the tagged source archive'));
+  assert.ok(download);
+  assert.match(download, /if: inputs\.firefox_channel == 'listed'/);
+  assert.match(download, /name: Unified-Unsigned-Files\n          path: dist/);
+  assert.ok(sign.indexOf('Download the tagged source archive') < sign.indexOf('Sign with Mozilla'));
+  const root = path.join(DIR, '..', '..');
+  const metadata = JSON.parse(fs.readFileSync(path.join(root, 'amo-metadata.json'), 'utf8'));
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifests', 'firefox.json'), 'utf8'));
+  assert.equal(metadata.name['en-US'], manifest.name);
+  assert.ok(metadata.summary['en-US']);
+  assert.ok(metadata.description['en-US']);
+  assert.deepEqual(metadata.categories, ['other']);
+  assert.equal(metadata.version.license, 'GPL-3.0-only');
+  assert.ok(metadata.version.release_notes['en-US'].includes(manifest.version));
+  assert.ok(metadata.version.approval_notes.includes('bash scripts/build.sh firefox'));
 });
 
 test('the test release packs both extensions and one epoch-preserving committed source archive', () => {

@@ -1,0 +1,24 @@
+{
+  "name": {
+    "en-US": "Double Tap to Refresh"
+  },
+  "summary": {
+    "en-US": "Double-tap a movable floating button to refresh webpages, especially on Android."
+  },
+  "description": {
+    "en-US": "Double Tap to Refresh adds a movable refresh button to ordinary HTTP and HTTPS webpages. Double-tap to reload, or press and hold to move the button. Customize its appearance, size, transparency and tap timing in settings, with a live preview, optional vibration and edge docking. Designed with Android in mind and also compatible with desktop Firefox. Preferences stay in extension storage. No telemetry, analytics or data collection; no external runtime services."
+  },
+  "categories": [
+    "other"
+  ],
+  "homepage": {
+    "en-US": "https://github.com/Sumon-Kayal/double-tap-to-refresh"
+  },
+  "version": {
+    "license": "GPL-3.0-only",
+    "release_notes": {
+      "en-US": "Version 0.1.2 prepares the first public Mozilla Add-ons listing. Includes the floating refresh button, configurable double-tap timing, visual feedback, optional docking and vibration, appearance options and interactive settings introduced during beta development. No new permissions or runtime features compared with version 0.1.1; packaging and release verification have been improved."
+    },
+    "approval_notes": "Open-source GPL-3.0-only extension. Open a regular HTTP(S) page, double-tap the floating button to reload, then press and hold to drag it. Open settings and test size, transparency, timing, appearance, vibration and docking; reload to confirm settings persist. No account, external service or test credentials are required. Only the storage API permission is explicitly requested; content scripts match HTTP(S) pages. No remote executable code or data collection. All runtime JavaScript is readable, without transpilation or minification. The attached source archive contains the exact tagged source, both browser manifests and the build epoch. Build Firefox using bash scripts/build.sh firefox. Repository: https://github.com/Sumon-Kayal/double-tap-to-refresh ; documentation: https://github.com/Sumon-Kayal/double-tap-to-refresh/blob/main/docs/BUILDING.md ; privacy: https://github.com/Sumon-Kayal/double-tap-to-refresh/blob/main/docs/PRIVACY.md ."
+  }
+}

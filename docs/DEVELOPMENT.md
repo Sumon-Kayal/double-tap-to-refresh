@@ -42,6 +42,7 @@ docs/README.md      documentation index
 docs/INSTALL.md     package downloads, compatibility and installation
 docs/USAGE.md       gestures, settings and privacy overview
 docs/DEVELOPMENT.md development tools, layout and versioning
+amo-metadata.json   public AMO listing, version and reviewer notes
 docs/RELEASES.md    workflows, signing and reproducibility
 docs/TESTING.md     verification history and regression checklist
 docs/SUPPORT.md     known limitations and bug reporting
