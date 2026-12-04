@@ -8,10 +8,28 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+### Documentation synchronization after reorganization (2026-12-04)
+
+- Reviewed the reorganized documentation against the manifests, shared settings constants, build scripts, workflows and PR #7 history.
+- Corrected stale guide references, expanded the documented repository layout and synchronized the release checklist with the dedicated installation, testing and development guides.
+- Updated documentation regression checks to validate the new layout, documentation index, platform guides and package examples; no extension runtime or manifest changes.
+- Recorded the later successful hosted Test release #10 separately from the earlier run #9. No new CI success is claimed for this documentation update.
+
 ### Documentation reorganization (2026-12-04)
 
-- Simplified the root README and grouped user, developer, release and testing guides under `docs/`.
-- Moved the build guide, specification, changelog, contribution guide and privacy policy into `docs/`, and updated links and documentation regression checks. The root license and GitHub templates remain in place.
+- In [commit 616ab0a](https://github.com/Sumon-Kayal/double-tap-to-refresh/commit/616ab0a29bb132be012222081f24232b9e11c36b), I simplified the root README by about 81%, retaining the project branding, download links, compatibility, core features and documentation navigation.
+- Split the detailed README into installation, usage and settings, development, releases, testing, support and license-notice guides, with a dedicated documentation index.
+- Moved the build guide, specification, changelog, contribution guide and privacy policy into `docs/`, preserving the existing four platform-specific build guides. Updated relative links, heading anchors, documentation and license regression checks, and build/workflow comments.
+- Kept the full GPLv3 license at the root and the GitHub templates in their designated directories. The runtime source, manifests and functional build/workflow behavior were unchanged.
+- Static link validation covered 155 internal Markdown links and anchors. The full suite was not run on this restructuring commit.
+
+### Hosted Test Release verification after review fixes (2026-12-04)
+
+- [Test release #10](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47215362580) completed successfully on `updated` at commit `9732391` (3 December UTC, 4 December IST), after the Firefox XPI and contribution-branch review fixes.
+- GitHub Actions runner 2.338.2; all 85 Node tests passed, with zero failures or skips, including the Python signing-test wrapper.
+- Chromium ZIP (47,565 bytes) and unsigned Firefox XPI (47,639 bytes) built successfully. The test-release workflow completed its package verification and bundle upload steps.
+- Uploaded artifact: `test-release-bundle.tar.gz` (224,448 bytes as reported by GitHub); artifact SHA-256: `01706cf9c1ef029e3c37781b2c5d489e17a645c2927c3a46d1f86895aec93b96`.
+- This run verified the pre-reorganization commit, not the subsequent documentation changes or the separate release/signing workflows.
 
 ### Documentation review and branch workflow (2026-12-04)
 

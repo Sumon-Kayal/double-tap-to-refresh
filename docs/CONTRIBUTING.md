@@ -60,7 +60,7 @@ If you cannot test a browser or platform, say so in your pull request. A local b
 - If the integration cycle has already merged, rebase or recreate your change on the next active integration branch and verify the diff before submitting.
 - Use the [pull request template](../.github/pull_request_template.md) to describe the problem, the change and how you verified it.
 - Include screenshots for visible UI changes where useful.
-- Update the relevant documentation if behavior, settings, commands or release procedures change. If data handling or permissions change, update [PRIVACY.md](PRIVACY.md) and the specification as well.
+- Update the relevant guides in the [documentation index](README.md) if behavior, settings, commands or release procedures change. Record noteworthy development changes in [CHANGELOG.md](CHANGELOG.md) and verified test results in [TESTING.md](TESTING.md). If data handling or permissions change, update [PRIVACY.md](PRIVACY.md) and the [specification](SPEC.md) as well.
 - Never include credentials, personal data, signing secrets or generated packages.
 
 By contributing, you agree that your contribution can be distributed under the project's [GPL-3.0-only license](../LICENSE.md).

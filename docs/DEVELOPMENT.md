@@ -29,21 +29,33 @@ including platform-specific setup, source archives, signing and troubleshooting.
 
 ```
 src/                the extension's code, shared by both browsers (edit here)
-manifests/          chromium.json and firefox.json (the only per-browser differences)
+manifests/          chromium.json and firefox.json (browser-specific manifest configuration)
 scripts/            build.sh, make-archive.sh, lib.sh (shared helpers), verify-package.py, resume-firefox-signing.py, make-icons.py
 tests/              node --test (needs no npm packages, python3 for packaging and signing tests)
                     tests/e2e/run.js is the optional browser test (needs Playwright)
 .github/workflows/  chromium.yml, firefox.yml, test release.yml (manual runs only)
 .github/ISSUE_TEMPLATE/  bug and feature request templates
 .github/pull_request_template.md  contribution review checklist
-docs/CONTRIBUTING.md  contributor setup, testing and pull requests
+README.md           project homepage and quick links
+docs/               documentation directory
+docs/README.md      documentation index
+docs/INSTALL.md     package downloads, compatibility and installation
+docs/USAGE.md       gestures, settings and privacy overview
+docs/DEVELOPMENT.md development tools, layout and versioning
+docs/RELEASES.md    workflows, signing and reproducibility
+docs/TESTING.md     verification history and regression checklist
+docs/SUPPORT.md     known limitations and bug reporting
+docs/CONTRIBUTING.md contributor setup, testing and pull requests
 docs/PRIVACY.md     permissions, local data and network behavior
+docs/SPEC.md        technical design specification
 docs/BUILDING.md    how to build, test and package it
+docs/LICENSE-NOTICE.md copyright notice shown in the extension
 docs/building/      linux.md (Ubuntu, Debian, openSUSE, Arch, Fedora), macos.md, windows.md, termux.md
 chromium/           built output, load unpacked          (generated, in .gitignore)
 firefox/            built output, load or package        (generated, in .gitignore)
 dist/               zip, unsigned xpi and build epoch records (generated, in .gitignore)
 LICENSE.md          GNU General Public License, version 3 (saved as LICENSE.txt in every build)
+source-date-epoch   fallback build timestamp for non-Git source trees
 docs/CHANGELOG.md   what changed in each version
 ```
 
@@ -91,8 +103,8 @@ Chromium shows the version as `0.1.1-beta`; Firefox shows `0.1.1`. The beta labe
 
 1. Set `version` in both manifests and `version_name` in the Chromium manifest.
 2. Update the root README's version table and this guide's displayed browser versions, package names and other version references to match
-   the manifests; update the build example in [BUILDING.md](BUILDING.md) too.
-3. Document the release in `docs/CHANGELOG.md`.
+   the manifests; update the package example in [INSTALL.md](INSTALL.md), the build example in [BUILDING.md](BUILDING.md), and the version-related compatibility claims in the [specification](SPEC.md) if they change.
+3. Document the release in [CHANGELOG.md](CHANGELOG.md), and record only verified test results in [TESTING.md](TESTING.md).
 4. Commit the changes and create a tag.
 5. Create a GitHub Release for the tag.
 6. Start the [release workflows](RELEASES.md#releases-and-automation) with that tag.

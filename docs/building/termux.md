@@ -49,7 +49,7 @@ cp dist/*.xpi dist/*.zip ~/storage/downloads/
 ```
 
 For Chromium, extract the ZIP and load the resulting directory using the browser’s extension manager. For Firefox forks that permit unsigned local installation, select the XPI using their extension manager. How to install it, and which browsers can, is in
-[Install](../INSTALL.md#install) in the README; in short, official release and Beta Firefox only run signed add-ons, and the `.xpi`
+the [installation guide](../INSTALL.md#install); in short, official release and Beta Firefox only run signed add-ons, and the `.xpi`
 that `build.sh` makes is not signed. The [Firefox build workflow](../RELEASES.md#releases-and-automation) makes a signed one
 on GitHub.
 

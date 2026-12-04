@@ -20,6 +20,7 @@ const USAGE = read('docs', 'USAGE.md');
 const DEVELOPMENT = read('docs', 'DEVELOPMENT.md');
 const RELEASES = read('docs', 'RELEASES.md');
 const TESTING = read('docs', 'TESTING.md');
+const INDEX = read('docs', 'README.md');
 const SHARED = read('src', 'shared.js');
 const SOURCES = fs.readdirSync(path.join(ROOT, 'src')).filter((f) => f.endsWith('.js')).map((f) => read('src', f)).join('\n');
 const chromium = JSON.parse(read('manifests', 'chromium.json'));
@@ -80,7 +81,7 @@ test('Usage and installation guides and SPEC give the settings, limits and defau
   assert.ok(INSTALL.includes(`about ${seconds} s`) && USAGE.includes(`~${seconds} s`), `Usage and installation guides should give the hold as ${seconds} s`);
 });
 
-test('README and SPEC name the browser versions, label and add-on ID that the manifests have', () => {
+test('README, installation and development guides and SPEC match the manifests', () => {
   const chrome = Number(chromium.minimum_chrome_version);
   const desktop = Number.parseInt(gecko.strict_min_version, 10);
   assert.equal(desktop, Number.parseInt(geckoAndroid.strict_min_version, 10), 'the docs give one Firefox number for desktop and Android');
@@ -98,6 +99,7 @@ test('README and SPEC name the browser versions, label and add-on ID that the ma
   assert.ok(DEVELOPMENT.includes(`Chromium shows the version as \`${label(chromium)}\`; Firefox shows \`${firefox.version}\``));
   assert.ok(DEVELOPMENT.includes(`double-tap-to-refresh-chromium-${label(chromium)}.zip`));
   assert.ok(DEVELOPMENT.includes(`double-tap-to-refresh-firefox-${label(firefox)}.xpi`));
+  assert.ok(INSTALL.includes(`double-tap-to-refresh-firefox-${label(firefox)}.xpi`), 'installation guide should use the current unsigned XPI filename');
 
   const ids = INSTALL.match(/double-tap-to-refresh@[\w.-]+/g) ?? [];
   assert.ok(ids.length > 0, 'installation guide names the add-on ID');
@@ -231,8 +233,12 @@ test('the development guide project layout lists real paths and the main folders
     if (!generated.includes(entry)) assert.ok(fs.existsSync(path.join(ROOT, entry)), `${entry} is listed but does not exist`);
   }
   const tops = new Set(listed.map((entry) => entry.split('/')[0]));
-  for (const folder of ['src', 'manifests', 'scripts', 'tests', '.github', 'docs', 'docs']) assert.ok(tops.has(folder), `${folder} should be in the layout`);
+  for (const folder of ['src', 'manifests', 'scripts', 'tests', '.github', 'docs', 'README.md', 'LICENSE.md']) assert.ok(tops.has(folder), `${folder} should be in the layout`);
   for (const guide of GUIDES) assert.ok(block.includes(guide), `the layout should name docs/building/${guide}`);
+  for (const file of DOC_FILES.filter((f) => f.startsWith('docs/') && !f.startsWith('docs/building/'))) {
+    assert.ok(listed.includes(file), `${file} should be in the documented project layout`);
+    if (file !== 'docs/README.md') assert.ok(INDEX.includes(`(${file.slice(5)})`), `${file} should be linked from the documentation index`);
+  }
 });
 
 // GitHub's heading anchors: lower case, formatting and punctuation dropped, spaces to hyphens, repeats numbered.
@@ -308,12 +314,13 @@ test('BUILDING.md lists the tools the scripts and tests need, and matches the bu
   for (const message of messages) assert.ok(scripts.includes(message.replace(/\s+/g, ' ')), `no script prints "error: ${message}"`);
 });
 
-test('each system guide links back, shows the build and test commands, and is listed in BUILDING.md and the README', () => {
+test('each system guide links back, shows build and test commands, and is listed in the build guide and documentation index', () => {
   assert.deepEqual(GUIDES, ['linux.md', 'macos.md', 'termux.md', 'windows.md']);
   assert.ok(README.includes('[BUILDING.md](docs/BUILDING.md)'), 'README should link to BUILDING.md');
   for (const guide of GUIDES) {
     const text = docText(`docs/building/${guide}`);
     assert.ok(BUILDING.includes(`(building/${guide})`), `BUILDING.md should link to ${guide}`);
+    assert.ok(INDEX.includes(`(building/${guide})`), `documentation index should link to ${guide}`);
     assert.ok(text.includes('(../BUILDING.md)'), `${guide} should link back to BUILDING.md`);
     assert.ok(text.includes('bash scripts/build.sh') && text.includes('node --test'), `${guide} should show the build and test commands`);
   }

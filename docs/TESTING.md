@@ -6,18 +6,18 @@
 
 | Check | Latest recorded result |
 |---|---|
-| Hosted Test release #9 | 85 passed, 0 failed, 0 skipped |
+| Hosted Test release #10 | 85 passed, 0 failed, 0 skipped |
 | Chromium and Firefox unsigned packages | Built and payload-verified |
 | Shared source archive and test bundle | Successfully uploaded |
 | Android browser testing | Four browsers passed earlier device checks; see below |
 | Chromium browser end-to-end suite | Earlier development run; latest revision not rerun |
 | Mozilla lint and signing | Earlier lint success; not rerun for this stabilization |
 
-[Hosted CI run #9](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47205591651) tested commit `049c1e7` on `updated` on 4 December 2026 (IST; 3 December UTC), using Ubuntu 26.04.1 LTS and Node.js 22.23.5. It predates later documentation-only commits. The 85 tests include the Python signing-test wrapper; do not count its tests again as independent coverage.
+[Hosted CI run #10](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47215362580) tested commit `9732391` on `updated` on 4 December 2026 (IST; 3 December UTC). The 85 tests include the Python signing-test wrapper; do not count its tests again as independent coverage. Both unsigned packages built and the test-release bundle was uploaded. This run predates the documentation reorganization at `616ab0a`; the reorganized documentation and its updated regression tests have not yet been verified by a fresh hosted run. [Run #9](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47205591651) remains recorded in the changelog as an earlier successful run.
 
 I used Chrome for Testing 153 with touch emulation in an earlier development run covering single, slow and double taps, hold-and-drag, position persistence, rotation, live settings, strict CSP, keyboard activation, options controls and both reload fallbacks. I haven't rerun the current suite (38 browser checks) against this merged revision.
 
-Test results for Mozilla's own Firefox desktop and Android builds are still unavailable. Separate release workflows, Mozilla signing and final device testing remain unverified by Test release #9. See [CHANGELOG.md](CHANGELOG.md) for the full verification history.
+Test results for Mozilla's own Firefox desktop and Android builds are still unavailable. Separate release workflows, Mozilla signing and final device testing remain unverified by Test release #10. See [CHANGELOG.md](CHANGELOG.md) for the full verification history.
 
 ### Android browser testing
 

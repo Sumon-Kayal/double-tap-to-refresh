@@ -1,8 +1,8 @@
 # Building Double Tap to Refresh
 
 I've put the build, test and packaging instructions for both extensions in this single guide. If you only want to use the extension, the
-[README](../README.md) is enough. The commands are the same everywhere; what differs is how you install the tools, so I've included a separate guide for each
-system. For contributions, start with [CONTRIBUTING.md](CONTRIBUTING.md); for development packages without local tools, follow [Install](INSTALL.md#install) in the installation guide.
+[installation guide](INSTALL.md) has the instructions for downloading and loading a package. The commands are the same everywhere; what differs is how you install the tools, so I've included a separate guide for each
+system. For contributions, start with [CONTRIBUTING.md](CONTRIBUTING.md); for development packages without local tools, follow the [installation guide](INSTALL.md#install).
 
 | System | Guide |
 |---|---|
@@ -67,7 +67,7 @@ node --test
 
 Give it no folder argument: `node --test tests/` fails on Node 22 and newer. The tests cover the settings and position
 maths, both manifests, the build and archive scripts, the workflow rules, the Mozilla signing script, the license headers,
-and whether the README and SPEC still match the code. A test that needs a missing tool (`bash`, `zip`, `unzip`, `git`,
+and whether the README and the guides under `docs/` still match the code. A test that needs a missing tool (`bash`, `zip`, `unzip`, `git`,
 `tar`, `python3`) skips itself; the license recovery test also requires either `sha256sum` or `shasum`. The signing tests need `python3`. `tests/e2e/run.js` is an optional browser test that needs
 Playwright; see [Testing status](TESTING.md#testing-status) for the recorded verification results and [the manual regression checklist](TESTING.md#manual-regression-checklist) for physical-device checks. Follow [CONTRIBUTING.md](CONTRIBUTING.md#testing) when reporting test results for a contribution.
 
@@ -83,7 +83,7 @@ Playwright; see [Testing status](TESTING.md#testing-status) for the recorded ver
 
 `bash scripts/make-archive.sh <chromium|firefox> <development|release> <branch> <package>` packs a package together with
 the committed source, after checking every payload file with `scripts/verify-package.py`. It needs a git checkout with nothing uncommitted. I've set up the GitHub workflows to handle this and Mozilla
-signing for you; see [Releases and automation](RELEASES.md#releases-and-automation) in the installation guide.
+signing for you; see [Releases and automation](RELEASES.md#releases-and-automation).
 
 If the script reports uncommitted changes, commit or stash them, then run `bash scripts/build.sh` from the final clean
 checkout. Replace the old package with the rebuilt one (sign the rebuilt package again if signing is required), then
