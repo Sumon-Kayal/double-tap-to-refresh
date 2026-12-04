@@ -1,0 +1,133 @@
+# Building Double Tap to Refresh
+
+I've put the build, test and packaging instructions for both extensions in this single guide. If you only want to use the extension, the
+[installation guide](INSTALL.md) has the instructions for downloading and loading a package. The commands are the same everywhere; what differs is how you install the tools, so I've included a separate guide for each
+system. For contributions, start with [CONTRIBUTING.md](CONTRIBUTING.md); for development packages without local tools, follow the [installation guide](INSTALL.md#install).
+
+| System | Guide |
+|---|---|
+| Linux (Ubuntu, Debian, openSUSE, Arch, Fedora) | [docs/building/linux.md](building/linux.md) |
+| macOS | [docs/building/macos.md](building/macos.md) |
+| Windows (through WSL) | [docs/building/windows.md](building/windows.md) |
+| Android (Termux) | [docs/building/termux.md](building/termux.md) |
+
+## What the build does
+
+`bash scripts/build.sh [chromium|firefox|all]` (no argument builds both) takes `src/`, the browser's manifest from
+`manifests/` and the root license (normally `LICENSE.md`), and writes:
+
+| Output | What it is |
+|---|---|
+| `chromium/` | the unpacked Chromium extension: `src/`, `manifests/chromium.json` as `manifest.json`, and the license as `LICENSE.txt` |
+| `firefox/` | the same for Firefox, with `manifests/firefox.json` |
+| `dist/` | `double-tap-to-refresh-chromium-<label>.zip` and `double-tap-to-refresh-firefox-<label>.xpi` (the `.xpi` is not signed), plus per-browser `.build-epoch-<browser>` metadata |
+
+The settings page displays a short GPL-3.0-only notice. Its **View full GPLv3 license** link opens the local `LICENSE.txt`,
+which is copied unchanged from the complete root license. Never replace the root license with the short notice. Local builds first look for `LICENSE.md`, `LICENSE` or `LICENSE.txt`. If all are missing, the script warns and attempts to download the official GPLv3 plain text from GNU over HTTPS using `curl` (or `wget` if curl is unavailable). It verifies SHA-256 against the original repository license, saves it as `LICENSE.md`, and continues. A failed download (including no internet), missing downloader or checksum tool, or mismatched checksum aborts before packaging. If curl is installed but its download fails, the script aborts; wget is used only if curl is unavailable. An existing empty license fails rather than being overwritten. GitHub Actions still requires a local committed license and never uses this fallback. No network access is needed when a nonempty local license exists or to read the bundled license.
+
+The three output directories are generated: never edit them by hand and never commit them (they are in `.gitignore`). The same source gives
+byte-identical unsigned packages with the same build epoch and toolchain, because every file gets one fixed time and the zip is written in sorted order.
+
+## What you need
+
+| Tool | What for |
+|---|---|
+| `bash` 4 or newer | runs the scripts (macOS ships 3.2; see its guide) |
+| GNU `touch` and `tar`, plus `find`, `sed`, `sort` and `gzip` | stamping files and packing archives (macOS and BusyBox systems ship other versions of `touch` and `tar`) |
+| `zip` | `scripts/build.sh` |
+| `curl` or `wget`, and `sha256sum` or `shasum` | optional local license recovery only |
+| `unzip` | the build tests |
+| `git` | `scripts/make-archive.sh` and the build tests |
+| `node` 18 or newer | the tests (checked on Node 18, 20, 22 and 24; the GitHub workflows use 22); `web-ext` needs Node 20 or newer; Release uses `web-ext` 10.9.0 |
+| `python3` | package payload verification and the signing-script tests; with Pillow, `scripts/make-icons.py` |
+
+To only build the packages, `bash`, GNU `touch`, `find`, `sed`, `sort` and `zip` are enough. The rest is for the tests,
+source archives and signing. For recovery of a missing license, the optional downloader and checksum tools listed above are required.
+
+## Build
+
+The default clone below follows `main`. To build development source, add `--branch BRANCH_NAME` to the clone command, replacing `BRANCH_NAME` with the active integration branch or the sub-branch you want to test. See [Branching workflow](CONTRIBUTING.md#branching-workflow) for how integration branches rotate. To reproduce a published release, check out its release tag.
+
+```sh
+git clone https://github.com/Sumon-Kayal/double-tap-to-refresh.git
+cd double-tap-to-refresh
+bash scripts/build.sh
+```
+
+Run the scripts with `bash`: a fresh clone may not have the executable bit set, and then `./scripts/build.sh` says
+`Permission denied`. The build prints one line per browser, for example
+`Built firefox 0.1.1 (version 0.1.1): firefox/ and dist/double-tap-to-refresh-firefox-0.1.1.xpi (… bytes)`.
+Build one browser with `bash scripts/build.sh chromium` or `bash scripts/build.sh firefox`.
+
+## Run the tests
+
+```sh
+node --test
+```
+
+Give it no folder argument: `node --test tests/` fails on Node 22 and newer. The tests cover the settings and position
+maths, both manifests, the build and archive scripts, the workflow rules, the Mozilla signing script, the license headers,
+and whether the README and the guides under `docs/` still match the code. A test that needs a missing tool (`bash`, `zip`, `unzip`, `git`,
+`tar`, `python3`) skips itself; the license recovery test also requires either `sha256sum` or `shasum`. The signing tests need `python3`. `tests/e2e/run.js` is an optional browser test that needs
+Playwright; see [Testing status](TESTING.md#testing-status) for the recorded verification results and [the manual regression checklist](TESTING.md#manual-regression-checklist) for physical-device checks. Follow [CONTRIBUTING.md](CONTRIBUTING.md#testing) when reporting test results for a contribution.
+
+## Try the build in a browser
+
+- **Chromium, Chrome, Edge, Brave:** open `chrome://extensions`, turn on Developer mode, choose Load unpacked and pick
+  the `chromium/` folder.
+- **Firefox on the desktop:** open `about:debugging#/runtime/this-firefox`, choose Load Temporary Add-on and pick
+  `firefox/manifest.json`.
+- **Android:** see [Install](INSTALL.md#install) in the installation guide. Official Release and Beta Firefox only run signed add-ons; unsigned installation in forks depends on their own policies.
+
+## Source archives, signing and releases
+
+`bash scripts/make-archive.sh <chromium|firefox> <development|release> <branch> <package>` packs a package together with
+the committed source, after checking every payload file with `scripts/verify-package.py`. It needs a git checkout with nothing uncommitted. I've set up the GitHub workflows to handle this and Mozilla
+signing for you; see [Releases and automation](RELEASES.md#releases-and-automation). For publishing both browsers together, use the [unified Release workflow](RELEASES.md#unified-release-workflow).
+
+If the script reports uncommitted changes, commit or stash them, then run `bash scripts/build.sh` from the final clean
+checkout. Replace the old package with the rebuilt one (sign the rebuilt package again if signing is required), then
+rerun `make-archive.sh` with the replacement package. Each successful build records its exact epoch in `dist/.build-epoch-<browser>`. The archive script reads that record unless an explicit `SOURCE_DATE_EPOCH` is supplied; when packaging a package from another build, provide its original epoch explicitly. Both workflows use a shared build epoch for their unsigned packages and source archives.
+
+The manual **Test release** workflow produces `test-release-bundle.tar.gz` with the Chromium ZIP, unsigned Firefox XPI and one shared `source.tar.gz`. Download it from the successful run's Artifacts section before its three-day retention expires; see [Install](INSTALL.md#install). All source archives retain `.source-date-epoch` for unsigned rebuilds with the same toolchain. The verifier rejects missing, extra, duplicate or changed payload files; it permits known Mozilla signature files only for signed Firefox packaging. Before the Firefox signing job uses Mozilla credentials, it also verifies the downloaded unsigned directory against the checked-out source. It does not validate signatures cryptographically. Both workflow summaries report successful payload verification, including the full license. The filename check for committed secrets is a heuristic, not a content scan.
+
+## Verify a local package
+
+After building from the source archive, run:
+
+```sh
+python3 scripts/verify-package.py chromium . dist/double-tap-to-refresh-chromium-0.1.1-beta.zip --unsigned
+python3 scripts/verify-package.py firefox . dist/double-tap-to-refresh-firefox-0.1.1.xpi --unsigned
+```
+
+Both commands compare every packaged file against local source, including the full license. The same verifier accepts an unpacked directory instead of a ZIP/XPI. `--unsigned` rejects Mozilla signature entries. This is payload verification, not signature authentication.
+
+For byte-identical unsigned rebuilds, use the supplied `.source-date-epoch` in an extracted source archive and the same toolchain. `SOURCE_DATE_EPOCH` takes precedence, followed by the Git commit time (at the repository root), the archived `.source-date-epoch`, the tracked root `source-date-epoch` (for non-Git source trees), and the fixed last-resort epoch if both files are absent. A malformed selected epoch file aborts the build.
+
+## Redraw the icons
+
+`python3 scripts/make-icons.py` redraws `src/icons/` and needs Pillow (`pip install pillow`; on Debian and Ubuntu use
+`sudo apt install python3-pil` or a virtual environment). With `pip install pyoxipng` the PNGs come out about 40% smaller,
+which is what is committed.
+
+## When something goes wrong
+
+| What you see | Why | What to do |
+|---|---|---|
+| `Permission denied` for `./scripts/build.sh` | the script is not marked executable | run `bash scripts/build.sh` |
+| `error: the license is missing` | GitHub Actions cannot find a local license | restore the committed license |
+| `error: no local license and unable to download it` | local license missing and GNU download failed | connect to the internet or restore `LICENSE.md` |
+| `error: the license is empty` | existing license has zero bytes | restore the complete GPLv3 text; recovery does not overwrite an existing file |
+| `error: no local license and no downloader` | local license missing and neither curl nor wget installed | install a downloader or restore the license |
+| `error: downloaded license does not match` | recovered bytes differ from the pinned SHA-256 | restore the original license manually |
+| `error: license recovery requires sha256sum or shasum` | neither checksum utility is installed | install either utility or restore the complete original license |
+| `zip: command not found` | `zip` is not installed | install it (see your system's guide) |
+| `bad substitution` in `scripts/lib.sh` | `bash` is older than 4 | install a newer `bash` (macOS: see its guide) |
+| `touch` or `tar` rejects `-d @…` or `--sort` | BSD or BusyBox tools instead of GNU ones | install GNU coreutils and tar (macOS: see its guide) |
+| `node --test tests/` says `Cannot find module` | Node 22 and newer do not expand a folder | run `node --test` with no argument |
+| `error: invalid build epoch` | the archive script received a nonnumeric epoch | unset an invalid `SOURCE_DATE_EPOCH`, rebuild the affected browser from clean source to regenerate its epoch record, then archive the rebuilt package; for an older or external package, supply its actual original epoch |
+| `error: invalid fallback build epoch in source-date-epoch` | the tracked fallback file contains a nonnumeric or empty timestamp | restore the original `source-date-epoch` from the matching source revision or provide a valid explicit epoch |
+| `error: invalid archived build epoch` | the extracted source has an invalid `.source-date-epoch` | re-extract a known-good source archive or supply its actual original `SOURCE_DATE_EPOCH` explicitly |
+| `error: the working tree has uncommitted changes` | `make-archive.sh` packs the committed source | [follow the archive recovery steps](#source-archives-signing-and-releases) |
+| `error: run this inside a git checkout that has at least one commit` | there is no git history | use a `git clone` |
+| `error: these committed files look like secrets or build output` | a committed file has a name like a key or token file | remove it from git |

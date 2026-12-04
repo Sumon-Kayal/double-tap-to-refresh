@@ -1,17 +1,5 @@
-# Quick test release: builds both extensions from the branch you pick, with no signing and no secrets.
-#
-# Run it by hand: Actions > Test release > Run workflow ("Use workflow from" picks the branch).
-#
-# scripts/build.sh creates the chromium/ and firefox/ folders, puts the extension's files in each
-# (src/ plus that browser's manifest) together with the license saved as LICENSE.txt, and zips
-# them. The run then packs one download, test-release-bundle.tar.gz, kept for 3 days: the Chromium
-# zip, the unsigned Firefox xpi and two source archives (source-chrome.tar.gz and
-# source-firefox.tar.gz). Each source archive comes from `git archive`, so it holds exactly the
-# committed files of the revision: no build output, no untracked files.
-#
-# The Firefox file is not signed, so Firefox for Android Release and Beta will refuse it (see
-# README.md). The "Firefox build" workflow makes a signed one. The folders are generated and
-# listed in .gitignore, so they never reach the repository.
+# Manual unsigned test bundle: both extensions and one committed source archive.
+# See docs/BUILDING.md for packaging and signing.
 name: Test release
 
 on:
@@ -32,7 +20,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
           package-manager-cache: false
@@ -45,33 +33,36 @@ jobs:
         run: |
           set -euo pipefail
           . scripts/lib.sh
-          # The same check the release archives get: no committed key, token or credentials file.
-          refuse_secret_like_files
+          epoch=$(source_epoch)
+          export SOURCE_DATE_EPOCH="$epoch"
+          stage=$(mktemp -d)
+          trap 'rm -rf "$stage"' EXIT
+          stage_source "$stage/source" "$epoch"
           bash scripts/build.sh
 
           chromium=$(ls dist/double-tap-to-refresh-chromium-*.zip)
           firefox=$(ls dist/double-tap-to-refresh-firefox-*.xpi)
+          python3 scripts/verify-package.py chromium "$stage/source" "$chromium" --unsigned
+          python3 scripts/verify-package.py firefox "$stage/source" "$firefox" --unsigned
 
-          # Two source archives of exactly the committed files (a tar of the working tree would
-          # also pick up the chromium/ and firefox/ folders that were just built).
-          src_chrome="dist/source-chrome.tar.gz"
-          src_firefox="dist/source-firefox.tar.gz"
-          git archive --format=tar.gz --output "$src_chrome" HEAD
-          git archive --format=tar.gz --output "$src_firefox" HEAD
+          source="dist/source.tar.gz"
+          chmod -R u=rwX,go=rX "$stage/source"
+          LC_ALL=C tar --sort=name --mtime="@$epoch" --owner=0 --group=0 --numeric-owner \
+            -C "$stage/source" -cf - . | gzip -n -9 > "$source"
 
           bundle="dist/test-release-bundle.tar.gz"
-          tar -czf "$bundle" -C dist \
-            "$(basename "$chromium")" \
-            "$(basename "$src_chrome")" \
-            "$(basename "$firefox")" \
-            "$(basename "$src_firefox")"
+          LC_ALL=C tar --sort=name --mtime="@$epoch" --owner=0 --group=0 --numeric-owner \
+            -C dist -cf - "$(basename "$chromium")" "$(basename "$firefox")" "$(basename "$source")" \
+            | gzip -n -9 > "$bundle"
 
           echo "bundle=$bundle" >> "$GITHUB_OUTPUT"
           {
             echo '### Test release'
             echo
+            echo 'Verified extension payloads, including the bundled full GPLv3 license, against committed source.'
+            echo
             echo '```'
-            sha256sum "$chromium" "$src_chrome" "$firefox" "$src_firefox" "$bundle"
+            sha256sum "$chromium" "$firefox" "$source" "$bundle"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 

@@ -1,6 +1,6 @@
 'use strict';
 // Checks scripts/build.sh, scripts/make-archive.sh and .gitignore in a scratch copy of the project.
-// Needs bash, zip, unzip, git and GNU tar; each test skips itself when one is missing. Run: node --test
+// Needs bash, zip, unzip, git, GNU tar and Python 3; each test skips itself when one is missing. Run: node --test
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -11,14 +11,16 @@ const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..');
-const probe = { bash: ['--version'], zip: ['-v'], unzip: ['-v'], git: ['--version'], tar: ['--version'] };
+const probe = { bash: ['--version'], zip: ['-v'], unzip: ['-v'], git: ['--version'], tar: ['--version'], python3: ['--version'] };
 const missing = Object.keys(probe).find((tool) => spawnSync(tool, probe[tool], { stdio: 'ignore' }).status !== 0);
 const SKIP = missing ? `needs ${missing}` : false;
+const RECOVERY_SKIP = SKIP || (spawnSync('bash', ['-c', 'command -v sha256sum >/dev/null || command -v shasum >/dev/null'],
+  { stdio: 'ignore' }).status !== 0 ? 'needs sha256sum or shasum' : false);
 
 const read = (file) => fs.readFileSync(file);
 const sha = (file) => crypto.createHash('sha256').update(read(file)).digest('hex');
 const json = (file) => JSON.parse(read(file).toString('utf8'));
-const run = (cmd, args, cwd) => spawnSync(cmd, args, { cwd, encoding: 'utf8' });
+const run = (cmd, args, cwd, env = process.env) => spawnSync(cmd, args, { cwd, encoding: 'utf8', env });
 const GIT = ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid'];
 const commit = (dir, message) => assert.equal(run('git', [...GIT, 'commit', '-q', '-a', '-m', message], dir).status, 0);
 
@@ -26,7 +28,7 @@ const commit = (dir, message) => assert.equal(run('git', [...GIT, 'commit', '-q'
 function scratch(t, { git = false } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dtr-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  for (const name of ['src', 'manifests', 'scripts', 'LICENSE.md', '.gitignore']) {
+  for (const name of ['src', 'manifests', 'scripts', 'LICENSE.md', '.gitignore', 'source-date-epoch']) {
     fs.cpSync(path.join(ROOT, name), path.join(dir, name), { recursive: true });
   }
   if (git) {
@@ -50,12 +52,20 @@ const files = (dir) => {
   walk('.');
   return out.map((f) => f.replace(/^\.\//, '')).sort();
 };
+// Match the junk filenames removed by scripts/build.sh without filtering actual build output.
+const sourceFiles = (dir) => files(dir).filter((file) => {
+  const name = path.posix.basename(file);
+  return name !== '.DS_Store' && name !== 'Thumbs.db' && !name.endsWith('~');
+});
 const zipList = (file) => run('unzip', ['-Z1', file]).stdout.trim().split('\n').sort();
 const tarList = (file) => run('tar', ['-tzf', file]).stdout.trim().split('\n');
 const label = (manifest) => manifest.version_name ?? manifest.version;
 
 test('build.sh makes both folders from src, the manifest and the license saved as LICENSE.txt', { skip: SKIP }, (t) => {
   const dir = scratch(t);
+  const junk = ['.DS_Store', 'icons/Thumbs.db', 'shared.js~'];
+  for (const file of junk) fs.writeFileSync(path.join(dir, 'src', file), 'ignored build junk');
+  const expected = sourceFiles(path.join(dir, 'src'));
   const result = build(dir);
   assert.equal(result.status, 0, result.stderr);
 
@@ -65,10 +75,17 @@ test('build.sh makes both folders from src, the manifest and the license saved a
     assert.deepEqual(read(path.join(out, 'manifest.json')), read(path.join(dir, 'manifests', `${browser}.json`)));
     assert.deepEqual(read(path.join(out, 'LICENSE.txt')), read(path.join(dir, 'LICENSE.md')), 'LICENSE.txt is the license, unchanged');
     assert.ok(!fs.existsSync(path.join(out, 'LICENSE.md')), 'only LICENSE.txt travels with a build');
-    for (const file of files(path.join(dir, 'src'))) {
+    for (const file of expected) {
       assert.deepEqual(read(path.join(out, file)), read(path.join(dir, 'src', file)), `${file} is copied unchanged`);
     }
-    assert.deepEqual(files(out), [...files(path.join(dir, 'src')), 'LICENSE.txt', 'manifest.json'].sort(), `${browser}/ holds nothing else`);
+    assert.deepEqual(files(out), [...expected, 'LICENSE.txt', 'manifest.json'].sort(), `${browser}/ holds nothing else`);
+    const extension = browser === 'chromium' ? 'zip' : 'xpi';
+    const pkg = path.join(dir, 'dist', `double-tap-to-refresh-${browser}-${label(manifest)}.${extension}`);
+    const listed = zipList(pkg);
+    for (const file of junk) {
+      assert.ok(!fs.existsSync(path.join(out, file)), `${browser}/${file} is excluded`);
+      assert.ok(!listed.includes(file), `${file} is not packaged in ${browser}`);
+    }
 
     const referenced = [
       ...Object.values(manifest.icons),
@@ -94,7 +111,10 @@ test('build.sh zips each folder: manifest at the root, same files, no folder ent
     assert.ok(listed.includes('manifest.json'), 'manifest.json sits at the root of the package');
     assert.ok(listed.every((name) => !name.endsWith('/')), 'no folder entries');
   }
-  assert.equal(fs.readdirSync(path.join(dir, 'dist')).length, 2);
+  assert.equal(fs.readdirSync(path.join(dir, 'dist')).length, 4);
+  for (const browser of ['chromium', 'firefox']) {
+    assert.match(read(path.join(dir, 'dist', `.build-epoch-${browser}`)).toString(), /^\d+\n$/);
+  }
 });
 
 test('the same source gives byte-identical packages, even after the files were touched', { skip: SKIP }, (t) => {
@@ -126,14 +146,60 @@ test('build.sh builds one browser on request and rejects anything else', { skip:
 test('build.sh needs a license: LICENSE.md, or LICENSE as a fallback', { skip: SKIP }, (t) => {
   const none = scratch(t);
   fs.rmSync(path.join(none, 'LICENSE.md'));
-  const failed = build(none);
+  const failed = spawnSync('bash', ['scripts/build.sh'], {
+    cwd: none, encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: 'true' },
+  });
   assert.notEqual(failed.status, 0);
   assert.match(failed.stderr, /license is missing/);
+  assert.doesNotMatch(failed.stderr, /Attempting to download/);
+
+  const empty = scratch(t);
+  fs.writeFileSync(path.join(empty, 'LICENSE.md'), '');
+  const rejected = build(empty);
+  assert.notEqual(rejected.status, 0);
+  assert.match(rejected.stderr, /license is empty/);
 
   const plain = scratch(t);
   fs.renameSync(path.join(plain, 'LICENSE.md'), path.join(plain, 'LICENSE'));
   assert.equal(build(plain).status, 0);
   assert.deepEqual(read(path.join(plain, 'firefox', 'LICENSE.txt')), read(path.join(plain, 'LICENSE')));
+});
+
+test('local license recovery verifies the original bytes and aborts safely on failed or invalid downloads', { skip: RECOVERY_SKIP }, (t) => {
+  for (const mode of ['success', 'offline', 'invalid', 'local']) {
+    const dir = scratch(t);
+    const bin = path.join(dir, 'mock-bin');
+    fs.mkdirSync(bin);
+    if (mode !== 'local') fs.rmSync(path.join(dir, 'LICENSE.md'));
+    fs.writeFileSync(path.join(bin, 'curl'), `#!/usr/bin/env bash
+set -eu
+printf 'called' > download-called
+while [ "$1" != --output ]; do shift; done
+case "$RECOVERY_MODE" in
+  success) cp "$LICENSE_FIXTURE" "$2" ;;
+  offline) printf 'partial' > "$2"; exit 6 ;;
+  invalid) printf '<html>error</html>' > "$2" ;;
+  *) exit 99 ;;
+esac
+`, { mode: 0o755 });
+    const result = spawnSync('bash', ['scripts/build.sh', 'chromium'], {
+      cwd: dir, encoding: 'utf8', env: { ...process.env, GITHUB_ACTIONS: 'false',
+        PATH: `${bin}${path.delimiter}${process.env.PATH}`, RECOVERY_MODE: mode,
+        LICENSE_FIXTURE: path.join(ROOT, 'LICENSE.md') },
+    });
+    assert.equal(fs.existsSync(path.join(dir, 'download-called')), mode !== 'local');
+    assert.ok(!fs.readdirSync(dir).some((name) => name.startsWith('.license-download.')));
+    if (mode === 'success' || mode === 'local') {
+      assert.equal(result.status, 0, result.stderr);
+      assert.deepEqual(read(path.join(dir, 'LICENSE.md')), read(path.join(ROOT, 'LICENSE.md')));
+      assert.deepEqual(read(path.join(dir, 'chromium', 'LICENSE.txt')), read(path.join(ROOT, 'LICENSE.md')));
+    } else {
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, mode === 'offline' ? /no local license.*no internet/ : /does not match/);
+      assert.ok(!fs.existsSync(path.join(dir, 'LICENSE.md')));
+      assert.ok(!fs.existsSync(path.join(dir, 'dist')));
+    }
+  }
 });
 
 test('make-archive.sh packs extension/ and source/ under <browser>-<branch>-<mode>-<version>.tar.gz', { skip: SKIP }, (t) => {
@@ -150,7 +216,7 @@ test('make-archive.sh packs extension/ and source/ under <browser>-<branch>-<mod
   const archive = path.join(dir, made.stdout.trim());
   const listed = tarList(archive);
   for (const entry of ['extension/firefox-signed.xpi', 'source/manifests/firefox.json', 'source/manifests/chromium.json',
-    'source/scripts/build.sh', 'source/LICENSE.md', 'source/src/shared.js', 'source/.gitignore']) {
+    'source/scripts/build.sh', 'source/LICENSE.md', 'source/src/shared.js', 'source/.gitignore', 'source/source-date-epoch']) {
     assert.ok(listed.includes(entry), `${entry} is missing`);
   }
   assert.ok(listed.every((e) => /^(extension|source)(\/|$)/.test(e)), 'only extension/ and source/ at the top');
@@ -204,29 +270,93 @@ test('.gitignore keeps the generated folders, signing leftovers and secrets out 
     'web-ext-artifacts/x.xpi', 'node_modules/x/index.js', '.env', '.env.local', 'key.pem']) {
     assert.equal(run('git', ['check-ignore', '-q', ignored], dir).status, 0, `${ignored} should be ignored`);
   }
-  for (const tracked of ['src/shared.js', 'manifests/chromium.json', 'tests/build.test.js', '.github/workflows/firefox.yml', 'scripts/build.sh']) {
+  for (const tracked of ['src/shared.js', 'manifests/chromium.json', 'tests/build.test.js', '.github/workflows/release.yml', 'scripts/build.sh']) {
     assert.equal(run('git', ['check-ignore', '-q', tracked], dir).status, 1, `${tracked} must not be ignored`);
   }
+});
+
+test('source_epoch honors the tracked fallback without overriding the environment, Git or archive epoch', { skip: SKIP }, (t) => {
+  const dir = scratch(t);
+  const env = { ...process.env };
+  delete env.SOURCE_DATE_EPOCH;
+  const epoch = (overrides = env) => run('bash', ['-c', 'set -euo pipefail; . scripts/lib.sh; source_epoch'], dir, overrides);
+  const fallback = read(path.join(dir, 'source-date-epoch')).toString().trim();
+  assert.match(fallback, /^\d+$/);
+  assert.equal(epoch().stdout.trim(), fallback);
+  const built = run('bash', ['scripts/build.sh'], dir, env);
+  assert.equal(built.status, 0, built.stderr);
+  for (const browser of ['chromium', 'firefox']) {
+    assert.equal(read(path.join(dir, 'dist', `.build-epoch-${browser}`)).toString().trim(), fallback);
+  }
+  fs.writeFileSync(path.join(dir, '.source-date-epoch'), '1800000000\n');
+  assert.equal(epoch().stdout.trim(), '1800000000', 'archive epoch takes precedence over tracked fallback');
+  assert.equal(run('git', ['init', '-q'], dir).status, 0);
+  assert.equal(run('git', ['add', '-A'], dir).status, 0);
+  commit(dir, 'epoch precedence');
+  assert.equal(epoch().stdout.trim(), run('git', ['log', '-1', '--format=%ct'], dir).stdout.trim());
+  assert.equal(epoch({ ...env, SOURCE_DATE_EPOCH: '1700000000' }).stdout.trim(), '1700000000');
+  fs.rmSync(path.join(dir, '.git'), { recursive: true, force: true });
+  fs.rmSync(path.join(dir, '.source-date-epoch'));
+  fs.writeFileSync(path.join(dir, 'source-date-epoch'), 'invalid\n');
+  const invalid = epoch();
+  assert.notEqual(invalid.status, 0);
+  assert.match(invalid.stderr, /invalid fallback build epoch in source-date-epoch/);
+  fs.rmSync(path.join(dir, 'source-date-epoch'));
+  assert.equal(epoch().stdout.trim(), '1767225600', 'last-resort fallback remains available');
 });
 
 // An archive has no .git; it must retain the exact timestamp selected at packaging time.
 test('source archive rebuilds reproduce the original packages without Git or epoch overrides', { skip: SKIP }, (t) => {
   const dir = scratch(t, { git: true });
+  const env = { ...process.env };
+  delete env.SOURCE_DATE_EPOCH;
+  const runWithoutEpoch = (cmd, args, cwd) => run(cmd, args, cwd, env);
   fs.writeFileSync(path.join(dir, '.source-date-epoch'), '1800000000\n');
-  assert.equal(build(dir).status, 0);
+  assert.equal(runWithoutEpoch('bash', ['scripts/build.sh'], dir).status, 0);
   const pkg = fs.readdirSync(path.join(dir, 'dist')).find((name) => name.endsWith('.zip'));
   const original = sha(path.join(dir, 'dist', pkg));
-  const made = run('bash', ['scripts/make-archive.sh', 'chromium', 'release', 'main', `dist/${pkg}`], dir);
+  const made = runWithoutEpoch('bash', ['scripts/make-archive.sh', 'chromium', 'release', 'main', `dist/${pkg}`], dir);
   assert.equal(made.status, 0, made.stderr);
   const extracted = path.join(dir, 'extracted');
   fs.mkdirSync(extracted);
-  assert.equal(run('tar', ['-xzf', path.join(dir, made.stdout.trim()), '-C', extracted], dir).status, 0);
+  assert.equal(runWithoutEpoch('tar', ['-xzf', path.join(dir, made.stdout.trim()), '-C', extracted], dir).status, 0);
   const source = path.join(extracted, 'source');
-  const gitEpoch = run('git', ['log', '-1', '--format=%ct'], dir).stdout.trim();
+  const gitEpoch = runWithoutEpoch('git', ['log', '-1', '--format=%ct'], dir).stdout.trim();
   assert.equal(fs.readFileSync(path.join(source, '.source-date-epoch'), 'utf8').trim(), gitEpoch,
     'ordinary checkout uses Git even if an archived epoch exists');
-  assert.equal(build(source, 'chromium').status, 0);
+  assert.equal(runWithoutEpoch('bash', ['scripts/build.sh', 'chromium'], source).status, 0);
   assert.equal(sha(path.join(source, 'dist', pkg)), original);
+});
+
+test('archive preserves separate command-scoped build epochs for both browsers', { skip: SKIP }, (t) => {
+  const dir = scratch(t, { git: true });
+  const env = { ...process.env };
+  delete env.SOURCE_DATE_EPOCH;
+  for (const [browser, epoch] of [['chromium', '1800000001'], ['firefox', '1800000103']]) {
+    const built = spawnSync('bash', ['scripts/build.sh', browser], {
+      cwd: dir, encoding: 'utf8', env: { ...env, SOURCE_DATE_EPOCH: epoch },
+    });
+    assert.equal(built.status, 0, built.stderr);
+  }
+  for (const [browser, epoch, ext, renamed] of [
+    ['chromium', '1800000001', '.zip', 'chromium.zip'],
+    ['firefox', '1800000103', '.xpi', 'firefox-signed.xpi'],
+  ]) {
+    const pkg = fs.readdirSync(path.join(dir, 'dist')).find((name) => name.startsWith(`double-tap-to-refresh-${browser}-`) && name.endsWith(ext));
+    fs.copyFileSync(path.join(dir, 'dist', pkg), path.join(dir, 'dist', renamed));
+    const made = spawnSync('bash', ['scripts/make-archive.sh', browser, 'development', 'main', `dist/${renamed}`], {
+      cwd: dir, encoding: 'utf8', env,
+    });
+    assert.equal(made.status, 0, made.stderr);
+    const extracted = path.join(dir, 'dist', `extracted-${browser}`);
+    fs.mkdirSync(extracted);
+    assert.equal(run('tar', ['-xzf', path.join(dir, made.stdout.trim()), '-C', extracted], dir).status, 0);
+    const source = path.join(extracted, 'source');
+    assert.equal(read(path.join(source, '.source-date-epoch')).toString().trim(), epoch);
+    const rebuilt = spawnSync('bash', ['scripts/build.sh', browser], { cwd: source, encoding: 'utf8', env });
+    assert.equal(rebuilt.status, 0, rebuilt.stderr);
+    assert.equal(sha(path.join(source, 'dist', pkg)), sha(path.join(dir, 'dist', pkg)));
+  }
 });
 
 // A package built from the working tree must travel with the source it was built from.
@@ -292,4 +422,103 @@ test('refuse_secret_like_files, which the test release also runs, fails on a com
   const refused = check();
   assert.notEqual(refused.status, 0);
   assert.match(refused.stderr, /\.env/);
+});
+
+// A clean Git checkout alone does not prove that a prebuilt package is current.
+test('archive rejects stale packages after a source change is committed', { skip: SKIP }, (t) => {
+  const dir = scratch(t, { git: true });
+  const pack = packer(dir);
+  fs.appendFileSync(path.join(dir, 'src', 'shared.js'), '// new committed content\n');
+  commit(dir, 'update runtime');
+  const refused = pack();
+  assert.notEqual(refused.status, 0);
+  assert.match(refused.stderr, /package differs from archived source.*shared.js/);
+  assert.equal(refused.stdout, '');
+  assert.ok(!fs.readdirSync(path.join(dir, 'dist')).some((n) => n.endsWith('.tar.gz')));
+});
+
+test('payload verification rejects missing, extra, changed and duplicate files, permits only known Firefox signatures', { skip: SKIP }, (t) => {
+  const dir = scratch(t);
+  assert.equal(build(dir).status, 0);
+  const verify = (browser, ...args) => run('python3', ['scripts/verify-package.py', browser, '.', 'modified.zip', ...args], dir);
+  const modify = (browser, mode) => {
+    const script = `import sys, zipfile, warnings
+from pathlib import Path
+browser, mode = sys.argv[1:]
+pkg = next(Path('dist').glob(f'double-tap-to-refresh-{browser}-*'))
+with zipfile.ZipFile(pkg) as original, zipfile.ZipFile('modified.zip', 'w') as changed:
+    for name in original.namelist():
+        if (mode, name) in [('missing', 'shared.js'), ('missing-license', 'LICENSE.txt')]: continue
+        changed.writestr(name, b'changed' if (mode, name) in [('changed', 'shared.js'), ('changed-license', 'LICENSE.txt'), ('changed-notice', 'options.html')] else original.read(name))
+    if mode == 'extra': changed.writestr('META-INF/extra.js', b'extra')
+    if mode == 'signature': changed.writestr('META-INF/mozilla.rsa', b'fixture, not a real signature')
+    if mode == 'duplicate':
+        warnings.simplefilter('ignore', UserWarning)
+        changed.writestr('shared.js', b'duplicate')
+`;
+    const result = run('python3', ['-c', script, browser, mode], dir);
+    assert.equal(result.status, 0, result.stderr);
+  };
+  for (const browser of ['chromium', 'firefox']) {
+    for (const mode of ['missing', 'extra', 'changed', 'duplicate', 'missing-license', 'changed-license', 'changed-notice']) {
+      modify(browser, mode);
+      const result = verify(browser);
+      assert.notEqual(result.status, 0, `${browser} ${mode}`);
+      assert.match(result.stderr, /package differs|duplicate ZIP entries/);
+    }
+    modify(browser, 'signature');
+    assert.notEqual(verify(browser, '--unsigned').status, 0);
+    assert.equal(verify(browser).status, browser === 'firefox' ? 0 : 1);
+  }
+});
+
+test('the unsigned Firefox signing directory must contain the unchanged license and notice', { skip: SKIP }, (t) => {
+  const dir = scratch(t);
+  assert.equal(build(dir, 'firefox').status, 0);
+  const verify = () => run('python3', ['scripts/verify-package.py', 'firefox', '.', 'firefox', '--unsigned'], dir);
+  assert.equal(verify().status, 0, verify().stderr);
+  const license = path.join(dir, 'firefox', 'LICENSE.txt');
+  fs.rmSync(license);
+  assert.match(verify().stderr, /missing=.*LICENSE.txt/);
+  fs.writeFileSync(license, 'short notice only');
+  assert.match(verify().stderr, /changed=.*LICENSE.txt/);
+  fs.copyFileSync(path.join(dir, 'LICENSE.md'), license);
+  fs.appendFileSync(path.join(dir, 'firefox', 'options.html'), '<!-- modified notice -->');
+  assert.match(verify().stderr, /changed=.*options.html/);
+  fs.copyFileSync(path.join(dir, 'src', 'options.html'), path.join(dir, 'firefox', 'options.html'));
+  assert.equal(verify().status, 0);
+  fs.writeFileSync(path.join(dir, 'LICENSE.md'), '');
+  assert.match(verify().stderr, /empty license in source/);
+});
+
+test('test release workflow makes one source archive and both packages rebuild byte-identically', { skip: SKIP }, (t) => {
+  const dir = scratch(t, { git: true });
+  const workflow = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'test release.yml'), 'utf8');
+  const body = workflow.split('id: build\n        run: |\n')[1].split('\n      # archive:')[0];
+  assert.ok(body);
+  const script = body.replace(/^ {10}/gm, '');
+  const result = spawnSync('bash', ['-c', script], { cwd: dir, encoding: 'utf8', env: {
+    ...process.env, SOURCE_DATE_EPOCH: '1800000000', GITHUB_OUTPUT: path.join(dir, 'dist', 'output'), GITHUB_STEP_SUMMARY: path.join(dir, 'dist', 'summary'),
+  } });
+  assert.equal(result.status, 0, result.stderr);
+  const bundle = path.join(dir, 'dist', 'test-release-bundle.tar.gz');
+  const names = tarList(bundle);
+  assert.equal(names.length, 3);
+  assert.ok(names.includes('source.tar.gz'));
+  const source = path.join(dir, 'dist', 'extracted');
+  fs.mkdirSync(source);
+  assert.equal(run('tar', ['-xzf', path.join(dir, 'dist', 'source.tar.gz'), '-C', source], dir).status, 0);
+  assert.equal(read(path.join(source, '.source-date-epoch')).toString().trim(), '1800000000');
+  const env = { ...process.env };
+  delete env.SOURCE_DATE_EPOCH;
+  const rebuilt = run('bash', ['scripts/build.sh'], source, env);
+  assert.equal(rebuilt.status, 0, rebuilt.stderr);
+  for (const name of names.filter(n => n !== 'source.tar.gz')) {
+    assert.equal(sha(path.join(source, 'dist', name)), sha(path.join(dir, 'dist', name)), name);
+  }
+  const first = sha(bundle);
+  assert.equal(spawnSync('bash', ['-c', script], { cwd: dir, encoding: 'utf8', env: {
+    ...process.env, SOURCE_DATE_EPOCH: '1800000000', GITHUB_OUTPUT: path.join(dir, 'dist', 'output'), GITHUB_STEP_SUMMARY: path.join(dir, 'dist', 'summary'),
+  } }).status, 0);
+  assert.equal(sha(bundle), first, 'test bundle is also reproducible');
 });

@@ -1,0 +1,22 @@
+# Troubleshooting and support
+
+[Documentation index](README.md) · [Project home](../README.md)
+
+## Known limitations
+
+- Extensions can't run on browser-internal pages (`about:`, `chrome://`), the Chrome Web Store, `addons.mozilla.org`,
+  or in the built-in PDF viewers, so the ball doesn't appear there. `file://` pages are not matched.
+- The code follows the visual viewport when you pinch-zoom or pan, keeping its saved relative position;
+  I haven't verified this on a real Android device for this revision.
+- Firefox lets you revoke an add-on's site access. If the ball disappears everywhere, check Add-ons → Double Tap to Refresh →
+  Permissions. Keep the match patterns the same in updates: Firefox does not show newly requested host permissions on update.
+- I haven't tested screen-reader activation (for example TalkBack's double-tap).
+- Not in this version: other quick actions (including cache clearing), import/export of settings (see `docs/SPEC.md` §9).
+
+## Reporting a problem
+
+Before filing a report, check [Known limitations](#known-limitations) and [Testing status](TESTING.md#testing-status).
+
+Use the [issue template chooser](https://github.com/Sumon-Kayal/double-tap-to-refresh/issues/new/choose) and select **Bug report**. Include your browser and extension versions, operating system or Android device, installation method, reproduction steps, and expected versus actual behavior. Remove personal information from URLs, logs and screenshots. The templates become available in the repository interface after they reach the default branch; until then, you can use the [bug report template](../.github/ISSUE_TEMPLATE/bug_report.md) as a checklist.
+
+For Firefox for Android, [the troubleshooting notes](CHANGELOG.md#firefox-for-android-troubleshooting-notes) list the first places to look for each symptom.

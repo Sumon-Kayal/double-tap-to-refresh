@@ -1,0 +1,129 @@
+# Development guide
+
+[Documentation index](README.md) · [Project home](../README.md)
+
+## Built with
+
+[![JavaScript][JavaScript]][JavaScript-url]
+[![HTML5][HTML5]][HTML5-url]
+[![CSS3][CSS3]][CSS3-url]
+[![WebExtensions][WebExtensions]][WebExtensions-url]
+
+**Build and development tools**
+
+[![Bash][Bash]][Bash-url]
+[![Python][Python]][Python-url]
+[![Node.js][Node]][Node-url]
+[![Playwright][Playwright]][Playwright-url]
+[![GitHub Actions][Actions]][Actions-url]
+
+I built the extension with vanilla JavaScript, HTML and CSS using native WebExtensions APIs.
+Playwright is optional and used for browser tests only; Node.js and Python are development tools.
+
+## Building and testing
+
+[BUILDING.md](BUILDING.md) is the single authoritative guide for building, testing and packaging both extensions,
+including platform-specific setup, source archives, signing and troubleshooting. The commands below are a quick reference.
+
+### Project layout
+
+```
+src/                the extension's code, shared by both browsers (edit here)
+manifests/          chromium.json and firefox.json (browser-specific manifest configuration)
+scripts/            build.sh, make-archive.sh, lib.sh (shared helpers), verify-package.py, resume-firefox-signing.py, make-icons.py
+tests/              node --test (needs no npm packages, python3 for packaging and signing tests)
+                    tests/e2e/run.js is the optional browser test (needs Playwright)
+.github/workflows/  test release.yml, release.yml (manual runs only)
+.github/ISSUE_TEMPLATE/  bug and feature request templates
+.github/pull_request_template.md  contribution review checklist
+README.md           project homepage and quick links
+docs/               documentation directory
+docs/README.md      documentation index
+docs/INSTALL.md     package downloads, compatibility and installation
+docs/USAGE.md       gestures, settings and privacy overview
+docs/DEVELOPMENT.md development tools, layout and versioning
+docs/RELEASES.md    workflows, signing and reproducibility
+docs/TESTING.md     verification history and regression checklist
+docs/SUPPORT.md     known limitations and bug reporting
+docs/CONTRIBUTING.md contributor setup, testing and pull requests
+docs/PRIVACY.md     permissions, local data and network behavior
+docs/SPEC.md        technical design specification
+docs/BUILDING.md    how to build, test and package it
+docs/LICENSE-NOTICE.md copyright notice shown in the extension
+docs/building/      linux.md (Ubuntu, Debian, openSUSE, Arch, Fedora), macos.md, windows.md, termux.md
+chromium/           built output, load unpacked          (generated, in .gitignore)
+firefox/            built output, load or package        (generated, in .gitignore)
+dist/               zip, unsigned xpi and build epoch records (generated, in .gitignore)
+LICENSE.md          GNU General Public License, version 3 (saved as LICENSE.txt in every build)
+source-date-epoch   tracked fallback build timestamp, after Git and archived epoch
+docs/CHANGELOG.md   what changed in each version
+```
+
+**Local build**
+
+```sh
+bash scripts/build.sh [chromium|firefox|all]
+```
+
+Omit the argument to build both browsers. The generated directories are `chromium/`, `firefox/` and `dist/`. Current packages:
+
+| Browser | Package in `dist/` |
+|---|---|
+| Chromium | `double-tap-to-refresh-chromium-0.1.1-beta.zip` |
+| Firefox | `double-tap-to-refresh-firefox-0.1.1.xpi` (unsigned) |
+
+Never edit the generated browser folders by hand; the next build overwrites them. They are ignored by Git. If an older commit already tracks them, run `git rm -r --cached chromium firefox` once. Run the scripts with `bash` because a fresh clone may not have the executable bit set. See [BUILDING.md](BUILDING.md) for dependencies and platform setup.
+
+**Tests and development tools**
+
+- `node --test` (no folder argument; checked on Node 18, 20, 22 and 24) runs the unit tests (settings and position maths),
+  checks that the two manifests agree, ask for nothing extra and carry a valid version, and checks the build scripts, the
+  workflow rules, the Mozilla signing script, the license headers and the size of the per-page script.
+- `python3 -m unittest discover -s tests -p 'test_*.py'` runs the separate Python signing tests.
+- `tests/docs.test.js` keeps the documentation and the SPEC in step with the code, the manifests, the scripts and the workflows,
+  so a change in one that the other does not follow fails the test.
+- The tests need `bash`, `zip`, `unzip`, `git`, GNU `tar` and `python3` (the build tests skip themselves when a required tool is missing). The license recovery test additionally needs either `sha256sum` or `shasum`.
+- `tests/e2e/run.js` drives the built Chromium extension in a real browser with touch emulation:
+
+  ```sh
+  npm install playwright && npx playwright install chromium
+  bash scripts/build.sh && node tests/e2e/run.js
+  ```
+
+- `python3 scripts/make-icons.py` redraws the icons (needs Pillow; with `pip install pyoxipng` they come out about 40% smaller).
+
+### Version numbers
+
+Both manifests carry `"version": "0.1.1"`, the number the browsers compare. It must be one to four numbers separated by dots:
+addons.mozilla.org accepts nothing else, and Chromium wants plain numbers too. A suffix such as `-beta` therefore can't go in `version`.
+
+Chromium shows the version as `0.1.1-beta`; Firefox shows `0.1.1`. The beta label comes from `"version_name": "0.1.1-beta"` in `manifests/chromium.json`; Firefox has no corresponding field here. `build.sh` names each package using its manifest label, and `node --test` checks both rules.
+
+**Release checklist**
+
+1. Set `version` in both manifests and `version_name` in the Chromium manifest.
+2. Update the root README's version table and this guide's displayed browser versions, package names and other version references to match
+   the manifests; update the package example in [INSTALL.md](INSTALL.md), the build example in [BUILDING.md](BUILDING.md), and the version-related compatibility claims in the [specification](SPEC.md) if they change.
+3. Document the release in [CHANGELOG.md](CHANGELOG.md), and record only verified test results in [TESTING.md](TESTING.md).
+4. Commit the changes and create a tag.
+5. Create a GitHub Release for the tag.
+6. Start the [unified Release workflow](RELEASES.md#unified-release-workflow), select the branch containing the tagged commit and enter that tag. Use Test release for unsigned development and pre-merge verification.
+
+[JavaScript]: https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black
+[JavaScript-url]: https://developer.mozilla.org/docs/Web/JavaScript
+[HTML5]: https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white
+[HTML5-url]: https://developer.mozilla.org/docs/Web/HTML
+[CSS3]: https://img.shields.io/badge/CSS3-663399?style=for-the-badge&logo=css&logoColor=white
+[CSS3-url]: https://developer.mozilla.org/docs/Web/CSS
+[WebExtensions]: https://img.shields.io/badge/WebExtensions-5B5FC7?style=for-the-badge
+[WebExtensions-url]: https://developer.mozilla.org/docs/Mozilla/Add-ons/WebExtensions
+[Bash]: https://img.shields.io/badge/Bash-4EAA25?style=for-the-badge&logo=gnubash&logoColor=white
+[Bash-url]: https://www.gnu.org/software/bash/
+[Python]: https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white
+[Python-url]: https://www.python.org/
+[Node]: https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white
+[Node-url]: https://nodejs.org/
+[Playwright]: https://img.shields.io/badge/Playwright-2EAD33?style=for-the-badge
+[Playwright-url]: https://playwright.dev/
+[Actions]: https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white
+[Actions-url]: https://github.com/Sumon-Kayal/double-tap-to-refresh/actions

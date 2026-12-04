@@ -28,13 +28,22 @@ test('LICENSE.md is the GNU General Public License, version 3', () => {
 });
 
 test('README and CHANGELOG name the same license as the source files', () => {
-  for (const file of ['README.md', 'CHANGELOG.md']) {
+  for (const file of ['README.md', 'docs/CHANGELOG.md']) {
     assert.match(text(file), /GPL-3\.0-only/, `${file} names GPL-3.0-only`);
   }
   assert.match(text('README.md'), /Copyright \(C\) 20\d\d Sumon Kayal/, 'README states the same copyright holder');
 });
 
-test('the options page links to LICENSE.txt, and build.sh puts that file in every build', () => {
-  assert.match(text('src', 'options.js'), /getURL\('LICENSE\.txt'\)/);
+test('the options page shows the exact documented license notice and links to the bundled full text', () => {
+  const html = text('src', 'options.html');
+  const notice = html.match(/<div id="license-text">([\s\S]*?)<\/div>/)[1];
+  const expected = text('docs', 'LICENSE-NOTICE.md').match(/```text\n(Copyright \(C\) 2026 Sumon Kayal[\s\S]*?)\n```/)[1];
+  const normalize = (value) => value.replace(/\s+/g, ' ').trim();
+  const paragraphs = [...notice.matchAll(/<p>([\s\S]*?)<\/p>/g)].slice(0, 4);
+  assert.equal(normalize(paragraphs.map((p) => p[1].replace(/<\/?strong>/g, '')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>')).join(' ')), normalize(expected));
+  assert.match(notice, /<a href="LICENSE\.txt"[^>]*>View full GPLv3 license<\/a>/);
+  assert.doesNotMatch(notice, /<pre|Loading…/);
+  assert.doesNotMatch(text('src', 'options.js'), /\bfetch\(/);
   assert.match(text('scripts', 'build.sh'), /cp "\$license" "\$target\/LICENSE\.txt"/);
 });

@@ -1,7 +1,7 @@
 # Building on Windows
 
-Part of [BUILDING.md](../../BUILDING.md). **Not run on Windows yet:** this page is written from what the scripts need, so tell
-us if a step fails.
+Part of [BUILDING.md](../BUILDING.md). **I haven't tested this on Windows yet:** I've based this guide on what the scripts need, so tell
+me if a step fails.
 
 The scripts are written for `bash` and GNU tools, which Windows does not have, so build inside WSL (Windows Subsystem for
 Linux). PowerShell, `cmd` and Git Bash are not supported: Git Bash does not ship `zip` by default, and the Python signing
@@ -22,6 +22,8 @@ Restart if Windows asks, then open **Ubuntu** from the Start menu and create a u
 Inside the Ubuntu window, follow the [Ubuntu section of the Linux guide](linux.md#ubuntu) and then
 [Build and test](linux.md#build-and-test). In short:
 
+The clone command below follows `main`. To build another branch, add `--branch BRANCH_NAME`, replacing `BRANCH_NAME` with the branch you want to test. See [Branching workflow](../CONTRIBUTING.md#branching-workflow) for the active integration cycle. To reproduce a published release, check out its release tag.
+
 ```sh
 sudo apt update
 sudo apt install git zip unzip python3 nodejs
@@ -33,6 +35,13 @@ node --test
 
 Clone into your Linux home folder (as above), not under `/mnt/c`: the Windows drive is slow from WSL and does not keep Unix
 file modes.
+
+
+
+For optional local license recovery, ensure `curl` or `wget` and `sha256sum` or `shasum` are installed.
+With the bundled root license present, no download is needed. See [BUILDING.md](../BUILDING.md) for recovery behavior and troubleshooting.
+
+For contributions, follow the fork-based setup in [CONTRIBUTING.md](../CONTRIBUTING.md). If you only need a ready-built package, see [Install](../INSTALL.md#install) for GitHub release and test-artifact downloads.
 
 ## 3. Try it in a Windows browser
 

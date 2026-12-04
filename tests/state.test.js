@@ -33,26 +33,30 @@ function harness() {
   window.matchMedia = () => ({ matches: false });
   window.visualViewport = Object.assign(node(), { width: 390, height: 844, offsetLeft: 0, offsetTop: 0 });
   const elements = {};
+  const vibrations = [];
+  const navigator = { vibrate(ms) { vibrations.push(ms); return true; }, userActivation: { hasBeenActive: true } };
   const document = Object.assign(node(), {
     compatMode: 'CSS1Compat', documentElement: node(), createElement: node, createElementNS: node,
-    querySelectorAll: () => [], getElementById: (id) => elements[id] ||= node(),
+    getElementById: (id) => elements[id] ||= node(), querySelectorAll: () => [],
   });
-  const context = vm.createContext({ window, document, navigator: {}, chrome: {},
+  const context = vm.createContext({ window, document, navigator, chrome: {},
     setTimeout(fn) { timers.set(++timer, fn); return timer; }, clearTimeout(id) { timers.delete(id); },
     requestAnimationFrame(fn) { fn(); return 0; }, cancelAnimationFrame() {},
   });
   vm.runInContext(source('shared'), context);
   const tick = () => { const work = [...timers.values()]; timers.clear(); work.forEach((fn) => fn()); };
-  return { context, window, document, elements, tick, timers };
+  return { context, window, document, elements, tick, timers, node, navigator, vibrations };
 }
-function ballFixture(options = {}) {
+function ballFixture(extra = {}) {
   const h = harness();
-  const moves = []; let refreshes = 0;
-  const ball = h.context.DTR.createBall({ ...options, onMoveEnd: (p) => moves.push(p), onRefresh: () => refreshes++ });
+  const moves = []; const timings = []; let refreshes = 0;
+  const ball = h.context.DTR.createBall({
+    onMoveEnd: (p) => moves.push(p), onRefresh: () => refreshes++, onTiming: (t) => timings.push({ ...t }), ...extra,
+  });
   ball.mount(h.document.documentElement);
   const face = h.document.documentElement.children[0].shadow.children[0];
   const pointer = (kind, extra) => face.emit(kind, { pointerId: 1, pointerType: 'touch', isPrimary: true, clientX: 350, clientY: 570, timeStamp: 1000, ...extra });
-  return { ...h, ball, face, pointer, moves, refreshes: () => refreshes };
+  return { ...h, ball, face, pointer, moves, timings, refreshes: () => refreshes };
 }
 
 test('late pre-hold touch movement cancels a timer-started drag without saving or refreshing', () => {
@@ -208,4 +212,97 @@ test('a moved drag overrides deferred positions and stores visual viewport ratio
   const expected = h.context.DTR.toRatios(left - 100, top - 200, 200, 400, 44);
   assert.equal(h.moves.length, 1);
   assert.equal(h.moves[0].x, expected.x); assert.equal(h.moves[0].y, expected.y);
+});
+
+test('a second tap that is too slow is reported as a near miss, a quick one as a hit, a distant one not at all', () => {
+  const h = ballFixture(); // the default limit is 350 ms; gaps up to 1.2 s are reported
+  const tap = (down, up) => { h.pointer('pointerdown', { timeStamp: down }); h.pointer('pointerup', { timeStamp: up }); };
+  tap(1000, 1050); // a first tap has nothing to compare with
+  assert.deepEqual(h.timings, []);
+  tap(1250, 1300); // 200 ms after the first tap lifted: a double tap
+  assert.deepEqual(h.timings, [{ gap: 200, limit: 350, ok: true }]);
+  assert.equal(h.refreshes(), 1);
+  tap(5000, 5050); // a new first tap
+  tap(5800, 5850); // 750 ms later: too slow, but close
+  assert.deepEqual(h.timings[1], { gap: 750, limit: 350, ok: false });
+  assert.equal(h.refreshes(), 1);
+  tap(9000, 9050); // 3.15 s after the last tap: unrelated, so not reported
+  assert.equal(h.timings.length, 2);
+});
+
+test('the ball vibrates when the hold registers and when a refresh starts, unless vibration is off or the page was never touched', () => {
+  const h = ballFixture();
+  h.pointer('pointerdown'); h.tick(); // the hold timer fires: the drag begins
+  h.pointer('pointerup', { timeStamp: 1500 });
+  assert.deepEqual(h.vibrations, [15]);
+  h.vibrations.length = 0;
+  h.face.emit('click', { detail: 0 }); // keyboard activation refreshes
+  assert.deepEqual(h.vibrations, [10]);
+  h.navigator.userActivation.hasBeenActive = false; // Chromium refuses vibrate() before the first touch on a page
+  h.face.emit('click', { detail: 0 });
+  assert.deepEqual(h.vibrations, [10]);
+  h.navigator.userActivation.hasBeenActive = true;
+  h.ball.update({ settings: { haptics: false } });
+  h.face.emit('click', { detail: 0 });
+  assert.deepEqual(h.vibrations, [10]);
+});
+
+test('with docking on, a dropped ball rests on the nearer edge and tucks in again after a pause', () => {
+  const h = ballFixture({ settings: { dock: true } });
+  assert.equal(h.face.style.opacity, '0.6'); // docking starts tucked in
+  h.pointer('pointerdown', { pointerType: 'mouse', button: 0 });
+  assert.equal(h.face.style.opacity, '1'); // touching it wakes it
+  h.pointer('pointermove', { pointerType: 'mouse', clientX: 40, timeStamp: 1100 }); // far to the left
+  h.pointer('pointerup', { pointerType: 'mouse', clientX: 40, timeStamp: 1150 });
+  assert.deepEqual(h.moves.map((m) => m.x), [0]); // saved on the left edge, not where the finger let go
+  h.tick(); // the idle time passes
+  assert.equal(h.face.style.opacity, '0.6');
+});
+
+function optionsFixture(initial = {}, { vibrate = true } = {}) {
+  const h = harness();
+  const writes = [];
+  let stored = { ...initial };
+  const looks = ['dark', 'light', 'glass'].map((value) => Object.assign(h.node(), { value, checked: false }));
+  h.document.querySelectorAll = () => looks;
+  if (!vibrate) delete h.navigator.vibrate;
+  h.context.chrome.storage = {
+    local: {
+      get() { return Promise.resolve({ settings: stored }); },
+      async set(value) { writes.push(JSON.parse(JSON.stringify(value.settings))); stored = value.settings; },
+    },
+    onChanged: { addListener() {} },
+  };
+  return { ...h, looks, writes, load: async () => { vm.runInContext(source('options'), h.context); await flush(); } };
+}
+
+test('options save the look and the two switches without losing the other stored settings', async () => {
+  const o = optionsFixture({ size: 60, extra: true });
+  await o.load();
+  assert.equal(o.looks.find((r) => r.checked).value, 'dark'); // the defaults are shown
+  assert.equal(o.elements.haptics.checked, true);
+  assert.equal(o.elements.dock.checked, false);
+
+  o.looks[2].checked = true; o.looks[2].emit('change'); await flush();
+  assert.deepEqual(o.writes.at(-1), { size: 60, extra: true, look: 'glass' });
+  o.elements.dock.checked = true; o.elements.dock.emit('change'); await flush();
+  assert.deepEqual(o.writes.at(-1), { size: 60, extra: true, look: 'glass', dock: true });
+});
+
+test('options turn the vibration switch off and say why when the browser cannot vibrate', async () => {
+  const o = optionsFixture({}, { vibrate: false });
+  await o.load();
+  assert.equal(o.elements.haptics.disabled, true);
+  assert.equal(o.elements['haptics-help'].textContent, 'This browser can’t vibrate.');
+});
+
+test('opening the static license notice does not fetch data', async () => {
+  const o = optionsFixture();
+  const fetched = [];
+  o.context.fetch = async (url) => { fetched.push(url); throw new Error('unexpected fetch'); };
+  await o.load();
+  const details = o.document.getElementById('license');
+  details.open = true; details.emit('toggle'); await flush();
+  details.open = false; details.emit('toggle'); await flush();
+  assert.deepEqual(fetched, []);
 });

@@ -1,7 +1,6 @@
-"""Resume an AMO version only after comparing every payload file. Exit 3 if absent.
+"""Resume an identical AMO submission; exit 3 if absent.
 
 API: https://mozilla.github.io/addons-server/topics/api/addons.html#version-detail
-Only Mozilla's signature entries may differ from the unsigned build.
 """
 import base64
 import hashlib

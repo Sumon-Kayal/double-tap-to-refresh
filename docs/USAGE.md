@@ -1,0 +1,52 @@
+# Usage and settings
+
+[Documentation index](README.md) · [Project home](../README.md)
+
+## Using it
+
+| You do | It does |
+|---|---|
+| Double-tap the ball | Reloads the current tab (a single pointer tap only arms the countdown ring) |
+| Press and hold ~0.4 s, then drag | Moves the ball; the ring turns blue and releasing saves the spot. Early touch movement cancels the hold; a mouse can drag immediately. |
+| Tab to the ball, then press Enter or Space | Reloads immediately |
+| Open the settings | Opens the live preview and configuration controls |
+
+Where the settings are:
+
+- **Firefox for Android:** browser menu → Extensions (or Add-ons) → Double Tap to Refresh. The action title is just the extension name; the settings page still opens, and the browser-provided gear icon is unchanged.
+- **Firefox desktop:** the toolbar button, or Add-ons → Double Tap to Refresh → Preferences.
+- **Chromium:** the toolbar button, or `chrome://extensions` → Details → Extension options.
+
+For private windows in Firefox, allow the extension through Add-ons → Double Tap to Refresh → Run in Private Windows.
+
+## Settings
+
+| Setting | Range | Default |
+|---|---|---|
+| Transparency (of the ball's background; the arrow stays solid) | 0–85 % | 35 % |
+| Size | 32–72 px | 44 px |
+| Double-tap timing (time allowed between the first tap's release and the second tap's press) | 200–600 ms | 350 ms |
+| Look | Dark / Light / Glass | Dark |
+| Vibration | On / Off (when supported) | On |
+| Dock to the edge | On / Off | Off |
+
+**Behavior and preview**
+
+- Glass uses backdrop blur when supported, otherwise a plain tint.
+- Vibration uses short pulses (15 ms for a hold, 10 ms for refresh), subject to browser support and user activation.
+- Edge docking snaps to the nearer side, starts tucked on a new page, and tucks again after 2.5 seconds of idle time. Tucking also reduces opacity. Touch, mouse hover or focus wakes the ball.
+- The preview reports successful double-tap timing and near misses. Saved settings propagate to open pages; slider writes are debounced while dragging.
+
+**Reset controls**
+
+- *Reset position* returns the ball to its starting spot (right edge, 70 % down).
+- *Restore defaults* resets all six settings without clearing the saved position.
+
+## Permissions and privacy
+
+- The only requested permission is `storage`. Settings and position are kept on your device in `storage.local`.
+- The extension runs on HTTP(S) pages in the top frame only. It makes no external network requests and collects no analytics, accounts or browsing history. Firefox gets `data_collection_permissions: none`.
+- The ball uses a closed shadow root and CSSOM styling to resist page CSS and restrictive Content-Security-Policy rules.
+- I use no third-party runtime code. The [license notice](LICENSE-NOTICE.md#license) and full bundled GPLv3 text are available offline.
+
+See [PRIVACY.md](PRIVACY.md) for the complete extension privacy policy.

@@ -1,8 +1,8 @@
 # Building on Android with Termux
 
-Part of [BUILDING.md](../../BUILDING.md). **Not run in Termux yet:** this page is written from what the scripts need, so tell
-us if a step fails. Termux has the GNU `touch`, `tar` and `bash` the scripts want, so no extra setup is needed beyond the
-packages below.
+Part of [BUILDING.md](../BUILDING.md). **Maintainer-tested on Android (4 December 2026):** I successfully built the v0.1.1-beta development snapshot locally in Termux and tested the resulting unsigned Firefox XPI in Waterfox and the unpacked Chromium build in Cromite for Android. The extension worked in both browsers. No PC or hosted runner was needed. See [testing results](../TESTING.md#native-termux-build-and-waterfox-and-cromite-tests) for the scope of this verification.
+
+Termux has the GNU `touch`, `tar` and `bash` the scripts want, so no extra setup is needed beyond the packages below.
 
 ## 1. Install the tools
 
@@ -21,6 +21,8 @@ Node 18 and newer.
 Work in the Termux home folder (`~`), not in shared storage such as `/sdcard` or `~/storage`: shared storage does not keep
 Unix file modes.
 
+The clone command below follows `main`. To build another branch, add `--branch BRANCH_NAME`, replacing `BRANCH_NAME` with the branch you want to test. See [Branching workflow](../CONTRIBUTING.md#branching-workflow) for the active integration cycle. To reproduce a published release, check out its release tag.
+
 ```sh
 git clone https://github.com/Sumon-Kayal/double-tap-to-refresh.git
 cd double-tap-to-refresh
@@ -28,8 +30,14 @@ bash scripts/build.sh
 node --test
 ```
 
-The build creates `chromium/`, `firefox/` and `dist/`; BUILDING.md explains what is in them. `node --test` takes no folder
+The build creates `chromium/`, `firefox/` and `dist/`; the build guide explains what is in them. `node --test` takes no folder
 argument.
+
+For optional local license recovery, ensure `curl` or `wget` and `sha256sum` or `shasum` are installed.
+With the bundled root license present, no download is needed. See [BUILDING.md](../BUILDING.md) for recovery behavior and troubleshooting.
+
+For contributions, follow the fork-based setup in [CONTRIBUTING.md](../CONTRIBUTING.md). If you only need a ready-built package, see [Install](../INSTALL.md#install) for GitHub release and test-artifact downloads.
+
 
 ## 3. Get the packages to the browser
 
@@ -40,9 +48,9 @@ the permission, then:
 cp dist/*.xpi dist/*.zip ~/storage/downloads/
 ```
 
-Then open the file from the browser, or from your file manager. How to install it, and which browsers can, is in
-[Install](../../README.md#install) in the README; in short, release and Beta Firefox only run signed add-ons, and the `.xpi`
-that `build.sh` makes is not signed. The [Firefox build workflow](../../README.md#releases-and-automation) makes a signed one
+For Chromium, extract the ZIP and load the resulting directory using the browser’s extension manager. For Firefox forks that permit unsigned local installation, select the XPI using their extension manager. How to install it, and which browsers can, is in
+the [installation guide](../INSTALL.md#install); in short, official release and Beta Firefox only run signed add-ons, and the `.xpi`
+that `build.sh` makes is not signed. The [Release workflow](../RELEASES.md#unified-release-workflow) makes a signed one
 on GitHub.
 
 ## Optional: redraw the icons
