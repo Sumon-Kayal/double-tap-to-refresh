@@ -37,7 +37,7 @@
 I built Double Tap to Refresh to make refreshing webpages easier, especially on Android. Inspired by MIUI Quick Ball, it puts a movable refresh control within easy reach.
 
 > [!NOTE]
-> **Development snapshot (0.1.2-beta; first public Firefox listing planned).** See [testing results](docs/TESTING.md) for verified builds and Android device checks.
+> **Development snapshot: 0.1.2-beta (Firefox 0.1.2).** I am preparing the first public Mozilla Add-ons (AMO) listing. The automated listed-release pipeline is implemented, but public approval and a successful end-to-end release of this revision are not yet recorded. See [testing results](docs/TESTING.md) and [release automation](docs/RELEASES.md).
 
 | Property | Value |
 |---|---|
@@ -49,15 +49,15 @@ I built Double Tap to Refresh to make refreshing webpages easier, especially on 
 
 ## Install
 
-Download a package from [GitHub Releases][Releases-url] or [development builds][Actions-url].
+Download a package from [GitHub Releases][Releases-url] or [development builds][Actions-url]. Once the public AMO listing is approved and available, Firefox users can also install it directly from Mozilla Add-ons.
 
 | Browser | Package | Installation |
 |---|---|---|
-| Chromium | ZIP | [Extract and load unpacked](docs/INSTALL.md#chromium) |
-| Firefox desktop | XPI | [Temporary or signed installation](docs/INSTALL.md#firefox-desktop) |
-| Firefox for Android | XPI | [Android installation](docs/INSTALL.md#firefox-for-android) |
+| Chromium | `chromium.zip` (unsigned) | [Extract and load unpacked](docs/INSTALL.md#chromium) |
+| Firefox desktop | `firefox-signed.xpi` (preferred) or `firefox-unsigned.xpi` (development) | [Temporary or signed installation](docs/INSTALL.md#firefox-desktop) |
+| Firefox for Android | `firefox-signed.xpi` (preferred) or `firefox-unsigned.xpi` (compatible development installations) | [Android installation](docs/INSTALL.md#firefox-for-android) |
 
-Official Firefox Release and Beta require a signed XPI for permanent installation. See the [installation guide](docs/INSTALL.md) for details.
+These are the unified Release workflow's asset names; earlier releases and test bundles may use different filenames. Official Firefox Release and Beta require a signed XPI for permanent installation. The two source archives are buildable source, not installable extensions. See the [installation guide](docs/INSTALL.md) for details.
 
 ## Features
 

@@ -106,10 +106,11 @@ Chromium shows the version as `0.1.2-beta`; Firefox shows `0.1.2`. The beta labe
 1. Set `version` in both manifests and `version_name` in the Chromium manifest.
 2. Update the root README's version table and this guide's displayed browser versions, package names and other version references to match
    the manifests; update the package example in [INSTALL.md](INSTALL.md), the build example in [BUILDING.md](BUILDING.md), and the version-related compatibility claims in the [specification](SPEC.md) if they change.
-3. Document the release in [CHANGELOG.md](CHANGELOG.md), and record only verified test results in [TESTING.md](TESTING.md).
-4. Commit the changes and create a tag.
-5. Create a GitHub Release for the tag.
-6. Start the [unified Release workflow](RELEASES.md#unified-release-workflow), select the branch containing the tagged commit and enter that tag. Use Test release for unsigned development and pre-merge verification.
+3. Update [`amo-metadata.json`](../amo-metadata.json) with release-specific notes and any listing/reviewer information that changed. Keep the existing Gecko ID for maintainer updates. Do not submit the same numeric Firefox version to both channels.
+4. Document the release in [CHANGELOG.md](CHANGELOG.md), record only verified results in [TESTING.md](TESTING.md), and check the [screenshot gallery](../Screenshots/README.md) for outdated UI or version labels.
+5. Commit the changes, review and integrate the release revision, and create the tag and its GitHub Release (use a draft if reviewing assets before publication).
+6. Start the [unified Release workflow](RELEASES.md#unified-release-workflow), select the branch containing the compatible tagged commit, enter the tag and choose `listed` (default) or `unlisted` explicitly. Test release is optional for unsigned development and pre-merge verification.
+7. If Mozilla review is still pending, follow the [retry guidance](RELEASES.md#firefox-signing) using the same tag and channel. Confirm all five assets and the AMO listing separately; do not record publication or device-test success before verification.
 
 [JavaScript]: https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black
 [JavaScript-url]: https://developer.mozilla.org/docs/Web/JavaScript

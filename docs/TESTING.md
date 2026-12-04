@@ -12,15 +12,22 @@
 | Android browser testing | Four browsers passed earlier device checks; Waterfox and Cromite also passed later local-build functionality tests |
 | Native Termux build | Successful maintainer-reported build and Waterfox and Cromite functionality tests on 4 December 2026 |
 | Chromium browser end-to-end suite | Earlier development run; latest revision not rerun |
-| Mozilla lint and signing | Earlier lint success; not rerun for this stabilization |
-| Unified Release workflow | Added; end-to-end hosted execution not yet recorded |
-| Workflow tooling update | setup-node v7.2.0 and web-ext 10.9.0; fresh hosted verification pending |
+| Mozilla lint and signing | 0.1.1 Release retry: lint and unlisted signing succeeded; subsequent signed-payload verification failed |
+| Unified Release workflow | 0.1.1 build job passed; signed verification failed and publication was skipped |
+| 0.1.2-beta listed workflow and channel safeguards | Implemented with regression coverage; fresh hosted end-to-end result and AMO approval not recorded |
+| Iceraven Android screenshots | 0.1.1 menu, settings and license notice visible; one edited version label for documentation only |
 
 [Hosted CI run #10](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47215362580) tested commit `9732391` on `updated` on 4 December 2026 (IST; 3 December UTC). The 85 tests include the Python signing-test wrapper; do not count its tests again as independent coverage. Both unsigned packages built and the test-release bundle was uploaded. This run predates the documentation reorganization at `616ab0a`; the reorganized documentation and its updated regression tests have not yet been verified by a fresh hosted run. [Run #9](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47205591651) remains recorded in the changelog as an earlier successful run.
 
 I used Chrome for Testing 153 with touch emulation in an earlier development run covering single, slow and double taps, hold-and-drag, position persistence, rotation, live settings, strict CSP, keyboard activation, options controls and both reload fallbacks. I haven't rerun the current suite (38 browser checks) against this merged revision.
 
-Test results for Mozilla's own Firefox desktop and Android builds are still unavailable. Release publishing, Mozilla signing and final device testing remain unverified by Test release #10. See [CHANGELOG.md](CHANGELOG.md) for the full verification history.
+Test results for Mozilla's own Firefox desktop and Android builds are still unavailable. Test release #10 did not exercise signing or release publication. The subsequent Release run below provides separate signing evidence. See [CHANGELOG.md](CHANGELOG.md) for the full verification history.
+
+### Hosted Release signing retry (0.1.1)
+
+[Release run 47394386778](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47394386778) records a successful test/build/lint job, a successful unlisted Mozilla signing step, and a failed signed Firefox package verification step. The failure reported a changed `manifest.json`; the exact difference in the signed XPI has not been independently inspected. The publication job was skipped. This is not a successful end-to-end release.
+
+For 0.1.2-beta, I added regression checks for formatting-only manifest differences, semantic changes, malformed/duplicate keys, matching AMO channels and incompatible legacy tag helpers. The updated workflow defaults to listed submission and recovery. [PR #8](https://github.com/Sumon-Kayal/double-tap-to-refresh/pull/8) records the implementation and reported targeted test results; a fresh hosted run, actual signed-payload verification and public approval are still required. No new full-suite test count is asserted here.
 
 ### Android browser testing
 
@@ -50,6 +57,10 @@ The pass column reflects my overall physical-device test results; individual cas
 | Extension functionality in Cromite | Working |
 
 The exact source commit, package hashes, browser versions for this run and automated test output were not recorded. These are local build and functionality smoke tests, not a complete regression run, signed Firefox verification or new hosted CI result. The earlier four-browser test record remains separate.
+
+### Iceraven documentation captures (5 December 2026)
+
+The [screenshot gallery](../Screenshots/README.md) shows the extension menu and refresh icon, appearance preview and controls, behavior settings, reset controls and expanded license notice on the earlier 0.1.1 build. The appearance version label was edited to 0.1.2 for documentation; the capture shows vibration is unavailable in that browser. These images confirm visible UI elements only, not gesture behavior, offline license-link functionality, or a fresh 0.1.2 regression run.
 
 #### Manual regression checklist
 

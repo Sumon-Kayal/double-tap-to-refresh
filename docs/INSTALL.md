@@ -12,7 +12,7 @@ Choose the package for your browser, then follow the matching installation instr
 | Firefox desktop | XPI | [Extract for temporary testing, or install a signed XPI](#firefox-desktop) |
 | Firefox for Android | XPI | [Signed, temporary or fork-specific installation](#firefox-for-android) |
 
-Get packages from [GitHub Releases][Releases-url] when available, or use [Test release](RELEASES.md#releases-and-automation) for unsigned development builds. Open a normal HTTP(S) webpage and double-tap the floating ball. Press and hold (about 0.4 s) to move it.
+Get packages from [GitHub Releases][Releases-url] when available, or use [Test release](RELEASES.md#releases-and-automation) for unsigned development builds. After the public Mozilla Add-ons listing becomes available, install from AMO directly when possible; the listed 0.1.2 release is still awaiting verified publication. Open a normal HTTP(S) webpage and double-tap the floating ball. Press and hold (about 0.4 s) to move it.
 
 ## Compatibility
 
@@ -33,9 +33,21 @@ Choose how to get the extension:
 
 | Source | When to use it |
 |---|---|
+| Mozilla Add-ons (AMO) | Direct Firefox installation once the planned public listing is available |
 | [GitHub Releases][Releases-url] | Published packages, when available |
 | [GitHub Actions][Actions-url] | Development builds without a local build environment |
 | [Build from source](DEVELOPMENT.md#building-and-testing) | Local development or reproducing a specific revision |
+
+**Choose a unified Release asset**
+
+| Asset | Use |
+|---|---|
+| `chromium.zip` | Extract and load unpacked in a compatible Chromium browser |
+| `firefox-signed.xpi` | Install the Mozilla-signed Firefox package unchanged |
+| `firefox-unsigned.xpi` | Temporary testing or compatible unsigned installations only |
+| `chromium-source.tar.gz`, `firefox-source.tar.gz` | Identical full source archives for rebuilding either variant; not installable extensions |
+
+Earlier releases and test builds can use versioned filenames instead. See [Releases and automation](RELEASES.md#unified-release-workflow) for how these five assets are produced.
 
 **Download a test build without a computer**
 
@@ -95,7 +107,9 @@ Uses `web-ext` over `adb`. On the development computer, build the Firefox varian
 
 #### 2. Install it for good
 
-Get it signed, then install the signed file:
+Once the public listing is available, prefer installing from Mozilla Add-ons. Otherwise, use the maintainer's `firefox-signed.xpi` from a successful GitHub Release and follow the device installation instructions in step 3 below. You do not need a Mozilla developer account or a new add-on ID for an already signed maintainer release.
+
+Only if you need to sign your own independent build, follow steps 1 and 2 first:
 
 1. The default add-on ID is `double-tap-to-refresh@sumon-kayal`. Use your own unique ID if you are signing an independent copy with your own Mozilla developer account; keep that ID for future updates.
    - From source: edit `browser_specific_settings.gecko.id` in `manifests/firefox.json`, then run `bash scripts/build.sh firefox`.
@@ -108,7 +122,7 @@ Get it signed, then install the signed file:
    ```
 
    Replace the placeholders with keys from your own addons.mozilla.org developer account. This writes a signed `.xpi` to `web-ext-artifacts/`.
-   The [Release workflow](RELEASES.md#unified-release-workflow) does the same on GitHub, with the keys stored as secrets.
+   The maintainer's [Release workflow](RELEASES.md#unified-release-workflow) instead defaults to automated **listed** submission, with an explicit **unlisted** option and signing keys stored as GitHub secrets.
 3. On the phone: *Settings → About Firefox*, tap the Firefox logo five times to enable the debug menu, then go back to
    Settings, copy or download the XPI from your computer to your phone, and choose **Install extension from file**. (Mozilla's bug tracker says that option needs Android 10 or newer.)
 

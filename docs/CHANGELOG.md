@@ -16,6 +16,7 @@ I release this project under **GPL-3.0-only**.
 - The Release workflow defaults to automatic listed AMO submission using `amo-metadata.json` (listing details, GPLv3 license, version and reviewer notes) and the tagged Firefox source archive. It resumes matching existing submissions and retrieves the signed XPI after approval; unlisted signing remains an explicit choice. Test release remains optional for unsigned development builds.
 - Addressed CodeRabbit PR #8: reject release tags with signing recovery or integrity helpers that differ from the selected workflow revision, preventing legacy unlisted recovery from bypassing the selected channel. Hardened the submission guard assertion and added Git-backed regression cases for incompatible and compatible tags.
 - Added four Iceraven Android screenshots and a gallery linked from the README and usage guide. The appearance image is a 0.1.1 capture with the displayed version label updated to 0.1.2 for documentation only; this is not a new device test or AMO approval.
+- Synchronized the installation, build, development, specification, support, testing and release guides with the five-asset Release pipeline, automatic listed submission, compatible-tag safeguards and screenshot provenance. Recorded the earlier successful signing step separately from its failed verification and skipped publication.
 - Public AMO listing approval and end-to-end hosted release verification are pending; this entry does not claim publication.
 
 ### Tracked source epoch fallback (2026-12-04)
