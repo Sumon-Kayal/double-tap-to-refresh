@@ -8,6 +8,13 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+### Workflow tooling update (2026-12-04)
+
+- Updated `actions/setup-node` from v7.1.0 to [v7.2.0](https://github.com/actions/setup-node/releases/tag/v7.2.0) in both manual workflows, using the verified full commit SHA.
+- Updated `web-ext` from 10.8.0 to [10.9.0](https://github.com/mozilla/web-ext/releases/tag/10.9.0) in both Release jobs that install it; this release adds Firefox 161 schema support to the linter.
+- Kept Node.js 22, the remaining action pins, artifact retention, release assets, signing logic, runtime source and manifests unchanged.
+- Updated the build and release documentation. Hosted verification of these tool updates is pending.
+
 ### Final two-workflow consolidation (2026-12-04)
 
 - Removed the standalone Chromium and Firefox workflow files; retained Test release for unsigned verification and Release for tagged publishing of both browser variants.

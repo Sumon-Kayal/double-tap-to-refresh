@@ -70,7 +70,7 @@ jobs:
           git log -1 --format='Building %h (%cI)'
 
       - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
           package-manager-cache: false
@@ -79,7 +79,7 @@ jobs:
         run: node --test
 
       - name: Install web-ext
-        run: npm install --global --ignore-scripts --no-audit --no-fund web-ext@10.8.0
+        run: npm install --global --ignore-scripts --no-audit --no-fund web-ext@10.9.0
 
       - name: Build and verify unsigned packages and source archives
         run: |
@@ -163,13 +163,13 @@ jobs:
         run: python3 scripts/verify-package.py firefox . firefox --unsigned
 
       - name: Set up Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
           package-manager-cache: false
 
       - name: Install web-ext
-        run: npm install --global --ignore-scripts --no-audit --no-fund web-ext@10.8.0
+        run: npm install --global --ignore-scripts --no-audit --no-fund web-ext@10.9.0
 
       - name: Sign with Mozilla (unlisted)
         env:

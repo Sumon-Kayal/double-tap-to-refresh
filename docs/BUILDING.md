@@ -38,7 +38,7 @@ byte-identical unsigned packages with the same build epoch and toolchain, becaus
 | `curl` or `wget`, and `sha256sum` or `shasum` | optional local license recovery only |
 | `unzip` | the build tests |
 | `git` | `scripts/make-archive.sh` and the build tests |
-| `node` 18 or newer | the tests (checked on Node 18, 20, 22 and 24; the GitHub workflows use 22); `web-ext` needs Node 20 or newer |
+| `node` 18 or newer | the tests (checked on Node 18, 20, 22 and 24; the GitHub workflows use 22); `web-ext` needs Node 20 or newer; Release uses `web-ext` 10.9.0 |
 | `python3` | package payload verification and the signing-script tests; with Pillow, `scripts/make-icons.py` |
 
 To only build the packages, `bash`, GNU `touch`, `find`, `sed`, `sort` and `zip` are enough. The rest is for the tests,

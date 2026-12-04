@@ -4,7 +4,7 @@
 
 ## Releases and automation
 
-I use two manual workflows in `.github/workflows/`. Open **Actions → workflow → Run workflow** to start one. Nothing runs on a push or pull request. Each runs `node --test` and builds with `scripts/build.sh`.
+I use two manual workflows in `.github/workflows/`. Open **Actions → workflow → Run workflow** to start one. Nothing runs on a push or pull request. Each runs `node --test` and builds with `scripts/build.sh` on Node.js 22, using `actions/setup-node` v7.2.0. Release pins `web-ext` 10.9.0 in both its build/lint and signing jobs.
 
 | Workflow | Use it for | Result |
 |---|---|---|
