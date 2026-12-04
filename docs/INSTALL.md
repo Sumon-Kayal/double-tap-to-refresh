@@ -102,7 +102,7 @@ Get it signed, then install the signed file:
 2. If building from source, run `bash scripts/build.sh firefox`; if using a downloaded unsigned XPI, unpack it as described in [Firefox desktop](#firefox-desktop). From the directory containing `firefox/`, run
    `web-ext sign --channel=unlisted --source-dir=firefox --api-key=<key> --api-secret=<secret>`
    (keys come from your addons.mozilla.org developer account). This writes a signed `.xpi` to `web-ext-artifacts/`.
-   The [Firefox build workflow](RELEASES.md#releases-and-automation) does the same on GitHub, with the keys stored as secrets.
+   The [Release workflow](RELEASES.md#unified-release-workflow) does the same on GitHub, with the keys stored as secrets.
 3. On the phone: *Settings → About Firefox*, tap the Firefox logo five times to enable the debug menu, then go back to
    Settings, copy or download the XPI from your computer to your phone, and choose **Install extension from file**. (Mozilla's bug tracker says that option needs Android 10 or newer.)
 

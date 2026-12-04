@@ -8,6 +8,13 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+### Final two-workflow consolidation (2026-12-04)
+
+- Removed the standalone Chromium and Firefox workflow files; retained Test release for unsigned verification and Release for tagged publishing of both browser variants.
+- Synchronized the README badges, documentation, platform guides and regression tests with the two-workflow layout. Preserved historical changelog entries, local archive tooling, runtime source and manifests.
+- The five published asset names and existing signing safeguards remain unchanged. No CRX build or Google signing key is required.
+- Full hosted regression and live release signing/publishing verification remain pending for this revision.
+
 ### Unified release automation (2026-12-04)
 
 - Added a manual Release workflow (`release.yml`) for an existing GitHub Release, with branch selection and a required tag reachable from the chosen branch.

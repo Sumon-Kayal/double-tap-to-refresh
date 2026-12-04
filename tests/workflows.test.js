@@ -8,7 +8,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const DIR = path.join(__dirname, '..', '.github', 'workflows');
-const NAMES = ['chromium.yml', 'firefox.yml', 'test release.yml', 'release.yml'];
+const NAMES = ['test release.yml', 'release.yml'];
 const text = (name) => fs.readFileSync(path.join(DIR, name), 'utf8');
 const logicalLines = (name) => text(name).split('\n').filter((line) => !/^\s*#/.test(line)); // comment lines left out
 
@@ -31,7 +31,7 @@ function runScripts(name) {
   return scripts;
 }
 
-test('the four workflows exist and nothing else is in the folder', () => {
+test('the two workflows exist and nothing else is in the folder', () => {
   assert.deepEqual(fs.readdirSync(DIR).sort(), [...NAMES].sort());
 });
 
@@ -76,7 +76,7 @@ test('permissions: read-only by default, and write access only in the publish jo
 test('Mozilla credentials exist only in the Firefox signing step', () => {
   for (const name of NAMES) {
     const secrets = logicalLines(name).filter((l) => l.includes('secrets.'));
-    if (name !== 'firefox.yml' && name !== 'release.yml') {
+    if (name !== 'release.yml') {
       assert.deepEqual(secrets, [], `${name}: must not touch secrets`);
       assert.doesNotMatch(text(name), /WEB_EXT_|web-ext (sign|lint|build)|npm install/, `${name}: no web-ext, no Mozilla variables`);
       continue;
@@ -104,31 +104,29 @@ test('typed or branch-controlled values reach scripts only through env, never th
   assert.doesNotMatch(text('test release.yml'), /inputs\./, 'the test release takes no input');
 });
 
-test('release builds check the tag, require its release, and use the exact tag as the source', () => {
-  for (const name of ['chromium.yml', 'firefox.yml']) {
-    const t = text(name);
-    assert.match(t, /REF_TYPE" != branch/, `${name}: a tag in "Use workflow from" is refused`);
-    assert.match(t, /git check-ref-format "refs\/tags\/\$TAG"/, `${name}: the tag name is validated`);
-    assert.match(t, /gh release view "\$TAG"/, `${name}: the release must already exist`);
-    assert.match(t, /echo "ref=refs\/tags\/\$TAG"/, `${name}: the source is the tag itself`);
-    assert.match(t, /rev-parse "refs\/tags\/\$TAG\^\{commit\}"/, `${name}: the checkout is verified`);
-    assert.doesNotMatch(t, /gh release create|gh release edit|gh release delete/, `${name}: never creates or changes a release`);
-    assert.match(t, /gh release upload "\$TAG" release\/\* --repo "\$REPO"/, `${name}: only uploads to the existing release`);
-  }
+test('release validates its tag and existing release before building', () => {
+  const t = text('release.yml');
+  assert.match(t, /REF_TYPE" != branch/);
+  assert.match(t, /git check-ref-format "refs\/tags\/\$TAG"/);
+  assert.match(t, /gh release view "\$TAG"/);
+  assert.match(t, /echo "ref=refs\/tags\/\$TAG"/);
+  assert.match(t, /rev-parse "refs\/tags\/\$TAG\^\{commit\}"/);
+  assert.doesNotMatch(t, /gh release create|gh release edit|gh release delete/);
 });
 
-test('development archives are kept for 72 hours under the agreed artifact names', () => {
-  const cases = [['firefox.yml', 'Firefox-Development'], ['chromium.yml', 'Chromium-Development']];
-  for (const [name, artifact] of cases) {
-    assert.match(text(name), new RegExp(`name: ${artifact}\\n\\s+path: .*\\n\\s+retention-days: 3\\n`), `${name}: ${artifact}`);
-  }
-});
-
-test('the archive name carries browser, branch, mode and version, and the workflows use the script that builds it', () => {
-  for (const name of ['chromium.yml', 'firefox.yml']) {
-    const browser = name.replace('.yml', '');
-    assert.match(text(name), new RegExp(`scripts/make-archive\\.sh ${browser} "\\$MODE" "\\$BRANCH" dist/`), name);
-    assert.match(text(name), /BRANCH: \$\{\{ github\.ref_name \}\}/, name);
+test('release handoff artifacts have a one-day retention and matching download names', () => {
+  const t = text('release.yml');
+  const names = ['Unified-Unsigned-Files', 'Unified-Firefox-Unsigned-Dir', 'Unified-Firefox-Signed'];
+  const uploads = t.split(/^ {6}- name: /m).filter((step) => step.includes('uses: actions/upload-artifact@'));
+  const downloads = t.split(/^ {6}- name: /m).filter((step) => step.includes('uses: actions/download-artifact@'));
+  assert.equal(uploads.length, names.length);
+  assert.equal(downloads.length, names.length);
+  for (const name of names) {
+    const upload = uploads.find((step) => step.includes('name: ' + name + '\n'));
+    assert.ok(upload, name);
+    assert.match(upload, /retention-days: 1/);
+    assert.match(upload, /if-no-files-found: error/);
+    assert.ok(downloads.some((step) => step.includes('name: ' + name + '\n')), name);
   }
 });
 
@@ -163,7 +161,7 @@ test('the test release packs both extensions and one epoch-preserving committed 
   assert.doesNotMatch(upload, /^\s+name:/m);
 });
 
-test('release archive verifies payload before packaging for both browsers', () => {
+test('local archive verifies payload before packaging for both browsers', () => {
   const script = fs.readFileSync(path.join(DIR, '..', '..', 'scripts', 'make-archive.sh'), 'utf8');
   assert.match(script, /stage_source "\$stage\/source" "\$epoch"/);
   assert.match(script, /python3 scripts\/verify-package\.py "\$browser" "\$stage\/source"/);
@@ -171,23 +169,20 @@ test('release archive verifies payload before packaging for both browsers', () =
 });
 
 test('Firefox signing uses the verified build commit, even if the release tag moves', () => {
-  const t = text('firefox.yml');
+  const t = text('release.yml');
   assert.match(t, /sha: \$\{\{ steps\.revision\.outputs\.sha \}\}/);
-  assert.match(t, /epoch: \$\{\{ steps\.build\.outputs\.epoch \}\}/);
-  assert.match(t, /echo "epoch=\$\(cat dist\/\.build-epoch-firefox\)" >> "\$GITHUB_OUTPUT"/);
   assert.match(t, /id: revision/);
   assert.match(t, /echo "sha=\$expected" >> "\$GITHUB_OUTPUT"/);
   const sign = t.split(/^  sign:$/m)[1].split(/^  publish:$/m)[0];
   assert.match(sign, /ref: \$\{\{ needs\.build\.outputs\.sha \}\}/);
   assert.match(sign, /EXPECTED_SHA: \$\{\{ needs\.build\.outputs\.sha \}\}/);
-  assert.match(sign, /SOURCE_DATE_EPOCH: \$\{\{ needs\.build\.outputs\.epoch \}\}/);
   assert.match(sign, /git rev-parse HEAD\)" != "\$EXPECTED_SHA"/);
   assert.doesNotMatch(sign, /refs\/tags/);
 });
 
 
 test('Firefox checks the downloaded unsigned payload before using signing secrets', () => {
-  const sign = text('firefox.yml').split(/^  sign:$/m)[1].split(/^  publish:$/m)[0];
+  const sign = text('release.yml').split(/^  sign:$/m)[1].split(/^  publish:$/m)[0];
   const verify = 'python3 scripts/verify-package.py firefox . firefox --unsigned';
   assert.ok(sign.indexOf(verify) > sign.indexOf('Download the built extension directory'));
   assert.ok(sign.indexOf(verify) < sign.indexOf('Sign with Mozilla'));

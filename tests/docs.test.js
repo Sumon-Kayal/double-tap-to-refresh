@@ -179,21 +179,23 @@ test('RELEASES describes the workflows as they are: names, jobs, secrets, artifa
     assert.ok(RELEASES.includes(`**${name}**`), `RELEASES should call ${file} **${name}**`);
   }
 
-  const jobs = [...workflow('firefox.yml').matchAll(/^ {2}[\w-]+:\n {4}name: (.+)$/gm)].map((m) => m[1]);
-  assert.equal(jobs.length, 3, 'the Firefox workflow has three jobs');
+  const jobs = [...workflow('release.yml').matchAll(/^ {2}[\w-]+:\n {4}name: (.+)$/gm)].map((m) => m[1]);
+  assert.equal(jobs.length, 3, 'the Release workflow has three jobs');
   for (const job of jobs) assert.ok(RELEASES.includes(`*${job}*`), `RELEASES should name the job *${job}*`);
 
   const secrets = new Set(WORKFLOWS.flatMap((f) => [...workflow(f).matchAll(/secrets\.(\w+)/g)].map((m) => m[1])));
   assert.deepEqual([...secrets].sort(), ['WEB_EXT_API_KEY', 'WEB_EXT_API_SECRET']);
   for (const secret of secrets) assert.ok(RELEASES.includes(`\`${secret}\``), `RELEASES should name the secret ${secret}`);
 
-  const retention = (file, artifact) => Number(new RegExp(`name: ${artifact}\\n\\s+path: .*\\n\\s+retention-days: (\\d+)`).exec(workflow(file))?.[1]);
-  for (const [file, artifact] of [['firefox.yml', 'Firefox-Development'], ['chromium.yml', 'Chromium-Development']]) {
-    assert.ok(RELEASES.includes(artifact), `RELEASES should name the artifact ${artifact}`);
-    assert.ok(RELEASES.includes(`${retention(file, artifact) * 24} hours`), `RELEASES should give the retention of ${artifact} in hours`);
+  const release = workflow('release.yml');
+  const uploads = release.split(/^ {6}- name: /m).filter((step) => step.includes('uses: actions/upload-artifact@'));
+  for (const artifact of ['Unified-Unsigned-Files', 'Unified-Firefox-Unsigned-Dir', 'Unified-Firefox-Signed']) {
+    const upload = uploads.find((step) => step.includes('name: ' + artifact + '\n'));
+    assert.ok(upload && /retention-days: 1/.test(upload), artifact);
+    assert.ok(RELEASES.includes(artifact), `RELEASES should name ${artifact}`);
   }
-  assert.equal(retention('firefox.yml', 'Firefox-Unsigned-Dir'), 1);
-  assert.ok(RELEASES.includes('one-day artifact'), 'RELEASES should say the signing hand-over lasts one day');
+  assert.ok(RELEASES.includes('kept for one day'));
+  assert.ok(RELEASES.includes('one-day artifact'));
 
   const testRelease = workflow('test release.yml');
   const days = Number(/retention-days: (\d+)/.exec(testRelease)[1]);
@@ -201,9 +203,7 @@ test('RELEASES describes the workflows as they are: names, jobs, secrets, artifa
   for (const file of ['test-release-bundle.tar.gz', 'source.tar.gz']) {
     assert.ok(testRelease.includes(file) && RELEASES.includes(file), `${file} is made by the test release and named in RELEASES`);
   }
-  for (const file of ['chromium.yml', 'firefox.yml']) {
-    assert.match(workflow(file), /^ {6}tag:\n {8}description: Release tag/m, `${file} takes the tag input`);
-  }
+  assert.match(release, /^ {6}tag:\n {8}description: Release tag[^\n]*\n {8}required: true/m);
   assert.ok(RELEASES.includes('**tag**'), 'RELEASES should explain the tag input');
 });
 

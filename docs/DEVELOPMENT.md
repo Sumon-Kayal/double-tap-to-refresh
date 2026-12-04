@@ -33,7 +33,7 @@ manifests/          chromium.json and firefox.json (browser-specific manifest co
 scripts/            build.sh, make-archive.sh, lib.sh (shared helpers), verify-package.py, resume-firefox-signing.py, make-icons.py
 tests/              node --test (needs no npm packages, python3 for packaging and signing tests)
                     tests/e2e/run.js is the optional browser test (needs Playwright)
-.github/workflows/  chromium.yml, firefox.yml, test release.yml, release.yml (manual runs only)
+.github/workflows/  test release.yml, release.yml (manual runs only)
 .github/ISSUE_TEMPLATE/  bug and feature request templates
 .github/pull_request_template.md  contribution review checklist
 README.md           project homepage and quick links
@@ -107,7 +107,7 @@ Chromium shows the version as `0.1.1-beta`; Firefox shows `0.1.1`. The beta labe
 3. Document the release in [CHANGELOG.md](CHANGELOG.md), and record only verified test results in [TESTING.md](TESTING.md).
 4. Commit the changes and create a tag.
 5. Create a GitHub Release for the tag.
-6. Start the [unified Release workflow](RELEASES.md#unified-release-workflow), select the branch containing the tagged commit and enter that tag. Use the individual workflows only when publishing one variant.
+6. Start the [unified Release workflow](RELEASES.md#unified-release-workflow), select the branch containing the tagged commit and enter that tag. Use Test release for unsigned development and pre-merge verification.
 
 [JavaScript]: https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black
 [JavaScript-url]: https://developer.mozilla.org/docs/Web/JavaScript

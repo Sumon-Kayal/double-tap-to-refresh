@@ -255,7 +255,7 @@ test('.gitignore keeps the generated folders, signing leftovers and secrets out 
     'web-ext-artifacts/x.xpi', 'node_modules/x/index.js', '.env', '.env.local', 'key.pem']) {
     assert.equal(run('git', ['check-ignore', '-q', ignored], dir).status, 0, `${ignored} should be ignored`);
   }
-  for (const tracked of ['src/shared.js', 'manifests/chromium.json', 'tests/build.test.js', '.github/workflows/firefox.yml', 'scripts/build.sh']) {
+  for (const tracked of ['src/shared.js', 'manifests/chromium.json', 'tests/build.test.js', '.github/workflows/release.yml', 'scripts/build.sh']) {
     assert.equal(run('git', ['check-ignore', '-q', tracked], dir).status, 1, `${tracked} must not be ignored`);
   }
 });

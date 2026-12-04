@@ -4,32 +4,14 @@
 
 ## Releases and automation
 
-I use four manual workflows in `.github/workflows/`. Open **Actions → workflow → Run workflow** to start one. Nothing runs on a push or pull request. Each runs `node --test` and builds with `scripts/build.sh`.
+I use two manual workflows in `.github/workflows/`. Open **Actions → workflow → Run workflow** to start one. Nothing runs on a push or pull request. Each runs `node --test` and builds with `scripts/build.sh`.
 
 | Workflow | Use it for | Result |
 |---|---|---|
 | **Test release** (`test release.yml`) | A quick test of any branch | One download on the run page, kept 3 days: `test-release-bundle.tar.gz` with the Chromium `.zip`, the **unsigned** Firefox `.xpi` and one shared source archive (`source.tar.gz`) |
-| **Chromium build** (`chromium.yml`) | Development and release builds | `chromium-<branch>-<mode>-<version>.tar.gz` |
-| **Firefox build** (`firefox.yml`) | Development and release builds, signed by Mozilla | `firefox-<branch>-<mode>-<version>.tar.gz` |
 | **Release** (`release.yml`) | Publish both variants together for an existing release tag | Five release assets; see below |
 
-The branch always comes from *Use workflow from*. Select `main` for integrated source or the branch you want to test. The status badges track `main`; open the workflow run history for other branches. Chromium build and Firefox build take one optional input, **tag**:
-
-- **Tag empty: development build.** Builds that branch. The archive is the artifact `Chromium-Development` or
-  `Firefox-Development` and is deleted after 72 hours. No release is touched.
-- **Tag filled: release build.** Builds exactly that tag, whichever branch you started from. The tag must exist and
-  already have a GitHub Release; the workflow adds the package and the archive to that release and never
-  creates one or changes its release metadata (existing assets may be replaced). A tag that does not exist, a tag without a release, or a tag selected as the branch stops the run
-  before anything is signed.
-
-Each archive holds the package and the source it came from. `<mode>` is `development` or `release`, `<version>` comes from
-the browser's manifest, and in `<branch>` any character other than a letter, digit, `.`, `_` or `-` becomes `-`, and the resulting name is limited to 80 characters:
-
-```text
-firefox-main-release-0.1.1.tar.gz
-├── extension/   firefox-signed.xpi   (chromium.zip in the Chromium archive)
-└── source/      the committed files of that exact revision, plus .source-date-epoch
-```
+The branch always comes from *Use workflow from*. Select `main` for integrated source or the branch you want to test. The status badges track `main`; open the workflow run history for other branches. Test release needs no tag and never publishes a GitHub Release. Use it for development and unsigned testing.
 
 ### Unified release workflow
 
@@ -47,16 +29,12 @@ The workflow runs tests once, builds both variants, lints Firefox and verifies b
 
 A valid CRX requires a signing key; I do not produce a falsely labeled unsigned CRX. The unsigned Chromium distribution is the ZIP. The source archives are byte-identical and each can rebuild either browser with the same toolchain.
 
-Intermediate artifacts `Unified-Unsigned-Files`, `Unified-Firefox-Unsigned-Dir` and `Unified-Firefox-Signed` are kept for one day. The publish job rechecks the tag against the build commit, checks all five files exist and are nonempty, and uploads to the existing release. It replaces same-named assets when rerun; it does not create or publish a draft release. GitHub asset uploads are not atomic. Use a draft release if assets must be reviewed before public distribution. The existing three workflows remain available for independent development, tests and per-browser publishing. Avoid running the legacy publish workflows concurrently for the same tag.
+Intermediate artifacts `Unified-Unsigned-Files`, `Unified-Firefox-Unsigned-Dir` and `Unified-Firefox-Signed` are kept for one day. The publish job rechecks the tag against the build commit, checks all five files exist and are nonempty, and uploads to the existing release. It replaces same-named assets when rerun; it does not create or publish a draft release. GitHub asset uploads are not atomic. Use a draft release if assets must be reviewed before public distribution. Test release remains available for independent unsigned development builds and tests; use Release for publishing both variants.
 
 ### Firefox signing
 
-Firefox build is three jobs: *Test, build and lint* (no secrets), *Sign and pack* (the only job that can read
-the secrets) and, for a release, *Add to the GitHub Release* (the only job that can write to the repository). The first job
-hands the built `firefox/` folder to the signing job as a one-day artifact, and the signing job checks out the same commit,
-so a tag that moves in between cannot change what is signed. The downloaded directory is verified against that commit, including its complete license, before the signing credentials are used. Signing is as an unlisted add-on. Add two repository secrets
-(Settings, Secrets and variables, Actions): `WEB_EXT_API_KEY` and `WEB_EXT_API_SECRET`, the JWT issuer and JWT secret from
-<https://addons.mozilla.org/developers/addon/api/key/>. The unified Release workflow uses the same signing credentials and resume script. The Chromium workflow and Test release use no Mozilla signing secrets.
+Release has three jobs: *Test, build and lint both extensions* (no signing secrets), *Sign and verify Firefox* (the only job using Mozilla signing secrets) and *Publish all release assets* (the only job with repository write access). The build job hands over the built `firefox/` directory as a one-day artifact; the signing job checks out the same commit and verifies the downloaded directory before using the signing credentials. Signing is as an unlisted add-on. Add two repository secrets (Settings, Secrets and variables, Actions): `WEB_EXT_API_KEY` and `WEB_EXT_API_SECRET`, the JWT issuer and JWT secret from
+<https://addons.mozilla.org/developers/addon/api/key/>. Test release uses no Mozilla signing secrets.
 
 Mozilla signs each version number only once. Before submitting, `scripts/resume-firefox-signing.py` asks Mozilla whether this
 version already exists. If it does and its files are identical to this build (Mozilla's own signature files aside), the run
@@ -68,17 +46,17 @@ stops and asks you to raise `version` in both manifests; do that whenever the co
 Every action is pinned to a commit SHA. The workflow isolates Mozilla credentials in the signing step and repository write access in the release job. The typed tag goes through an environment
 variable and is validated first. A source archive comes from `git archive`, so it holds exactly the committed files of that
 revision. Before any archive is made, the scripts stop if a committed file's name looks like a key, a token, a credentials
-file or an environment file (the list is `secret_like_files` in `scripts/lib.sh`); this is a filename heuristic, not a content-based secret scan. All four workflows check package payloads against committed source using `scripts/verify-package.py`. Only known Mozilla signature entries are permitted as additional files in signed Firefox packages; this is not cryptographic signature verification.
+file or an environment file (the list is `secret_like_files` in `scripts/lib.sh`); this is a filename heuristic, not a content-based secret scan. Both workflows check package payloads against committed source using `scripts/verify-package.py`. Only known Mozilla signature entries are permitted as additional files in signed Firefox packages; this is not cryptographic signature verification.
 `node --test` checks these rules (`tests/workflows.test.js`, `tests/build.test.js`).
 
 **Reproducible builds:** the same source, build epoch and toolchain give byte-identical unsigned packages because files are sorted and use fixed permissions and timestamps. Reproducing an archive also requires an identical input package; Mozilla signatures are not controlled by the local build.
 
 - Each build records its epoch in `dist/.build-epoch-<browser>`.
 - `make-archive.sh` uses that record unless you explicitly set `SOURCE_DATE_EPOCH`. For packages from another build, supply their original epoch.
-- The Firefox workflow passes the epoch to the signing job.
-- Source archives retain the epoch in `source/.source-date-epoch` (at the root of `source.tar.gz` for Test release), allowing unsigned rebuilds with the same toolchain.
+- Both workflows use a shared epoch for the unsigned builds and committed source archives.
+- The epoch is stored at the root of each workflow-generated source tarball in `.source-date-epoch`, allowing unsigned rebuilds with the same toolchain.
 
-To make the same archive by hand, commit your changes (`make-archive.sh` refuses to run with uncommitted changes, so the
+The optional local `make-archive.sh` remains available for packaging one browser with its source. It produces `chromium-<branch>-<mode>-<version>.tar.gz` or `firefox-<branch>-<mode>-<version>.tar.gz`, containing `extension/` and `source/` (with `source/.source-date-epoch`). This format is distinct from the two workflows' outputs. The branch is sanitized and truncated to 80 characters. To make a local archive, commit your changes (`make-archive.sh` refuses to run with uncommitted changes, so the
 package payload is checked against the committed source), then run:
 
 ```sh

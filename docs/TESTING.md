@@ -19,7 +19,7 @@
 
 I used Chrome for Testing 153 with touch emulation in an earlier development run covering single, slow and double taps, hold-and-drag, position persistence, rotation, live settings, strict CSP, keyboard activation, options controls and both reload fallbacks. I haven't rerun the current suite (38 browser checks) against this merged revision.
 
-Test results for Mozilla's own Firefox desktop and Android builds are still unavailable. Separate release workflows, Mozilla signing and final device testing remain unverified by Test release #10. See [CHANGELOG.md](CHANGELOG.md) for the full verification history.
+Test results for Mozilla's own Firefox desktop and Android builds are still unavailable. Release publishing, Mozilla signing and final device testing remain unverified by Test release #10. See [CHANGELOG.md](CHANGELOG.md) for the full verification history.
 
 ### Android browser testing
 
