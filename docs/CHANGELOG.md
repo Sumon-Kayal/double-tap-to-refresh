@@ -14,6 +14,7 @@ I release this project under **GPL-3.0-only**.
 - Mozilla signed the previous unlisted `0.1.1` submission successfully on 4 December, but GitHub Actions run [47394386778](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47394386778) rejected the signed XPI because `manifest.json` differed byte-for-byte. The exact signed manifest difference has not been independently inspected.
 - Package verification and signing recovery now accept only equivalent JSON serialization differences in Firefox manifests; semantic changes, malformed or duplicate JSON keys and other payload changes are rejected. Unsigned package verification remains byte-for-byte.
 - The Release workflow defaults to automatic listed AMO submission using `amo-metadata.json` (listing details, GPLv3 license, version and reviewer notes) and the tagged Firefox source archive. It resumes matching existing submissions and retrieves the signed XPI after approval; unlisted signing remains an explicit choice. Test release remains optional for unsigned development builds.
+- Addressed CodeRabbit PR #8: reject release tags with signing recovery or integrity helpers that differ from the selected workflow revision, preventing legacy unlisted recovery from bypassing the selected channel. Hardened the submission guard assertion and added Git-backed regression cases for incompatible and compatible tags.
 - Public AMO listing approval and end-to-end hosted release verification are pending; this entry does not claim publication.
 
 ### Tracked source epoch fallback (2026-12-04)

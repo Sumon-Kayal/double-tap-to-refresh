@@ -6,6 +6,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
+const { execFileSync, spawnSync } = require('node:child_process');
 
 const DIR = path.join(__dirname, '..', '.github', 'workflows');
 const NAMES = ['test release.yml', 'release.yml'];
@@ -95,7 +97,9 @@ test('Mozilla credentials exist only in the Firefox signing step', () => {
     assert.ok(sign.includes('cp -a firefox/. "$submit_dir/"'));
     assert.ok(sign.includes('web-ext sign --source-dir "$submit_dir"'));
     assert.ok(sign.indexOf('web-ext sign') < sign.lastIndexOf(recover));
-    assert.ok(sign.indexOf('[ "$status" -eq 3 ] || exit "$status"') < sign.indexOf('web-ext sign'));
+    const guard = sign.indexOf('[ "$status" -eq 3 ] || exit "$status"');
+    const submit = sign.indexOf('web-ext sign');
+    assert.ok(guard >= 0 && submit >= 0 && guard < submit);
     assert.match(sign, /if \[ "\$FIREFOX_CHANNEL" = listed \]; then/);
     assert.match(sign, /--amo-metadata amo-metadata\.json --upload-source-code dist\/firefox-source\.tar\.gz/);
     assert.match(text(name), /default: listed/);
@@ -123,6 +127,58 @@ test('release validates its tag and existing release before building', () => {
   assert.match(t, /echo "ref=refs\/tags\/\$TAG"/);
   assert.match(t, /rev-parse "refs\/tags\/\$TAG\^\{commit\}"/);
   assert.doesNotMatch(t, /gh release create|gh release edit|gh release delete/);
+});
+
+test('release rejects tags with missing or different signing helpers before building', (t) => {
+  const workflow = text('release.yml');
+  const step = workflow.split(/^ {6}- name: /m).find((s) => s.startsWith('Confirm the tag belongs to the selected branch'));
+  assert.ok(step);
+  const guard = step.indexOf('git diff --quiet --no-ext-diff --no-textconv');
+  const output = step.indexOf('echo "sha=$expected"');
+  assert.ok(guard >= 0 && output > guard);
+  assert.ok(workflow.indexOf('Confirm the tag belongs to the selected branch') < workflow.indexOf('Set up Node.js'));
+  const script = step.split('        run: |\n')[1];
+  assert.ok(script);
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dtr-channel-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+  git('init', '-q');
+  git('config', 'user.name', 'Test');
+  git('config', 'user.email', 'test@example.test');
+  git('config', 'commit.gpgsign', 'false');
+  fs.mkdirSync(path.join(root, 'scripts'));
+  const helper = path.join(root, 'scripts/resume-firefox-signing.py');
+  const integrity = path.join(root, 'scripts/package_integrity.py');
+  const commit = (tag) => {
+    git('add', '.');
+    git('commit', '-qm', tag);
+    git('tag', tag);
+  };
+  fs.writeFileSync(helper, 'legacy helper without channel support');
+  commit('legacy');
+  fs.writeFileSync(helper, 'channel-aware helper');
+  commit('missing-integrity');
+  fs.writeFileSync(integrity, 'old integrity helper');
+  commit('different-integrity');
+  fs.writeFileSync(integrity, 'current integrity helper');
+  commit('compatible');
+  fs.writeFileSync(path.join(root, 'README.md'), 'unrelated change');
+  commit('current');
+  const sha = git('rev-parse', 'HEAD');
+  const out = path.join(root, 'output');
+  for (const [tag, allowed] of [['legacy', false], ['missing-integrity', false], ['different-integrity', false], ['compatible', true], ['current', true]]) {
+    git('checkout', '-q', '--detach', tag);
+    fs.writeFileSync(out, '');
+    const result = spawnSync('bash', ['-c', script], {
+      cwd: root, encoding: 'utf8', env: { ...process.env, TAG: tag, GITHUB_SHA: sha, GITHUB_OUTPUT: out },
+    });
+    assert.equal(result.status, allowed ? 0 : 1, `${tag}: ${result.stdout} ${result.stderr}`);
+    if (allowed) assert.equal(fs.readFileSync(out, 'utf8').trim(), `sha=${git('rev-parse', 'HEAD')}`);
+    else {
+      assert.match(result.stdout, /different Firefox signing helpers/);
+      assert.equal(fs.readFileSync(out, 'utf8'), '');
+    }
+  }
 });
 
 test('release handoff artifacts have a one-day retention and matching download names', () => {

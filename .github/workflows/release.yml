@@ -79,6 +79,12 @@ jobs:
             echo "::error::The tag must identify the checked-out commit and be reachable from the selected branch."
             exit 1
           fi
+          # Older tags may silently ignore --channel. Require the reviewed recovery code.
+          if ! git diff --quiet --no-ext-diff --no-textconv "$expected" "$GITHUB_SHA" -- \
+            scripts/resume-firefox-signing.py scripts/package_integrity.py; then
+            echo "::error::The tag uses different Firefox signing helpers. Select a compatible tag and workflow branch."
+            exit 1
+          fi
           echo "sha=$expected" >> "$GITHUB_OUTPUT"
           git log -1 --format='Building %h (%cI)'
 
