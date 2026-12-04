@@ -83,13 +83,13 @@ Playwright; see [Testing status](TESTING.md#testing-status) for the recorded ver
 
 `bash scripts/make-archive.sh <chromium|firefox> <development|release> <branch> <package>` packs a package together with
 the committed source, after checking every payload file with `scripts/verify-package.py`. It needs a git checkout with nothing uncommitted. I've set up the GitHub workflows to handle this and Mozilla
-signing for you; see [Releases and automation](RELEASES.md#releases-and-automation).
+signing for you; see [Releases and automation](RELEASES.md#releases-and-automation). For publishing both browsers together, use the [unified Release workflow](RELEASES.md#unified-release-workflow).
 
 If the script reports uncommitted changes, commit or stash them, then run `bash scripts/build.sh` from the final clean
 checkout. Replace the old package with the rebuilt one (sign the rebuilt package again if signing is required), then
 rerun `make-archive.sh` with the replacement package. Each successful build records its exact epoch in `dist/.build-epoch-<browser>`. The archive script reads that record unless an explicit `SOURCE_DATE_EPOCH` is supplied; when packaging a package from another build, provide its original epoch explicitly. The Firefox workflow passes the epoch from the build job to the signing job.
 
-The manual **Test release** workflow produces `test-release-bundle.tar.gz` with the Chromium ZIP, unsigned Firefox XPI and one shared `source.tar.gz`. Download it from the successful run's Artifacts section before its three-day retention expires; see [Install](INSTALL.md#install). All source archives retain `.source-date-epoch` for unsigned rebuilds with the same toolchain. The verifier rejects missing, extra, duplicate or changed payload files; it permits known Mozilla signature files only for signed Firefox packaging. Before the Firefox signing job uses Mozilla credentials, it also verifies the downloaded unsigned directory against the checked-out source. It does not validate signatures cryptographically. All three workflow summaries report successful payload verification, including the full license. The filename check for committed secrets is a heuristic, not a content scan.
+The manual **Test release** workflow produces `test-release-bundle.tar.gz` with the Chromium ZIP, unsigned Firefox XPI and one shared `source.tar.gz`. Download it from the successful run's Artifacts section before its three-day retention expires; see [Install](INSTALL.md#install). All source archives retain `.source-date-epoch` for unsigned rebuilds with the same toolchain. The verifier rejects missing, extra, duplicate or changed payload files; it permits known Mozilla signature files only for signed Firefox packaging. Before the Firefox signing job uses Mozilla credentials, it also verifies the downloaded unsigned directory against the checked-out source. It does not validate signatures cryptographically. All four workflow summaries report successful payload verification, including the full license. The filename check for committed secrets is a heuristic, not a content scan.
 
 ## Verify a local package
 

@@ -1,0 +1,261 @@
+# Manual unified release: one tagged source, both browser builds, Mozilla signing, five assets.
+# Choose a branch under "Use workflow from" and enter the existing release tag.
+# The tag must be reachable from that branch. Only the final job can publish assets.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (must already have a GitHub Release)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Test, build and lint both extensions
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.source.outputs.tag }}
+      sha: ${{ steps.revision.outputs.sha }}
+    steps:
+      - name: Validate the selected tag
+        id: source
+        env:
+          TAG: ${{ inputs.tag }}
+          REF_TYPE: ${{ github.ref_type }}
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "$REF_TYPE" != branch ]; then
+            echo "::error::Choose a branch under 'Use workflow from'. Enter the release tag in the tag field."
+            exit 1
+          fi
+          if ! [[ "$TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._/+-]{0,99}$ ]] || ! git check-ref-format "refs/tags/$TAG"; then
+            echo "::error::Enter a valid release tag."
+            exit 1
+          fi
+          if ! gh release view "$TAG" --repo "$REPO" > /dev/null 2>&1; then
+            echo "::error::Create the GitHub Release for this tag first."
+            exit 1
+          fi
+          { echo "tag=$TAG"; echo "ref=refs/tags/$TAG"; } >> "$GITHUB_OUTPUT"
+
+      - name: Check out the tagged source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.source.outputs.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Confirm the tag belongs to the selected branch
+        id: revision
+        env:
+          TAG: ${{ steps.source.outputs.tag }}
+        run: |
+          set -euo pipefail
+          expected=$(git rev-parse "refs/tags/$TAG^{commit}")
+          if [ "$(git rev-parse HEAD)" != "$expected" ] || ! git merge-base --is-ancestor "$expected" "$GITHUB_SHA"; then
+            echo "::error::The tag must identify the checked-out commit and be reachable from the selected branch."
+            exit 1
+          fi
+          echo "sha=$expected" >> "$GITHUB_OUTPUT"
+          git log -1 --format='Building %h (%cI)'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Run the tests
+        run: node --test
+
+      - name: Install web-ext
+        run: npm install --global --ignore-scripts --no-audit --no-fund web-ext@10.8.0
+
+      - name: Build and verify unsigned packages and source archives
+        run: |
+          set -euo pipefail
+          . scripts/lib.sh
+          epoch=$(source_epoch)
+          export SOURCE_DATE_EPOCH="$epoch"
+          stage=$(mktemp -d)
+          trap 'rm -rf "$stage"' EXIT
+          stage_source "$stage/source" "$epoch"
+          bash scripts/build.sh
+          cp dist/double-tap-to-refresh-chromium-*.zip dist/chromium.zip
+          cp dist/double-tap-to-refresh-firefox-*.xpi dist/firefox-unsigned.xpi
+          python3 scripts/verify-package.py chromium "$stage/source" dist/chromium.zip --unsigned
+          python3 scripts/verify-package.py firefox "$stage/source" dist/firefox-unsigned.xpi --unsigned
+          chmod -R u=rwX,go=rX "$stage/source"
+          LC_ALL=C tar --sort=name --mtime="@$epoch" --owner=0 --group=0 --numeric-owner \
+            -C "$stage/source" -cf - . | gzip -n -9 > dist/chromium-source.tar.gz
+          cp dist/chromium-source.tar.gz dist/firefox-source.tar.gz
+          {
+            echo '### Unsigned release assets'
+            echo 'Verified extension payloads, including the bundled full GPLv3 license, against committed source.'
+            echo 'SHA-256 checksums:'
+            sha256sum dist/chromium.zip dist/firefox-unsigned.xpi dist/chromium-source.tar.gz dist/firefox-source.tar.gz
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Lint Firefox
+        run: web-ext lint --source-dir firefox --warnings-as-errors --no-config-discovery
+
+      - name: Hand over unsigned release files
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Unified-Unsigned-Files
+          path: |
+            dist/chromium.zip
+            dist/firefox-unsigned.xpi
+            dist/chromium-source.tar.gz
+            dist/firefox-source.tar.gz
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Hand over built Firefox directory
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Unified-Firefox-Unsigned-Dir
+          path: firefox/
+          retention-days: 1
+          if-no-files-found: error
+
+  sign:
+    name: Sign and verify Firefox
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the verified source commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+          persist-credentials: false
+
+      - name: Confirm the checked-out revision
+        env:
+          EXPECTED_SHA: ${{ needs.build.outputs.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$(git rev-parse HEAD)" != "$EXPECTED_SHA" ]; then
+            echo "::error::Signing checkout differs from the built revision."
+            exit 1
+          fi
+
+      - name: Download the built extension directory
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Unified-Firefox-Unsigned-Dir
+          path: firefox
+
+      - name: Verify unsigned directory against the checked-out source
+        run: python3 scripts/verify-package.py firefox . firefox --unsigned
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Install web-ext
+        run: npm install --global --ignore-scripts --no-audit --no-fund web-ext@10.8.0
+
+      - name: Sign with Mozilla (unlisted)
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.WEB_EXT_API_KEY }}
+          WEB_EXT_API_SECRET: ${{ secrets.WEB_EXT_API_SECRET }}
+        run: |
+          set -euo pipefail
+          if [ -z "$WEB_EXT_API_KEY" ] || [ -z "$WEB_EXT_API_SECRET" ]; then
+            echo "::error::Add the repository secrets WEB_EXT_API_KEY and WEB_EXT_API_SECRET first."
+            exit 1
+          fi
+          mkdir -p dist
+          if python3 scripts/resume-firefox-signing.py; then
+            echo "Reused the matching Mozilla submission."
+          else
+            status=$?
+            [ "$status" -eq 3 ] || exit "$status"
+            web-ext sign --source-dir firefox --artifacts-dir web-ext-artifacts \
+              --channel unlisted --approval-timeout 900000 --no-config-discovery
+            cp web-ext-artifacts/*.xpi dist/firefox-signed.xpi
+          fi
+
+      - name: Verify signed Firefox package
+        run: |
+          set -euo pipefail
+          python3 scripts/verify-package.py firefox . dist/firefox-signed.xpi
+          sha256sum dist/firefox-signed.xpi >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Hand over signed release file
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Unified-Firefox-Signed
+          path: dist/firefox-signed.xpi
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    name: Publish all release assets
+    needs:
+      - build
+      - sign
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download unsigned release files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Unified-Unsigned-Files
+          path: release
+
+      - name: Download signed Firefox package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Unified-Firefox-Signed
+          path: release
+
+      - name: Upload to the existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ needs.build.outputs.tag }}
+          EXPECTED_SHA: ${{ needs.build.outputs.sha }}
+        run: |
+          set -euo pipefail
+          # Resolve lightweight and annotated tags again just before publishing.
+          object=$(gh api "repos/$REPO/git/ref/tags/$TAG" --jq '.object')
+          kind=$(jq -r '.type' <<< "$object")
+          sha=$(jq -r '.sha' <<< "$object")
+          while [ "$kind" = tag ]; do
+            object=$(gh api "repos/$REPO/git/tags/$sha" --jq '.object')
+            kind=$(jq -r '.type' <<< "$object")
+            sha=$(jq -r '.sha' <<< "$object")
+          done
+          if [ "$kind" != commit ] || [ "$sha" != "$EXPECTED_SHA" ]; then
+            echo "::error::The release tag moved after the build. Refusing to upload."
+            exit 1
+          fi
+          files=(release/chromium.zip release/chromium-source.tar.gz release/firefox-signed.xpi release/firefox-unsigned.xpi release/firefox-source.tar.gz)
+          for file in "${files[@]}"; do
+            test -s "$file"
+          done
+          gh release view "$TAG" --repo "$REPO" > /dev/null
+          gh release upload "$TAG" "${files[@]}" --repo "$REPO" --clobber
+          {
+            echo '### Published release assets'
+            sha256sum "${files[@]}"
+          } >> "$GITHUB_STEP_SUMMARY"

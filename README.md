@@ -23,6 +23,7 @@
 [![Test release][Test build]][Test build-url]
 [![Chromium build][Chromium build]][Chromium build-url]
 [![Firefox build][Firefox build]][Firefox build-url]
+[![Release build][Release build]][Release build-url]
 
 [![Firefox][Firefox]][Firefox-url]
 [![Chromium][Chromium]][Chromium-url]
@@ -122,6 +123,8 @@ Copyright (C) 2026 Sumon Kayal. Released under [GPL-3.0-only](LICENSE.md). See t
 [Chromium build-url]: https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/workflows/chromium.yml
 [Firefox build]: https://img.shields.io/github/actions/workflow/status/Sumon-Kayal/double-tap-to-refresh/firefox.yml?branch=main&style=flat&label=Firefox%20build
 [Firefox build-url]: https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/workflows/firefox.yml
+[Release build]: https://img.shields.io/github/actions/workflow/status/Sumon-Kayal/double-tap-to-refresh/release.yml?branch=main&style=flat&label=Release%20build
+[Release build-url]: https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/workflows/release.yml
 [Firefox]: https://img.shields.io/badge/Firefox-160%2B-FF7139?style=flat&logo=firefoxbrowser&logoColor=white
 [Firefox-url]: https://www.mozilla.org/firefox/
 [Chromium]: https://img.shields.io/badge/Chromium-152%2B-4285F4?style=flat&logo=chromium&logoColor=white

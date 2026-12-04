@@ -8,6 +8,14 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+### Unified release automation (2026-12-04)
+
+- Added a manual Release workflow (`release.yml`) for an existing GitHub Release, with branch selection and a required tag reachable from the chosen branch.
+- Runs the shared tests and builds once, verifies both unsigned packages, signs Firefox in an isolated job and publishes five assets together after checking the tag has not moved.
+- Publishes an unsigned Chromium ZIP, signed and unsigned Firefox XPIs, and two identical full-source archives with the original build epoch. No unsigned CRX is claimed; a valid CRX requires signing.
+- Retained the three independent workflows and synchronized release documentation and workflow regression assertions. No runtime source, manifest version or permission changes.
+- The unified workflow has not yet been exercised end to end on GitHub or with live Mozilla signing credentials.
+
 ### Native Termux build and Waterfox and Cromite verification (2026-12-04)
 
 - I successfully built the v0.1.1-beta development snapshot locally in Termux on Android using the `updated` branch, without a PC or GitHub Actions.
