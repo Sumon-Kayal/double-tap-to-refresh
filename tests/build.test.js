@@ -579,3 +579,38 @@ test('test release workflow makes one source archive and both packages rebuild b
   } }).status, 0);
   assert.equal(sha(bundle), first, 'test bundle is also reproducible');
 });
+
+test('Release builds six unsigned handoff files with reproducible isolated debug packages', { skip: SKIP }, (t) => {
+  const dir = scratch(t, { git: true });
+  const workflow = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'release.yml'), 'utf8');
+  const step = workflow.split(/^ {6}- name: /m).find(s => s.startsWith('Build and verify unsigned packages and source archives'));
+  assert.ok(step);
+  const script = step.split('        run: |\n')[1].replace(/^ {10}/gm, '');
+  const env = { ...process.env, SOURCE_DATE_EPOCH: '1800000000', GITHUB_STEP_SUMMARY: path.join(dir, 'dist', 'summary') };
+  const result = run('bash', ['-c', script], dir, env);
+  assert.equal(result.status, 0, result.stderr);
+  const dist = path.join(dir, 'dist');
+  const assets = ['chromium.zip', 'firefox-unsigned.xpi', 'chromium-source.tar.gz', 'firefox-source.tar.gz', 'chromium-debug.zip', 'firefox-debug.xpi'];
+  for (const asset of assets) assert.ok(fs.statSync(path.join(dist, asset)).size > 0, asset);
+  assert.equal(sha(path.join(dist, assets[2])), sha(path.join(dist, assets[3])));
+  const source = path.join(dist, 'rebuild');
+  fs.mkdirSync(source);
+  assert.equal(run('tar', ['-xzf', path.join(dist, assets[2]), '-C', source], dir).status, 0);
+  const localEnv = { ...process.env };
+  delete localEnv.SOURCE_DATE_EPOCH;
+  const rebuild = run('bash', ['scripts/build.sh', '--with-debug'], source, localEnv);
+  assert.equal(rebuild.status, 0, rebuild.stderr);
+  for (const [browser, extension, production] of [['chromium', 'zip', 'chromium.zip'], ['firefox', 'xpi', 'firefox-unsigned.xpi']]) {
+    const manifest = json(path.join(source, 'manifests', browser + '.json'));
+    const debug = browser + '-debug.' + extension;
+    const rebuiltNormal = path.join(source, 'dist', 'double-tap-to-refresh-' + browser + '-' + label(manifest) + '.' + extension);
+    const rebuiltDebug = path.join(source, 'dist', 'debug', 'double-tap-to-refresh-' + debug);
+    assert.equal(sha(path.join(dist, production)), sha(rebuiltNormal));
+    assert.equal(sha(path.join(dist, debug)), sha(rebuiltDebug));
+    assert.ok(!zipList(path.join(dist, production)).some(n => n.startsWith('debug/')));
+    assert.ok(zipList(path.join(dist, debug)).includes('debug/logger.js'));
+    assert.ok(!zipList(path.join(dist, debug)).some(n => n.startsWith('META-INF/')));
+    assert.notEqual(run('python3', ['scripts/verify-package.py', browser, '.', 'dist/' + debug, '--unsigned'], dir).status, 0);
+  }
+  assert.ok(!fs.existsSync(path.join(dist, 'firefox-signed.xpi')), 'build job must not sign anything');
+});

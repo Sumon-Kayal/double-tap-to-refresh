@@ -1,4 +1,4 @@
-# Manual unified release: one tagged source, both browser builds, Mozilla signing, five assets.
+# Manual unified release: one tagged source, both browser builds, Mozilla signing, seven assets.
 # Choose a branch under "Use workflow from" and enter the existing release tag.
 # The tag must be reachable from that branch. Only the final job can publish assets.
 name: Release
@@ -114,6 +114,10 @@ jobs:
           cp dist/double-tap-to-refresh-firefox-*.xpi dist/firefox-unsigned.xpi
           python3 scripts/verify-package.py chromium "$stage/source" dist/chromium.zip --unsigned
           python3 scripts/verify-package.py firefox "$stage/source" dist/firefox-unsigned.xpi --unsigned
+          # Instrument only a temporary copy of committed source, using the same build epoch.
+          python3 debug/build.py "$stage/source" dist/debug
+          cp dist/debug/double-tap-to-refresh-chromium-debug.zip dist/chromium-debug.zip
+          cp dist/debug/double-tap-to-refresh-firefox-debug.xpi dist/firefox-debug.xpi
           chmod -R u=rwX,go=rX "$stage/source"
           LC_ALL=C tar --sort=name --mtime="@$epoch" --owner=0 --group=0 --numeric-owner \
             -C "$stage/source" -cf - . | gzip -n -9 > dist/chromium-source.tar.gz
@@ -121,8 +125,9 @@ jobs:
           {
             echo '### Unsigned release assets'
             echo 'Verified extension payloads, including the bundled full GPLv3 license, against committed source.'
+            echo 'Unsigned debug payloads verified against the isolated derived source; never submitted to Mozilla.'
             echo 'SHA-256 checksums:'
-            sha256sum dist/chromium.zip dist/firefox-unsigned.xpi dist/chromium-source.tar.gz dist/firefox-source.tar.gz
+            sha256sum dist/chromium.zip dist/firefox-unsigned.xpi dist/chromium-source.tar.gz dist/firefox-source.tar.gz dist/chromium-debug.zip dist/firefox-debug.xpi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Lint Firefox
@@ -137,6 +142,8 @@ jobs:
             dist/firefox-unsigned.xpi
             dist/chromium-source.tar.gz
             dist/firefox-source.tar.gz
+            dist/chromium-debug.zip
+            dist/firefox-debug.xpi
           retention-days: 1
           if-no-files-found: error
 
@@ -294,7 +301,7 @@ jobs:
             echo "::error::The release tag moved after the build. Refusing to upload."
             exit 1
           fi
-          files=(release/chromium.zip release/chromium-source.tar.gz release/firefox-signed.xpi release/firefox-unsigned.xpi release/firefox-source.tar.gz)
+          files=(release/chromium.zip release/chromium-source.tar.gz release/firefox-signed.xpi release/firefox-unsigned.xpi release/firefox-source.tar.gz release/chromium-debug.zip release/firefox-debug.xpi)
           for file in "${files[@]}"; do
             test -s "$file"
           done

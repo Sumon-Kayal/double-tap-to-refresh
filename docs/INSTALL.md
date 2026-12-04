@@ -46,8 +46,10 @@ Choose how to get the extension:
 | `firefox-signed.xpi` | Install the Mozilla-signed Firefox package unchanged |
 | `firefox-unsigned.xpi` | Temporary testing or compatible unsigned installations only |
 | `chromium-source.tar.gz`, `firefox-source.tar.gz` | Identical full source archives for rebuilding either variant; not installable extensions |
+| `chromium-debug.zip` | Unsigned diagnostic variant; extract separately for testing |
+| `firefox-debug.xpi` | Unsigned diagnostic variant with a separate Gecko ID; compatible development installations only |
 
-Earlier releases and test builds can use versioned filenames instead. See [Releases and automation](RELEASES.md#unified-release-workflow) for how these five assets are produced.
+Earlier releases and test builds can use versioned filenames instead. See [Releases and automation](RELEASES.md#unified-release-workflow) for how these seven assets are produced.
 
 **Download a test build without a computer**
 

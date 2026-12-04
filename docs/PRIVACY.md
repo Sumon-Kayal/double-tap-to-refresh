@@ -31,7 +31,7 @@ Use **Restore defaults** to restore the six preferences without clearing the sav
 
 ## Optional debug builds
 
-Only the separate unsigned debug variants in Test release keep a local buffer of up to 300 diagnostic events: UTC timestamp and predefined event name. Export adds the extension version. The log excludes page URLs, page content, raw errors, tab IDs and settings values. No remote transmission occurs; the tester explicitly copies or exports it, and can clear it in settings. Production packages do not contain the logger. See [debug instructions](../debug/README.md).
+Only the separate unsigned debug variants (local builds, Test release and GitHub Release) keep a local buffer of up to 300 diagnostic events: UTC timestamp and predefined event name. Export adds the extension version. The log excludes page URLs, page content, raw errors, tab IDs and settings values. No remote transmission occurs; the tester explicitly copies or exports it, and can clear it in settings. Production packages do not contain the logger. See [debug instructions](../debug/README.md).
 
 ## Questions
 

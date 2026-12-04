@@ -197,6 +197,12 @@ test('RELEASES describes the workflows as they are: names, jobs, secrets, artifa
   assert.ok(RELEASES.includes('kept for one day'));
   assert.ok(RELEASES.includes('one-day artifact'));
 
+  const assets = ['chromium.zip', 'chromium-source.tar.gz', 'firefox-signed.xpi', 'firefox-unsigned.xpi', 'firefox-source.tar.gz', 'chromium-debug.zip', 'firefox-debug.xpi'];
+  for (const asset of assets) {
+    assert.ok(RELEASES.includes('`' + asset + '`'), asset + ' should be documented in RELEASES');
+    assert.ok(INSTALL.includes('`' + asset + '`'), asset + ' should be documented in INSTALL');
+    assert.ok(BUILDING.includes('`' + asset + '`'), asset + ' should be documented in BUILDING');
+  }
   const testRelease = workflow('test release.yml');
   const days = Number(/retention-days: (\d+)/.exec(testRelease)[1]);
   assert.ok(RELEASES.includes(`kept ${days} days`), 'RELEASES should give the retention of the test release');

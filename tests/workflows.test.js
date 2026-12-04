@@ -243,7 +243,7 @@ test('the test release packs both extensions and one epoch-preserving committed 
   }
   assert.ok(t.includes('python3 debug/build.py "$stage/source" dist/debug'));
   for (const name of ['debug/double-tap-to-refresh-chromium-debug.zip', 'debug/double-tap-to-refresh-firefox-debug.xpi']) assert.ok(t.includes(name));
-  assert.doesNotMatch(text('release.yml'), /debug\/build\.py|dist\/debug/);
+  assert.ok(text('release.yml').includes('python3 debug/build.py "$stage/source" dist/debug'));
   assert.equal((t.match(/upload-artifact@/g) || []).length, 1);
   const upload = t.split(/^ {6}- name: /m).find((step) => step.startsWith('Upload test release tarball'));
   assert.match(upload, /archive: false/);
@@ -281,7 +281,7 @@ test('Firefox checks the downloaded unsigned payload before using signing secret
   }
 });
 
-test('unified release requires a tag on the selected branch and publishes all five assets after signing', () => {
+test('unified release requires a tag on the selected branch and publishes all seven assets after signing', () => {
   const t = text('release.yml');
   assert.match(t, /tag:\n        description: Release tag[^\n]*\n        required: true/);
   assert.match(t, /git check-ref-format "refs\/tags\/\$TAG"/);
@@ -297,9 +297,21 @@ test('unified release requires a tag on the selected branch and publishes all fi
   assert.match(publish, /needs:\n      - build\n      - sign/);
   assert.match(publish, /gh api "repos\/\$REPO\/git\/ref\/tags\/\$TAG"/);
   assert.match(publish, /"\$sha" != "\$EXPECTED_SHA"/);
-  for (const asset of ['chromium.zip', 'chromium-source.tar.gz', 'firefox-signed.xpi', 'firefox-unsigned.xpi', 'firefox-source.tar.gz']) {
-    assert.ok(publish.includes('release/' + asset), asset);
-  }
+  const assets = ['chromium.zip', 'chromium-source.tar.gz', 'firefox-signed.xpi', 'firefox-unsigned.xpi', 'firefox-source.tar.gz', 'chromium-debug.zip', 'firefox-debug.xpi'];
+  assert.deepEqual(/files=\(([^)]+)\)/.exec(publish)[1].split(/\s+/).sort(), assets.map(a => 'release/' + a).sort());
+  assert.match(publish, /for file in "\$\{files\[@\]\}"; do\n\s+test -s "\$file"/);
+  const unsigned = t.split(/^ {6}- name: /m).find(step => step.startsWith('Hand over unsigned release files'));
+  assert.ok(unsigned);
+  assert.deepEqual([...unsigned.matchAll(/^ {12}dist\/(\S+)$/gm)].map(m => m[1]).sort(), assets.filter(a => a !== 'firefox-signed.xpi').sort());
+  const build = t.split(/^  sign:$/m)[0];
+  const debug = build.indexOf('python3 debug/build.py "$stage/source" dist/debug');
+  const staged = build.indexOf('stage_source "$stage/source" "$epoch"');
+  assert.ok(staged >= 0 && debug > staged);
+  assert.ok(build.includes('cp dist/debug/double-tap-to-refresh-chromium-debug.zip dist/chromium-debug.zip'));
+  assert.ok(build.includes('cp dist/debug/double-tap-to-refresh-firefox-debug.xpi dist/firefox-debug.xpi'));
+  const sign = t.split(/^  sign:$/m)[1].split(/^  publish:$/m)[0];
+  assert.doesNotMatch(sign, /debug\/build\.py|dist\/debug|chromium-debug\.zip|firefox-debug\.xpi/);
+  assert.match(sign, /cp -a firefox\/\. "\$submit_dir\/"/);
   assert.match(publish, /gh release upload "\$TAG" "\$\{files\[@\]\}" --repo "\$REPO" --clobber/);
   assert.doesNotMatch(t, /gh release create|gh release edit|gh release delete/);
 });

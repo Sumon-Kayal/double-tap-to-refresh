@@ -76,7 +76,7 @@ Build one browser with `bash scripts/build.sh chromium` or `bash scripts/build.s
 
 `all` may be supplied explicitly before either flag. Place the browser selector before the mode flag. Debug builds use Python 3 and the same source epoch as the normal build; they are derived in a temporary directory and payload-verified there. The debug filenames in `dist/debug/` are `double-tap-to-refresh-chromium-debug.zip` and `double-tap-to-refresh-firefox-debug.xpi`. Extract the debug Chromium ZIP to a separate empty directory for unpacked installation. Use the debug Firefox XPI only where unsigned installation is supported, or extract it for temporary testing. Do not submit debug builds to AMO.
 
-Debug-only mode leaves existing normal packages and unpacked directories untouched. Normal builds leave previously generated debug files untouched; a single-browser build does not remove another browser's old package. Check timestamps/version before installing. See the [debug guide](../debug/README.md) for local logging and export. The Release workflow still calls the default normal builder and never publishes debug packages.
+Debug-only mode leaves existing normal packages and unpacked directories untouched. Normal builds leave previously generated debug files untouched; a single-browser build does not remove another browser's old package. Check timestamps/version before installing. See the [debug guide](../debug/README.md) for local logging and export. The Release workflow builds the normal packages and separately derives both unsigned debug packages from committed tagged source at the same build epoch. Only the normal Firefox package is submitted to Mozilla.
 
 ## Run the tests
 
@@ -109,6 +109,28 @@ checkout. Replace the old package with the rebuilt one (sign the rebuilt package
 rerun `make-archive.sh` with the replacement package. Each successful build records its exact epoch in `dist/.build-epoch-<browser>`. The archive script reads that record unless an explicit `SOURCE_DATE_EPOCH` is supplied; when packaging a package from another build, provide its original epoch explicitly. Both workflows use a shared build epoch for their unsigned packages and source archives.
 
 The manual **Test release** workflow produces `test-release-bundle.tar.gz` with the Chromium ZIP, unsigned Firefox XPI, one shared `source.tar.gz`, and two separate unsigned debug packages under `debug/`. Download it from the successful run's Artifacts section before its three-day retention expires; see [Install](INSTALL.md#install). All source archives retain `.source-date-epoch` for unsigned rebuilds with the same toolchain. The verifier rejects missing, extra, duplicate or changed payload files; it permits known Mozilla signature files and equivalent manifest JSON formatting only for signed Firefox archives. Before the Firefox signing job uses Mozilla credentials, it also verifies the downloaded unsigned directory against the checked-out source. It does not validate signatures cryptographically. Both workflow summaries report successful payload verification, including the full license. The filename check for committed secrets is a heuristic, not a content scan.
+
+### Unified Release outputs
+
+For a tagged GitHub Release, the workflow builds and verifies the following seven assets before publication:
+
+| Asset | Purpose |
+|---|---|
+| `chromium.zip` | Normal unsigned Chromium ZIP |
+| `chromium-source.tar.gz` | Full tagged source archive |
+| `firefox-signed.xpi` | Normal Firefox XPI signed by Mozilla (listed by default) |
+| `firefox-unsigned.xpi` | Normal unsigned Firefox XPI |
+| `firefox-source.tar.gz` | Identical full tagged source archive |
+| `chromium-debug.zip` | Unsigned Chromium diagnostic ZIP |
+| `firefox-debug.xpi` | Unsigned Firefox diagnostic XPI, separate Gecko ID |
+
+Both source archives contain the debug builder and original build epoch. Extract either archive, then run:
+
+```sh
+bash scripts/build.sh --with-debug
+```
+
+This reproduces the four unsigned packages (with local filenames and debug files in `dist/debug/`) when using the same toolchain. The signed XPI is obtained from Mozilla, not reproduced by a local unsigned build. Debug payload verification happens in the isolated derived source tree; the ordinary production-source verifier rejects debug variants. The debug XPI is never submitted to AMO. See the [release guide](RELEASES.md#unified-release-workflow).
 
 ## Verify a local package
 
