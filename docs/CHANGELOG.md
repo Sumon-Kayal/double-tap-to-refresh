@@ -8,6 +8,11 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+### Archived test-bundle rebuild isolation (2026-12-04)
+
+- Addressed the new CodeRabbit finding in PR #7 on `394410f`: the test-release bundle fixture now removes the inherited `SOURCE_DATE_EPOCH` from the archived-source rebuild environment so both packages use the saved archive epoch. Explicit fixture epochs and package hash assertions are preserved.
+- No runtime, manifest, production script or workflow changes. Fresh hosted regression remains pending.
+
 ### Outstanding review fixes (2026-12-04)
 
 - Rechecked all twelve unresolved inline review threads against the current integration branch. Seven earlier findings were already addressed in the code and documentation; five still required changes.

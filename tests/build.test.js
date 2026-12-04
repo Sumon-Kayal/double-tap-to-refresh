@@ -479,7 +479,10 @@ test('test release workflow makes one source archive and both packages rebuild b
   fs.mkdirSync(source);
   assert.equal(run('tar', ['-xzf', path.join(dir, 'dist', 'source.tar.gz'), '-C', source], dir).status, 0);
   assert.equal(read(path.join(source, '.source-date-epoch')).toString().trim(), '1800000000');
-  assert.equal(build(source).status, 0);
+  const env = { ...process.env };
+  delete env.SOURCE_DATE_EPOCH;
+  const rebuilt = run('bash', ['scripts/build.sh'], source, env);
+  assert.equal(rebuilt.status, 0, rebuilt.stderr);
   for (const name of names.filter(n => n !== 'source.tar.gz')) {
     assert.equal(sha(path.join(source, 'dist', name)), sha(path.join(dir, 'dist', name)), name);
   }
