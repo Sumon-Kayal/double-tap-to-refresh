@@ -1,6 +1,6 @@
 # Building on Android with Termux
 
-Part of [BUILDING.md](../BUILDING.md). **Maintainer-tested on Android (4 December 2026):** I successfully built the v0.1.1-beta development snapshot locally in Termux and tested the resulting unsigned Firefox XPI in Waterfox for Android. The extension worked. No PC or hosted runner was needed. See [testing results](../TESTING.md#native-termux-build-and-waterfox-test) for the scope of this verification.
+Part of [BUILDING.md](../BUILDING.md). **Maintainer-tested on Android (4 December 2026):** I successfully built the v0.1.1-beta development snapshot locally in Termux and tested the resulting unsigned Firefox XPI in Waterfox and the unpacked Chromium build in Cromite for Android. The extension worked in both browsers. No PC or hosted runner was needed. See [testing results](../TESTING.md#native-termux-build-and-waterfox-and-cromite-tests) for the scope of this verification.
 
 Termux has the GNU `touch`, `tar` and `bash` the scripts want, so no extra setup is needed beyond the packages below.
 

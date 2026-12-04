@@ -8,12 +8,12 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
-### Native Termux build and Waterfox verification (2026-12-04)
+### Native Termux build and Waterfox and Cromite verification (2026-12-04)
 
 - I successfully built the v0.1.1-beta development snapshot locally in Termux on Android using the `updated` branch, without a PC or GitHub Actions.
-- Installed the resulting unsigned Firefox XPI in Waterfox for Android and confirmed that the extension worked.
-- Updated the [Termux guide](building/termux.md) and [testing record](TESTING.md#native-termux-build-and-waterfox-test) to reflect this first reported native Android build and functionality test.
-- Exact source commit, package hash, browser version for this run, individual regression cases and automated test output were not recorded. No new hosted CI or Mozilla signing success is claimed.
+- Installed the resulting unsigned Firefox XPI in Waterfox and tested the unpacked Chromium build in Cromite for Android; the extension worked in both browsers.
+- Updated the [Termux guide](building/termux.md) and [testing record](TESTING.md#native-termux-build-and-waterfox-and-cromite-tests) to reflect this first reported native Android build and successful functionality tests for both browser variants.
+- Exact source commit, package hashes, browser versions for this run, individual regression cases and automated test output were not recorded. No new hosted CI or Mozilla signing success is claimed.
 
 ### Documentation synchronization after reorganization (2026-12-04)
 
