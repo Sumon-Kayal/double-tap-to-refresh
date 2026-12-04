@@ -14,7 +14,7 @@ I release this project under **GPL-3.0-only**.
 - Updated the build regression expectations to exclude the three junk filename patterns removed by the build, while keeping the actual output listing unfiltered. Added root and nested junk fixtures and assertions that neither browser package contains them.
 - Isolated the archived-source reproducibility test from an inherited `SOURCE_DATE_EPOCH` for the build, archive and rebuild child processes. Production epoch precedence is unchanged.
 - Clarified independent Firefox signing from source and downloaded unsigned XPIs, including where to edit the Gecko ID; added the pinned `web-ext` installation prerequisite and Nightly signature-enforcement instructions with a profile-wide security warning.
-- These changes address the remaining two test findings from PR #2 and three documentation findings from PR #7. Runtime source, manifests, production scripts and workflows remain unchanged. Review-thread closure is tracked in the PRs; fresh hosted regression, browser testing and live signing remain pending.
+- These changes address the remaining two test findings from PR #2 and three documentation findings from PR #7. Runtime source, manifests, production scripts and workflows remain unchanged. After pushing the fixes in `3baa030`, I formally resolved all twelve remaining threads and rechecked PRs #1–#7: 64 of 64 inline threads resolved, none open at that snapshot. This is review-thread closure, not a new approval or a passing hosted run. Fresh hosted regression, browser testing and live signing remain pending.
 
 ### Repository history audit (2026-12-04)
 
