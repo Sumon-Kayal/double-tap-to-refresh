@@ -97,11 +97,17 @@ Uses `web-ext` over `adb`. On the development computer, build the Firefox varian
 
 Get it signed, then install the signed file:
 
-1. The add-on ID in `manifests/firefox.json` (`double-tap-to-refresh@sumon-kayal`) becomes permanent with the first
-   signing, so change it now if you want a different one.
-2. If building from source, run `bash scripts/build.sh firefox`; if using a downloaded unsigned XPI, unpack it as described in [Firefox desktop](#firefox-desktop). From the directory containing `firefox/`, run
-   `web-ext sign --channel=unlisted --source-dir=firefox --api-key=<key> --api-secret=<secret>`
-   (keys come from your addons.mozilla.org developer account). This writes a signed `.xpi` to `web-ext-artifacts/`.
+1. The default add-on ID is `double-tap-to-refresh@sumon-kayal`. Use your own unique ID if you are signing an independent copy with your own Mozilla developer account; keep that ID for future updates.
+   - From source: edit `browser_specific_settings.gecko.id` in `manifests/firefox.json`, then run `bash scripts/build.sh firefox`.
+   - From a downloaded unsigned XPI: extract it into an empty `firefox/` folder as described in [Firefox desktop](#firefox-desktop), then edit `browser_specific_settings.gecko.id` in the extracted manifest at `firefox/manifest.json`. Editing the repository manifest does not alter a downloaded XPI.
+2. On the development computer, install `web-ext` with Node.js 20 or newer and npm if it is not already installed. From the directory containing `firefox/`, run:
+
+   ```sh
+   npm install --global web-ext@10.9.0
+   web-ext sign --channel=unlisted --source-dir=firefox --api-key=<key> --api-secret=<secret>
+   ```
+
+   Replace the placeholders with keys from your own addons.mozilla.org developer account. This writes a signed `.xpi` to `web-ext-artifacts/`.
    The [Release workflow](RELEASES.md#unified-release-workflow) does the same on GitHub, with the keys stored as secrets.
 3. On the phone: *Settings → About Firefox*, tap the Firefox logo five times to enable the debug menu, then go back to
    Settings, copy or download the XPI from your computer to your phone, and choose **Install extension from file**. (Mozilla's bug tracker says that option needs Android 10 or newer.)
@@ -111,8 +117,10 @@ Get it signed, then install the signed file:
 
 #### 3. Firefox Nightly
 
-Mozilla's add-ons team says Nightly on Android can install a zipped, unsigned add-on from file
-using the device installation steps in route 2, without the signing commands. Select the original unsigned `.xpi` from `dist/` or Test release; do not extract it for this route. Release and Beta require signing for normal permanent installation.
+For unsigned testing in Firefox Nightly on Android, open `about:config` and set `xpinstall.signatures.required` to `false` before following the device installation steps in route 2 (without signing). Select the original unsigned `.xpi` from `dist/` or Test release; do not extract it for this route. See [Mozilla's signing guidance](https://support.mozilla.org/en-US/kb/add-on-signing-in-firefox).
+
+> [!WARNING]
+> This preference disables extension signature enforcement for the Nightly profile, not just this add-on. Use a dedicated testing profile or browser installation, install only trusted packages, and restore the preference to `true` after testing. Unsigned extensions may be disabled when enforcement is restored. Release and Beta require signing for normal permanent installation.
 
 [Releases-url]: https://github.com/Sumon-Kayal/double-tap-to-refresh/releases
 [Test build-url]: https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/workflows/test%20release.yml

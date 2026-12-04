@@ -20,7 +20,7 @@ const RECOVERY_SKIP = SKIP || (spawnSync('bash', ['-c', 'command -v sha256sum >/
 const read = (file) => fs.readFileSync(file);
 const sha = (file) => crypto.createHash('sha256').update(read(file)).digest('hex');
 const json = (file) => JSON.parse(read(file).toString('utf8'));
-const run = (cmd, args, cwd) => spawnSync(cmd, args, { cwd, encoding: 'utf8' });
+const run = (cmd, args, cwd, env = process.env) => spawnSync(cmd, args, { cwd, encoding: 'utf8', env });
 const GIT = ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid'];
 const commit = (dir, message) => assert.equal(run('git', [...GIT, 'commit', '-q', '-a', '-m', message], dir).status, 0);
 
@@ -52,12 +52,20 @@ const files = (dir) => {
   walk('.');
   return out.map((f) => f.replace(/^\.\//, '')).sort();
 };
+// Match the junk filenames removed by scripts/build.sh without filtering actual build output.
+const sourceFiles = (dir) => files(dir).filter((file) => {
+  const name = path.posix.basename(file);
+  return name !== '.DS_Store' && name !== 'Thumbs.db' && !name.endsWith('~');
+});
 const zipList = (file) => run('unzip', ['-Z1', file]).stdout.trim().split('\n').sort();
 const tarList = (file) => run('tar', ['-tzf', file]).stdout.trim().split('\n');
 const label = (manifest) => manifest.version_name ?? manifest.version;
 
 test('build.sh makes both folders from src, the manifest and the license saved as LICENSE.txt', { skip: SKIP }, (t) => {
   const dir = scratch(t);
+  const junk = ['.DS_Store', 'icons/Thumbs.db', 'shared.js~'];
+  for (const file of junk) fs.writeFileSync(path.join(dir, 'src', file), 'ignored build junk');
+  const expected = sourceFiles(path.join(dir, 'src'));
   const result = build(dir);
   assert.equal(result.status, 0, result.stderr);
 
@@ -67,10 +75,17 @@ test('build.sh makes both folders from src, the manifest and the license saved a
     assert.deepEqual(read(path.join(out, 'manifest.json')), read(path.join(dir, 'manifests', `${browser}.json`)));
     assert.deepEqual(read(path.join(out, 'LICENSE.txt')), read(path.join(dir, 'LICENSE.md')), 'LICENSE.txt is the license, unchanged');
     assert.ok(!fs.existsSync(path.join(out, 'LICENSE.md')), 'only LICENSE.txt travels with a build');
-    for (const file of files(path.join(dir, 'src'))) {
+    for (const file of expected) {
       assert.deepEqual(read(path.join(out, file)), read(path.join(dir, 'src', file)), `${file} is copied unchanged`);
     }
-    assert.deepEqual(files(out), [...files(path.join(dir, 'src')), 'LICENSE.txt', 'manifest.json'].sort(), `${browser}/ holds nothing else`);
+    assert.deepEqual(files(out), [...expected, 'LICENSE.txt', 'manifest.json'].sort(), `${browser}/ holds nothing else`);
+    const extension = browser === 'chromium' ? 'zip' : 'xpi';
+    const pkg = path.join(dir, 'dist', `double-tap-to-refresh-${browser}-${label(manifest)}.${extension}`);
+    const listed = zipList(pkg);
+    for (const file of junk) {
+      assert.ok(!fs.existsSync(path.join(out, file)), `${browser}/${file} is excluded`);
+      assert.ok(!listed.includes(file), `${file} is not packaged in ${browser}`);
+    }
 
     const referenced = [
       ...Object.values(manifest.icons),
@@ -263,20 +278,23 @@ test('.gitignore keeps the generated folders, signing leftovers and secrets out 
 // An archive has no .git; it must retain the exact timestamp selected at packaging time.
 test('source archive rebuilds reproduce the original packages without Git or epoch overrides', { skip: SKIP }, (t) => {
   const dir = scratch(t, { git: true });
+  const env = { ...process.env };
+  delete env.SOURCE_DATE_EPOCH;
+  const runWithoutEpoch = (cmd, args, cwd) => run(cmd, args, cwd, env);
   fs.writeFileSync(path.join(dir, '.source-date-epoch'), '1800000000\n');
-  assert.equal(build(dir).status, 0);
+  assert.equal(runWithoutEpoch('bash', ['scripts/build.sh'], dir).status, 0);
   const pkg = fs.readdirSync(path.join(dir, 'dist')).find((name) => name.endsWith('.zip'));
   const original = sha(path.join(dir, 'dist', pkg));
-  const made = run('bash', ['scripts/make-archive.sh', 'chromium', 'release', 'main', `dist/${pkg}`], dir);
+  const made = runWithoutEpoch('bash', ['scripts/make-archive.sh', 'chromium', 'release', 'main', `dist/${pkg}`], dir);
   assert.equal(made.status, 0, made.stderr);
   const extracted = path.join(dir, 'extracted');
   fs.mkdirSync(extracted);
-  assert.equal(run('tar', ['-xzf', path.join(dir, made.stdout.trim()), '-C', extracted], dir).status, 0);
+  assert.equal(runWithoutEpoch('tar', ['-xzf', path.join(dir, made.stdout.trim()), '-C', extracted], dir).status, 0);
   const source = path.join(extracted, 'source');
-  const gitEpoch = run('git', ['log', '-1', '--format=%ct'], dir).stdout.trim();
+  const gitEpoch = runWithoutEpoch('git', ['log', '-1', '--format=%ct'], dir).stdout.trim();
   assert.equal(fs.readFileSync(path.join(source, '.source-date-epoch'), 'utf8').trim(), gitEpoch,
     'ordinary checkout uses Git even if an archived epoch exists');
-  assert.equal(build(source, 'chromium').status, 0);
+  assert.equal(runWithoutEpoch('bash', ['scripts/build.sh', 'chromium'], source).status, 0);
   assert.equal(sha(path.join(source, 'dist', pkg)), original);
 });
 
