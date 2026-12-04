@@ -9,7 +9,8 @@
 | Hosted Test release #10 | 85 passed, 0 failed, 0 skipped |
 | Chromium and Firefox unsigned packages | Built and payload-verified |
 | Shared source archive and test bundle | Successfully uploaded |
-| Android browser testing | Four browsers passed earlier device checks; see below |
+| Android browser testing | Four browsers passed earlier device checks; Waterfox also passed a later local-build functionality test |
+| Native Termux build | Successful maintainer-reported build and Waterfox functionality test on 4 December 2026 |
 | Chromium browser end-to-end suite | Earlier development run; latest revision not rerun |
 | Mozilla lint and signing | Earlier lint success; not rerun for this stabilization |
 
@@ -32,7 +33,19 @@ Test results for Mozilla's own Firefox desktop and Android builds are still unav
 | [Iceraven](https://github.com/fork-maintainers/iceraven-browser/releases) | 2.54.0 | Firefox | ✅ Passed |
 | [Fennec F-Droid](https://www.apkmirror.com/apk/mozilla/fennec-f-droid/fennec-f-droid-161-0-0-release/) | 161.0.0 | Firefox | ✅ Passed |
 
-The pass column reflects my overall physical-device test results; individual cases and exact package hashes are not recorded. These tests predate the final license-notice and menu-title changes, which still need a device check. The Fennec release reference is from APKMirror because the available [F-Droid package index](https://f-droid.org/packages/org.mozilla.fennec_fdroid/) was older.
+The pass column reflects my overall physical-device test results; individual cases and exact package hashes are not recorded. These earlier tests predate the final license-notice and menu-title changes; those individual cases still need explicit verification. The Fennec release reference is from APKMirror because the available [F-Droid package index](https://f-droid.org/packages/org.mozilla.fennec_fdroid/) was older.
+
+### Native Termux build and Waterfox test
+
+**Date:** 4 December 2026 (IST). **Source:** v0.1.1-beta development snapshot from `updated`. I built the extension on my Android device using the [Termux guide](building/termux.md), installed the resulting unsigned Firefox XPI in Waterfox for Android, and confirmed that the extension worked.
+
+| Check | Maintainer-reported result |
+|---|---|
+| Native Termux build | Passed |
+| Local unsigned Firefox XPI generation and installation in Waterfox | Passed |
+| Extension functionality in Waterfox | Working |
+
+The exact source commit, package hash, Waterfox version for this run and automated test output were not recorded. This is a local build and functionality smoke test, not a complete regression run, signed Firefox verification or new hosted CI result. The earlier four-browser test record remains separate.
 
 #### Manual regression checklist
 

@@ -1,8 +1,8 @@
 # Building on Android with Termux
 
-Part of [BUILDING.md](../BUILDING.md). **I haven't tested this guide in Termux yet:** I've based it on what the scripts need, so tell
-me if a step fails. Termux has the GNU `touch`, `tar` and `bash` the scripts want, so no extra setup is needed beyond the
-packages below.
+Part of [BUILDING.md](../BUILDING.md). **Maintainer-tested on Android (4 December 2026):** I successfully built the v0.1.1-beta development snapshot locally in Termux and tested the resulting unsigned Firefox XPI in Waterfox for Android. The extension worked. No PC or hosted runner was needed. See [testing results](../TESTING.md#native-termux-build-and-waterfox-test) for the scope of this verification.
+
+Termux has the GNU `touch`, `tar` and `bash` the scripts want, so no extra setup is needed beyond the packages below.
 
 ## 1. Install the tools
 
@@ -30,7 +30,7 @@ bash scripts/build.sh
 node --test
 ```
 
-The build creates `chromium/`, `firefox/` and `dist/`; The build guide explains what is in them. `node --test` takes no folder
+The build creates `chromium/`, `firefox/` and `dist/`; the build guide explains what is in them. `node --test` takes no folder
 argument.
 
 For optional local license recovery, ensure `curl` or `wget` and `sha256sum` or `shasum` are installed.
