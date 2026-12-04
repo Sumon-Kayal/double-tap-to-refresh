@@ -98,6 +98,20 @@ Playwright; see [Testing status](TESTING.md#testing-status) for the recorded ver
   `firefox/manifest.json`.
 - **Android:** see [Install](INSTALL.md#install) in the installation guide. Official Release and Beta Firefox only run signed add-ons; unsigned installation in forks depends on their own policies.
 
+### Load the debug packages
+
+Build the selected diagnostic variants first with `bash scripts/build.sh --debug` or `bash scripts/build.sh --with-debug`. Use a new, empty directory for each extraction; if a previous test directory exists, choose a different empty directory instead of merging files.
+
+```sh
+mkdir dist/debug/chromium-unpacked
+unzip dist/debug/double-tap-to-refresh-chromium-debug.zip -d dist/debug/chromium-unpacked
+
+mkdir dist/debug/firefox-unpacked
+unzip dist/debug/double-tap-to-refresh-firefox-debug.xpi -d dist/debug/firefox-unpacked
+```
+
+Run only the extraction commands for the browser you built. For Chromium, select `dist/debug/chromium-unpacked` with Load unpacked. For desktop Firefox, choose Load Temporary Add-on in `about:debugging#/runtime/this-firefox` and select `dist/debug/firefox-unpacked/manifest.json`. For Android forks that permit unsigned file installation, use the debug XPI itself rather than extracting it; see [Android installation](INSTALL.md#firefox-for-android). Disable the normal extension before enabling its debug counterpart to avoid overlapping balls. Debug-only builds do not generate the normal browser folders. If downloading from GitHub Release, substitute the release filenames `chromium-debug.zip` and `firefox-debug.xpi` in the commands.
+
 ## Source archives, signing and releases
 
 `bash scripts/make-archive.sh <chromium|firefox> <development|release> <branch> <package>` packs a package together with

@@ -75,6 +75,9 @@ For contributions, follow the fork-based setup in [CONTRIBUTING.md](../CONTRIBUT
   `chromium/` folder.
 - **Firefox:** open `about:debugging#/runtime/this-firefox`, choose Load Temporary Add-on and pick `firefox/manifest.json`.
 
+
+For diagnostic variants, follow [Load the debug packages](../BUILDING.md#load-the-debug-packages) instead of selecting the normal browser folders. Extract the Chromium debug ZIP or Firefox debug XPI into its own empty directory, and disable the normal extension before testing.
+
 ## Optional: web-ext
 
 `web-ext` checks and runs the Firefox build. It needs Node 20 or newer and npm (Debian and Ubuntu: `sudo apt install npm`;

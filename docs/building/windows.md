@@ -53,3 +53,5 @@ From Windows, the Linux folders are reachable at `\\wsl.localhost\Ubuntu\home\<y
   folder at that path.
 - **Firefox:** open `about:debugging#/runtime/this-firefox`, choose Load Temporary Add-on and pick `firefox\manifest.json` at
   that path.
+
+For diagnostic variants, follow [Load the debug packages](../BUILDING.md#load-the-debug-packages) in WSL to extract the packages into separate directories under the project. From Windows, select `dist\debug\chromium-unpacked` for Chromium or `dist\debug\firefox-unpacked\manifest.json` for a temporary Firefox installation at the WSL path above. Disable the normal extension before loading a debug variant.

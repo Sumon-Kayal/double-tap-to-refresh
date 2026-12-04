@@ -15,6 +15,7 @@
 | Mozilla lint and signing | 0.1.1 Release retry: lint and unlisted signing succeeded; subsequent signed-payload verification failed |
 | Unified Release workflow | 0.1.1 build job passed; signed verification failed and publication was skipped |
 | 0.1.2-beta listed workflow and channel safeguards | Implemented with regression coverage; fresh hosted end-to-end result and AMO approval not recorded |
+| Local debug modes and seven-asset Release | Implemented with regression checks for package isolation and reproducibility; full hosted and device verification pending |
 | Iceraven Android screenshots | 0.1.1 menu, settings and license notice visible; one edited version label for documentation only |
 
 [Hosted CI run #10](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47215362580) tested commit `9732391` on `updated` on 4 December 2026 (IST; 3 December UTC). The 85 tests include the Python signing-test wrapper; do not count its tests again as independent coverage. Both unsigned packages built and the test-release bundle was uploaded. This run predates the documentation reorganization at `616ab0a`; the reorganized documentation and its updated regression tests have not yet been verified by a fresh hosted run. [Run #9](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47205591651) remains recorded in the changelog as an earlier successful run.

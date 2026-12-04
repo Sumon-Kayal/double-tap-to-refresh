@@ -43,7 +43,7 @@ Intermediate artifacts `Unified-Unsigned-Files`, `Unified-Firefox-Unsigned-Dir` 
 2. Integrate the reviewed changes and create the GitHub release tag `v0.1.2-beta` at that exact revision, if that tag name is unused. Create the corresponding GitHub Release; a draft is suitable for pre-publication review.
 3. Run **Release** from `main` (or the compatible branch containing the tag), enter the tag and choose **listed**. No separate Test release or manual XPI/source upload is required for the normal automated path.
 4. If Mozilla approval is pending, retry using the same tag and channel as described below. Do not submit the same version unlisted in the meantime.
-5. Confirm the seven uploaded assets. If using a draft, publish it when ready. Verify the public AMO listing separately in Developer Hub before announcing it.
+5. Confirm the seven uploaded assets. If using a draft, publish it when ready. For the listed channel, verify the public AMO listing separately in Developer Hub before announcing it; unlisted releases have no public listing.
 
 ### Firefox signing
 

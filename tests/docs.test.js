@@ -31,7 +31,7 @@ const WORKFLOWS = fs.readdirSync(path.join(ROOT, '.github', 'workflows')).filter
 const workflow = (file) => read('.github', 'workflows', file);
 const BUILDING = read('docs', 'BUILDING.md');
 const GUIDES = fs.readdirSync(path.join(ROOT, 'docs', 'building')).filter((f) => f.endsWith('.md')).sort();
-const DOC_FILES = ['README.md', ...fs.readdirSync(path.join(ROOT, 'docs')).filter((f) => f.endsWith('.md')).sort().map((f) => `docs/${f}`), ...GUIDES.map((f) => `docs/building/${f}`)];
+const DOC_FILES = ['README.md', 'debug/README.md', 'Screenshots/README.md', ...fs.readdirSync(path.join(ROOT, 'docs')).filter((f) => f.endsWith('.md')).sort().map((f) => `docs/${f}`), ...GUIDES.map((f) => `docs/building/${f}`)];
 const docText = (file) => read(...file.split('/'));
 
 const context = vm.createContext({ chrome: {} });
@@ -285,7 +285,7 @@ test('every relative link and heading anchor in the docs resolves', () => {
   const broken = [];
   for (const file of DOC_FILES) {
     const markdown = docText(file).replace(/```[\s\S]*?```/g, '');
-    const targets = [...markdown.matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g), ...markdown.matchAll(/^\[[^\]\n]+\]:\s+(\S+)/gm)];
+    const targets = [...markdown.matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g), ...markdown.matchAll(/^\[[^\]\n]+\]:\s+(\S+)/gm), ...markdown.matchAll(/\b(?:src|href)="([^"]+)"/g)];
     for (const [, target] of targets) {
       if (/^[a-z][a-z0-9+.-]*:/i.test(target)) continue; // https://, mailto:
       const [relative, fragment] = target.split('#');

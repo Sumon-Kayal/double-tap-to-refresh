@@ -20,6 +20,7 @@ I release this project under **GPL-3.0-only**.
 - Added separate unsigned Chromium and Firefox debug builds to Test release, with a bounded local diagnostic log, settings export controls, distinct Firefox ID and regression coverage. Production runtime, manifests and Release workflow remain unchanged.
 - Added local `build.sh` modes `--debug` and `--with-debug`, accepting Chromium, Firefox or both. Preserved the default normal build and isolated debug packages in `dist/debug/`; both modes use the original source epoch. Synchronized the build guide, all four platform guides and CLI regression tests.
 - Extended the unified Release workflow to seven assets by adding unsigned Chromium and Firefox diagnostic packages from the tagged source and shared build epoch. The normal Firefox signing path and five existing assets are preserved. Updated build/install/release guides and regression checks for the seven-file handoff, publication and local reproduction.
+- Synchronized debug installation instructions for Windows/WSL, Linux and macOS with the actual diagnostic output directories, clarified combined-mode rebuilding and made public listing confirmation conditional on listed distribution. Extended documentation regression coverage to the debug and screenshot guides.
 - Public AMO listing approval and end-to-end hosted release verification are pending; this entry does not claim publication.
 
 ### Tracked source epoch fallback (2026-12-04)
