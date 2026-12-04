@@ -8,6 +8,13 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+### Repository history audit (2026-12-04)
+
+- I reconciled the changelog with the repository history from the initial commit through `4bef864`, all seven pull requests (including the development commits retained in squash-merged PRs), review conversations and all ten hosted Test release runs. See [repository and review history](#repository-and-review-history) and [hosted CI history](#hosted-ci-history) below.
+- GitHub recorded 29 commits reachable from the audited `updated` head, 64 commit entries across the seven PRs (overlapping with the branch history), 70 PR conversation comments, 41 submitted reviews and 64 inline review threads (52 resolved, 12 unresolved). These counts describe the audit snapshot, not a claim of complete remediation.
+- The three outstanding CodeRabbit installation-guide findings in PR #7 are still open: editing the add-on ID in an extracted XPI, installing `web-ext` before standalone signing, and documenting Nightly signature enforcement. See the review history below. This audit updates the changelog only; no review threads were closed and no tests or runtime files were changed.
+- The GitHub Releases API returned no release objects at the audit snapshot. Beta labels describe development and packaging milestones, not proof of public GitHub or store publication.
+
 ### Workflow tooling update (2026-12-04)
 
 - Updated `actions/setup-node` from v7.1.0 to [v7.2.0](https://github.com/actions/setup-node/releases/tag/v7.2.0) in both manual workflows, using the verified full commit SHA.
@@ -36,6 +43,11 @@ I release this project under **GPL-3.0-only**.
 - Installed the resulting unsigned Firefox XPI in Waterfox and tested the unpacked Chromium build in Cromite for Android; the extension worked in both browsers.
 - Updated the [Termux guide](building/termux.md) and [testing record](TESTING.md#native-termux-build-and-waterfox-and-cromite-tests) to reflect this first reported native Android build and successful functionality tests for both browser variants.
 - Exact source commit, package hashes, browser versions for this run, individual regression cases and automated test output were not recorded. No new hosted CI or Mozilla signing success is claimed.
+
+### Duplicate ignore-file cleanup (2026-12-04)
+
+- Removed the redundant root `gitignore` file in [commit d21e54d](https://github.com/Sumon-Kayal/double-tap-to-refresh/commit/d21e54dc2a34ffba6d2dd9ce189ccfa886e35625). The canonical `.gitignore` remains unchanged.
+- The duplicate entered the PR #6 history in upload commit `c0be17c`; Git does not establish why the leading dot was lost. No runtime, manifest or build behavior changed.
 
 ### Documentation synchronization after reorganization (2026-12-04)
 
@@ -95,6 +107,12 @@ I release this project under **GPL-3.0-only**.
 - Preserve the actual per-browser build epoch when archiving, including command-scoped overrides, and pass the Firefox build epoch to the signing job.
 - Add regression coverage for independently overridden epochs and skip the license recovery test when both checksum utilities are unavailable.
 - Addressed both CodeAnt findings in [PR #7](https://github.com/Sumon-Kayal/double-tap-to-refresh/pull/7) with commit `049c1e7`; see the hosted verification entry above.
+
+### Hosted verification of the final development snapshot (2026-12-04)
+
+- [Test release #8](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47202775990) succeeded on `updated` at `0cf5672` (3 December UTC, 4 December IST). The hosted job log records 84 Node tests passed, zero failures and zero skips.
+- The unsigned Chromium ZIP (47,565 bytes) and Firefox XPI (47,639 bytes) built and the verified test-release tarball was uploaded (218,126 bytes reported by GitHub, artifact ID 15773052812). This was before the CodeAnt build-epoch and checksum-guard fixes.
+- No live Mozilla signing or public release publishing was tested.
 
 ### Final development snapshot (2026-12-03)
 
@@ -202,7 +220,7 @@ I release this project under **GPL-3.0-only**.
 - Reobserve replacement document roots, limit direct remount attempts, and skip failed back/forward-cache storage reads.
 - Restore defaults resets settings only; Reset position removes the separate stored position.
 
-### Added
+### Added (historical workflow layout, later superseded)
 
 - GitHub Actions that start by hand only: `chromium.yml` and `firefox.yml` (development and release builds, an optional release tag, the archive `<browser>-<branch>-<mode>-<version>.tar.gz` holding the package and its source, Mozilla signing for Firefox) and `test release.yml` (both extensions as plain downloads, not signed).
 - `.gitignore` for the generated `chromium/`, `firefox/` and `dist/` folders, signing leftovers and secrets.
@@ -289,7 +307,7 @@ I release this project under **GPL-3.0-only**.
 
 ## Development record included in this release
 
-> Historical record of the original `0.1.0-beta` rebuild. Counts, version fields, filenames, deferred features, placeholder IDs and unverified items below describe that stage, not the current merged snapshot. See the `0.1.1-beta` entry above for current behavior.
+> Historical record of the original `0.1.0-beta` rebuild. Counts, version fields, filenames, deferred features, placeholder IDs and unverified items below describe that stage, not the current merged snapshot. See the `0.1.1-beta` and Unreleased entries above for subsequent changes and current behavior.
 
 ### Origin and rebuild rationale
 
@@ -453,6 +471,47 @@ The beta preparation pass combined the original archive with the rebuilt project
 
 ---
 
+## Repository and review history
+
+The dates in this section use UTC for GitHub events. The detailed development entries above retain their original date conventions. The PR history includes intermediate commits not present individually in the main branch after squash merging.
+
+| Pull request | Merge date (UTC) | Development milestone and review follow-up |
+|---|---|---|
+| [#1](https://github.com/Sumon-Kayal/double-tap-to-refresh/pull/1) | 2026-11-20 | First 0.1.0-beta integration (`c7659cf`) following the initial repository commit `339e958` on 19 November. Review fix `85a4633` addressed gesture cancellation, deferred viewport/position changes, options initialization and synchronization, keyboard activation, remounting and browser-test assertions; documentation links and XPI transfer instructions were corrected. All 26 inline threads were resolved. |
+| [#2](https://github.com/Sumon-Kayal/double-tap-to-refresh/pull/2) | 2026-11-20 | Manual Chromium/Firefox workflows and reproducible archives (`aa6c40a`); normalized copyright notices and removed generated browser directories and the stray workflow `.nomedia`. The copyright test was corrected in `b3a88e6`. Signing retry and revision/epoch safeguards were developed in `f0d5b04` and `0b7a5fe`, including JWT and ZIP validation tests. Four of twelve inline threads remained formally unresolved. |
+| [#3](https://github.com/Sumon-Kayal/double-tap-to-refresh/pull/3) | 2026-11-22 | Bundled test downloads, committed-source archives, tracked secret-like filename refusal (including mixed case), numeric Mozilla version lookup and clean-tree recovery (`a3d3c63`). Review fixes `b237271` and `3883ae4` added archive safeguards and rebuilt the package after committing edits in the regression test. One of five threads remained formally unresolved. |
+| [#4](https://github.com/Sumon-Kayal/double-tap-to-refresh/pull/4) | 2026-11-25 | 0.1.1 numeric manifests and Chromium beta label (`2b20c13`); platform build guides, older Ubuntu Node.js upgrade instructions, Cromite extension setting and archive recovery documentation. Fixes `2c54e78` and `29859d6` synchronized package rebuild assertions, build examples and release version instructions. Three of ten threads remained formally unresolved. |
+| [#5](https://github.com/Sumon-Kayal/double-tap-to-refresh/pull/5) | 2026-11-25 | UI and gesture improvements (`a384fe5`): armed ring, appearance, vibration, docking and interactive preview. `92453db` applied deferred layout/position on swipe cancellation and strengthened preview checks; `63f26f9` preserved newer position events on failed startup reads. One of three threads remained formally unresolved. |
+| [#6](https://github.com/Sumon-Kayal/double-tap-to-refresh/pull/6) | 2026-12-03 | Final development snapshot merged into `updated` (`0cf5672`), including the short GPL notice, local license recovery, package/source verification and build stabilization. `d7b8fa0` clarified reproducibility's toolchain requirement and made the secret-file guard assertion require a real call before testing its ordering. Both inline threads were resolved. |
+| [#7](https://github.com/Sumon-Kayal/double-tap-to-refresh/pull/7) | Open at audit | Integration from `updated` to `main`. Fixed CodeAnt epoch/checksum findings (`049c1e7`), contribution branch and XPI extraction findings (`9732391`), reorganized documentation, consolidated workflows and upgraded tooling as recorded above. Three of six inline threads were resolved. |
+
+### Historical review follow-up and outstanding items
+
+- Closed PRs can retain unresolved review threads. At `4bef864`, the current source rejects uncommitted changes before staging archives, prefixes numeric Mozilla version lookups with `v`, rebuilds the package after committing edits in the archive test, and preserves the newest position on options startup failure. The old duplicate BUILD.md is gone and current guides document version labels and the current build example. These are current-file observations, not changes to historical GitHub thread states.
+- The older PR #2 test suggestions concerning ignored build junk and an inherited `SOURCE_DATE_EPOCH` still merit focused regression review; the archive repeat-digest assertion also reads the same overwritten filename twice. PR #5's nitpicks about odd slider sizes, keyboard activation during an armed pointer tap and changing timing while the ring is active merit separate runtime verification. I have not classified these as fixed or reproduced them in a browser during this audit.
+- PR #7's [CodeAnt risk note](https://github.com/Sumon-Kayal/double-tap-to-refresh/pull/7#issuecomment-7392141143) assessed the older `0cf5672` revision. The epoch finding was explicitly resolved after `049c1e7`; the checksum nitpick was addressed in the same commit. The risk note is not a fresh assessment of the latest head.
+- The three remaining PR #7 review threads are [downloaded-XPI add-on ID](https://github.com/Sumon-Kayal/double-tap-to-refresh/pull/7#discussion_r4798816946), [standalone web-ext prerequisite](https://github.com/Sumon-Kayal/double-tap-to-refresh/pull/7#discussion_r4798816956) and [Nightly signature preference](https://github.com/Sumon-Kayal/double-tap-to-refresh/pull/7#discussion_r4798816959). They concern `docs/INSTALL.md`; the current changelog does not claim those instructions have been corrected. The latest submitted CodeRabbit review requests changes.
+- CodeRabbit automatic reviews were paused by my PR #7 comment on 3 December UTC; a later review was nevertheless recorded. The latest CodeAnt status comment at the audit reported incremental review of `ad5d10e`, not the current head. Review completion is not a substitute for a passing hosted test.
+
+## Hosted CI history
+
+All ten recorded workflow runs were manual Test release runs. Dates are UTC; pass/fail counts are from the job logs (runs #9 and #10 are detailed in the verification entries above). Failed test steps prevented building and uploading; successful unsigned test builds do not establish live Mozilla signing or release publishing.
+
+| Run | Date (UTC) | Branch / commit | Passed / failed / skipped | Outcome |
+|---|---|---|---|---|
+| [#1](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/44769713568) | 2026-11-20 | `main` / `3dd15d9` | 49 / 0 / 0 | Both 0.1.0 packages uploaded separately. |
+| [#2](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/44770976271) | 2026-11-20 | `main` / `e3ecbc7` | 48 / 1 / 0 | Old separate-download workflow assertion failed after switching to a bundled tarball. |
+| [#3](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/45082437448) | 2026-11-22 | `main` / `a3d3c63` | 62 / 0 / 0 | Bundled unsigned 0.1.0 packages and source uploaded. |
+| [#4](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/45397288683) | 2026-11-24 | `updatec` / `f429246` | 65 / 1 / 0 | BUILDING.md Firefox package example did not match the manifest version. |
+| [#5](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/45399314456) | 2026-11-24 | `updatec` / `1846a47` | 65 / 1 / 0 | Same build-documentation assertion failed. |
+| [#6](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/45415854763) | 2026-11-24 | `updatec` / `29859d6` | 66 / 0 / 0 | Documentation synchronization recovered the hosted build; unsigned 0.1.1 bundle uploaded. |
+| [#7](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/45663212949) | 2026-11-25 | `main` / `a384fe5` | 69 / 0 / 0 | UI-enhanced unsigned 0.1.1 packages and source uploaded. |
+| [#8](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47202775990) | 2026-12-03 | `updated` / `0cf5672` | 84 / 0 / 0 | Final development snapshot verified and bundled. |
+| [#9](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47205591651) | 2026-12-03 | `updated` / `049c1e7` | 85 / 0 / 0 | CodeAnt fixes verified and bundled. |
+| [#10](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47215362580) | 2026-12-03 | `updated` / `9732391` | 85 / 0 / 0 | CodeRabbit documentation fixes verified and bundled. |
+
+At the audit snapshot, seven runs succeeded and three failed. No hosted run tested `4bef864` or the consolidated Release workflow. Earlier successful runs are not evidence that the latest revision passed.
+
 ## Project structure
 
 Current source layout (generated folders are not tracked):
@@ -462,7 +521,7 @@ project/
 ├── README.md, LICENSE.md, .gitignore
 ├── docs/                      documentation index, installation, usage, development, releases, testing, support,
 │                              specification, build guide, changelog, contributing, privacy and license notice
-├── .github/workflows/         Chromium, Firefox and test-release workflows
+├── .github/workflows/         Release and Test release (manual only)
 ├── .github/ISSUE_TEMPLATE/    bug report and feature request templates
 ├── .github/pull_request_template.md
 ├── docs/building/             Linux, macOS, Windows and Termux guides
