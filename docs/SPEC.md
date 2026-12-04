@@ -161,7 +161,7 @@ Compatibility rules:
 
 - **Manifest keys.** `browser_specific_settings.gecko` carries the add-on ID, `strict_min_version` and `data_collection_permissions: { "required": ["none"] }`, which Mozilla requires of new extensions. `gecko_android` is present so the add-on is offered on Android.
 - **Host access.** From Firefox 127, the `http://*/*` and `https://*/*` content-script patterns are shown in the install prompt. Users can revoke site access later, so if the ball doesn't appear, check the add-on's permissions. Firefox does not show host permissions that an update newly requests, so the match patterns should stay the same across updates.
-- **Installing.** Release and Beta builds of Firefox for Android run only signed add-ons. Development: `web-ext run --target=firefox-android` over `adb`. Distribution: sign through addons.mozilla.org (listed or unlisted) and install the signed file from the hidden debug menu; Mozilla says Nightly can install a zipped, unsigned file the same way. Installation steps are in `README.md`; build and signing details are in `BUILDING.md`.
+- **Installing.** Release and Beta builds of Firefox for Android run only signed add-ons. Development: `web-ext run --target=firefox-android` over `adb`. Distribution: sign through addons.mozilla.org (listed or unlisted) and install the signed file from the hidden debug menu; Mozilla says Nightly can install a zipped, unsigned file the same way. Installation steps are in [INSTALL.md](INSTALL.md); build and signing details are in [BUILDING.md](BUILDING.md).
 - **Settings.** The options page opens in a tab, reached from Add-ons → the extension → Settings. The toolbar action (shown as a menu entry on Android) opens it too. Both manifests set `action.default_title` to `Double Tap to Refresh`, with no settings suffix; the action still opens the options page.
 - **Touch.** The ball uses Pointer Events with `touch-action: none` and its own hold timer, and cancels `contextmenu` so a long press doesn't open the browser's menu. Double-tap-to-zoom and pull-to-refresh don't start from the ball.
 - **Private windows.** Firefox runs extensions in private windows only when the user allows it.
@@ -205,7 +205,7 @@ Potential future features:
 - Import/export of extension preferences.
 - ~~Keeping the ball in view while the page is pinch-zoomed~~ — follows visual viewport dimensions and offsets.
 
-These enhancements should remain optional and should not compromise the simplicity of the core experience. For proposed changes, follow [CONTRIBUTING.md](CONTRIBUTING.md) and the [feature request template](.github/ISSUE_TEMPLATE/feature_request.md).
+These enhancements should remain optional and should not compromise the simplicity of the core experience. For proposed changes, follow [CONTRIBUTING.md](CONTRIBUTING.md) and the [feature request template](../.github/ISSUE_TEMPLATE/feature_request.md).
 
 ## 10. Design Goals
 

@@ -1,5 +1,5 @@
 # Manual unsigned test bundle: both extensions and one committed source archive.
-# See BUILDING.md for packaging and signing.
+# See docs/BUILDING.md for packaging and signing.
 name: Test release
 
 on:

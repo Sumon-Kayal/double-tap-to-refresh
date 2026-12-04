@@ -5,7 +5,7 @@ I welcome contributions that make refreshing webpages simpler, more reliable and
 ## Before making changes
 
 - Check [existing issues](https://github.com/Sumon-Kayal/double-tap-to-refresh/issues) and the [specification](SPEC.md).
-- Open an issue before a large feature or architectural change so we can agree on the scope. Use the [bug report](.github/ISSUE_TEMPLATE/bug_report.md) or [feature request](.github/ISSUE_TEMPLATE/feature_request.md) template as appropriate.
+- Open an issue before a large feature or architectural change so we can agree on the scope. Use the [bug report](../.github/ISSUE_TEMPLATE/bug_report.md) or [feature request](../.github/ISSUE_TEMPLATE/feature_request.md) template as appropriate.
 - Keep fixes focused. Avoid unrelated formatting changes, unnecessary dependencies and additional permissions.
 - Work on the shared source, not the generated browser directories.
 
@@ -50,7 +50,7 @@ Edit `src/` for shared runtime changes and `manifests/` for browser-specific dec
 
 For a behavior change, add or update the relevant regression tests. Run the unit and packaging checks above. The Python signing tests also run through the Node suite, so report them separately without double-counting coverage.
 
-For browser behavior, use the [installation instructions](README.md#install) and the [manual Android regression checklist](README.md#manual-regression-checklist). The optional Playwright test is described in [BUILDING.md](BUILDING.md).
+For browser behavior, use the [installation instructions](INSTALL.md#install) and the [manual Android regression checklist](TESTING.md#manual-regression-checklist). The optional Playwright test is described in [BUILDING.md](BUILDING.md).
 
 If you cannot test a browser or platform, say so in your pull request. A local build, automated test and physical-device test are different kinds of evidence.
 
@@ -58,11 +58,11 @@ If you cannot test a browser or platform, say so in your pull request. A local b
 
 - Push your contribution branch to your fork (`git push -u origin my-change`), then select the same upstream integration branch you fetched during setup as the PR base. Only the integration-cycle PR targets `main`.
 - If the integration cycle has already merged, rebase or recreate your change on the next active integration branch and verify the diff before submitting.
-- Use the [pull request template](.github/pull_request_template.md) to describe the problem, the change and how you verified it.
+- Use the [pull request template](../.github/pull_request_template.md) to describe the problem, the change and how you verified it.
 - Include screenshots for visible UI changes where useful.
 - Update the relevant documentation if behavior, settings, commands or release procedures change. If data handling or permissions change, update [PRIVACY.md](PRIVACY.md) and the specification as well.
 - Never include credentials, personal data, signing secrets or generated packages.
 
-By contributing, you agree that your contribution can be distributed under the project's [GPL-3.0-only license](LICENSE.md).
+By contributing, you agree that your contribution can be distributed under the project's [GPL-3.0-only license](../LICENSE.md).
 
-Return to the [README](README.md).
+Return to the [README](../README.md).

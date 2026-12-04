@@ -17,7 +17,7 @@ The extension does not transmit these values to me or an external service. It us
 
 The manifests request only `storage` as an explicit API permission. The content script matches HTTP and HTTPS pages in the top frame so it can display the floating control. The extension does not request browsing-history access or separate host permissions. Firefox declares no required data collection.
 
-You can inspect the [Chromium manifest](manifests/chromium.json), [Firefox manifest](manifests/firefox.json) and [runtime source](src/) directly.
+You can inspect the [Chromium manifest](../manifests/chromium.json), [Firefox manifest](../manifests/firefox.json) and [runtime source](../src/) directly.
 
 ## Network and third parties
 
@@ -27,7 +27,7 @@ The full GPLv3 license is bundled and can be read offline. Local **development b
 
 ## Managing local data
 
-Use **Restore defaults** to restore the six preferences without clearing the saved position. Use **Reset position** separately to clear the saved location and return the ball to its default spot. The browser manages extension storage, including what happens when you uninstall it. See [Settings](README.md#settings) for the controls and defaults.
+Use **Restore defaults** to restore the six preferences without clearing the saved position. Use **Reset position** separately to clear the saved location and return the ball to its default spot. The browser manages extension storage, including what happens when you uninstall it. See [Settings](USAGE.md#settings) for the controls and defaults.
 
 ## Questions
 
@@ -35,4 +35,4 @@ For questions about this extension's privacy behavior, open an [issue](https://g
 
 This policy describes the current source snapshot. I will update it if the extension's data handling changes. See the [specification](SPEC.md#7-permissions-and-privacy) for the implementation requirements and [BUILDING.md](BUILDING.md) for the separate build-time license recovery process.
 
-Return to the [README](README.md).
+Return to the [README](../README.md).

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Pack a Chromium ZIP or signed Firefox XPI with its committed source.
 # Usage: scripts/make-archive.sh <chromium|firefox> <development|release> <branch> <package>
-# Prints the archive path; needs Git, GNU tar, gzip and Python 3. See BUILDING.md.
+# Prints the archive path; needs Git, GNU tar, gzip and Python 3. See docs/BUILDING.md.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/.." && pwd -P)

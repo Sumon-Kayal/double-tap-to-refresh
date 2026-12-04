@@ -8,6 +8,11 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+### Documentation reorganization (2026-12-04)
+
+- Simplified the root README and grouped user, developer, release and testing guides under `docs/`.
+- Moved the build guide, specification, changelog, contribution guide and privacy policy into `docs/`, and updated links and documentation regression checks. The root license and GitHub templates remain in place.
+
 ### Documentation review and branch workflow (2026-12-04)
 
 - Addressed both actionable CodeRabbit findings in [PR #7](https://github.com/Sumon-Kayal/double-tap-to-refresh/pull/7): clarified downloaded Firefox XPI extraction for temporary testing and aligned contribution branch bases with their PR targets.
@@ -349,7 +354,7 @@ Coverage includes settings validation and clamping, position calculations, rotat
 
 **Not verified during the original beta development run (historical):**
 
-These limitations describe the earlier test environment, not the current testing status. For my subsequent Android device results and hosted CI verification, see [Testing status](README.md#testing-status).
+These limitations describe the earlier test environment, not the current testing status. For my subsequent Android device results and hosted CI verification, see [Testing status](TESTING.md#testing-status).
 - Firefox desktop or Firefox for Android.
 - Any real Android device, including Gecko touch handling, long-press behaviour, dynamic toolbar interaction and fixed-position behaviour.
 - `web-ext lint`, AMO validation and signing.
@@ -407,8 +412,9 @@ Current source layout (generated folders are not tracked):
 
 ```text
 project/
-├── README.md, SPEC.md, CHANGELOG.md, LICENSE.md
-├── BUILDING.md, CONTRIBUTING.md, PRIVACY.md, .gitignore
+├── README.md, LICENSE.md, .gitignore
+├── docs/                      documentation index, installation, usage, development, releases, testing, support,
+│                              specification, build guide, changelog, contributing, privacy and license notice
 ├── .github/workflows/         Chromium, Firefox and test-release workflows
 ├── .github/ISSUE_TEMPLATE/    bug report and feature request templates
 ├── .github/pull_request_template.md

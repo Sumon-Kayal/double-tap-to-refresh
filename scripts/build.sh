@@ -3,7 +3,7 @@
 # Firefox: unsigned XPI; signed separately via GitHub Actions.
 # Usage: scripts/build.sh [chromium|firefox|all] (default: all)
 # The settings notice is in options.html; the complete license is bundled as LICENSE.txt.
-# Documentation: BUILDING.md
+# Documentation: docs/BUILDING.md
 set -euo pipefail
 
 cd "$(dirname "$0")/.."

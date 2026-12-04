@@ -1,6 +1,6 @@
 # Building on Linux
 
-Part of [BUILDING.md](../../BUILDING.md). I've verified the build and test commands below in a fresh clone on Ubuntu. I haven't run the package
+Part of [BUILDING.md](../BUILDING.md). I've verified the build and test commands below in a fresh clone on Ubuntu. I haven't run the package
 installation commands on a fresh install of each distribution, so tell me if a package name is wrong.
 
 Pick your distribution, install the tools, then go to [Build and test](#build-and-test). `bash`, GNU `tar`, `gzip`, `find`,
@@ -49,7 +49,7 @@ sudo dnf install git zip unzip python3 nodejs
 
 ## Build and test
 
-The clone command below follows `main`. To build another branch, add `--branch BRANCH_NAME`, replacing `BRANCH_NAME` with the branch you want to test. See [Branching workflow](../../CONTRIBUTING.md#branching-workflow) for the active integration cycle. To reproduce a published release, check out its release tag.
+The clone command below follows `main`. To build another branch, add `--branch BRANCH_NAME`, replacing `BRANCH_NAME` with the branch you want to test. See [Branching workflow](../CONTRIBUTING.md#branching-workflow) for the active integration cycle. To reproduce a published release, check out its release tag.
 
 ```sh
 git clone https://github.com/Sumon-Kayal/double-tap-to-refresh.git
@@ -58,13 +58,13 @@ bash scripts/build.sh
 node --test
 ```
 
-The build creates `chromium/`, `firefox/` and `dist/`; BUILDING.md explains what is in them. `node --test` takes no folder
+The build creates `chromium/`, `firefox/` and `dist/`; The build guide explains what is in them. `node --test` takes no folder
 argument.
 
 For optional local license recovery, ensure `curl` or `wget` and `sha256sum` or `shasum` are installed.
-With the bundled root license present, no download is needed. See [BUILDING.md](../../BUILDING.md) for recovery behavior and troubleshooting.
+With the bundled root license present, no download is needed. See [BUILDING.md](../BUILDING.md) for recovery behavior and troubleshooting.
 
-For contributions, follow the fork-based setup in [CONTRIBUTING.md](../../CONTRIBUTING.md). If you only need a ready-built package, see [Install](../../README.md#install) for GitHub release and test-artifact downloads.
+For contributions, follow the fork-based setup in [CONTRIBUTING.md](../CONTRIBUTING.md). If you only need a ready-built package, see [Install](../INSTALL.md#install) for GitHub release and test-artifact downloads.
 
 
 ## Try it in a browser

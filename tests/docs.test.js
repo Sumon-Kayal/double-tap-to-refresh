@@ -1,7 +1,7 @@
 'use strict';
-// The docs (README.md, SPEC.md, BUILDING.md and docs/building/) say things about the code, the manifests, the scripts and
+// The docs (README.md and docs/) say things about the code, the manifests, the scripts and
 // the workflows. Each test here takes one of those claims and checks it against the thing it describes, so a change that
-// the other side does not follow fails. Nothing here starts a browser, and CHANGELOG.md is only read for the headings
+// the other side does not follow fails. Nothing here starts a browser, and the historical changelog is only read for the links and headings
 // that the docs link to.
 // Run: node --test
 
@@ -14,7 +14,12 @@ const vm = require('node:vm');
 const ROOT = path.join(__dirname, '..');
 const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8');
 const README = read('README.md');
-const SPEC = read('SPEC.md');
+const SPEC = read('docs', 'SPEC.md');
+const INSTALL = read('docs', 'INSTALL.md');
+const USAGE = read('docs', 'USAGE.md');
+const DEVELOPMENT = read('docs', 'DEVELOPMENT.md');
+const RELEASES = read('docs', 'RELEASES.md');
+const TESTING = read('docs', 'TESTING.md');
 const SHARED = read('src', 'shared.js');
 const SOURCES = fs.readdirSync(path.join(ROOT, 'src')).filter((f) => f.endsWith('.js')).map((f) => read('src', f)).join('\n');
 const chromium = JSON.parse(read('manifests', 'chromium.json'));
@@ -23,9 +28,9 @@ const gecko = firefox.browser_specific_settings.gecko;
 const geckoAndroid = firefox.browser_specific_settings.gecko_android;
 const WORKFLOWS = fs.readdirSync(path.join(ROOT, '.github', 'workflows')).filter((f) => f.endsWith('.yml')).sort();
 const workflow = (file) => read('.github', 'workflows', file);
-const BUILDING = read('BUILDING.md');
+const BUILDING = read('docs', 'BUILDING.md');
 const GUIDES = fs.readdirSync(path.join(ROOT, 'docs', 'building')).filter((f) => f.endsWith('.md')).sort();
-const DOC_FILES = ['README.md', 'SPEC.md', 'BUILDING.md', ...GUIDES.map((f) => `docs/building/${f}`)];
+const DOC_FILES = ['README.md', ...fs.readdirSync(path.join(ROOT, 'docs')).filter((f) => f.endsWith('.md')).sort().map((f) => `docs/${f}`), ...GUIDES.map((f) => `docs/building/${f}`)];
 const docText = (file) => read(...file.split('/'));
 
 const context = vm.createContext({ chrome: {} });
@@ -36,7 +41,7 @@ const percent = (fraction) => Math.round(fraction * 100);
 const label = (manifest) => manifest.version_name ?? manifest.version;
 const startsWith = (text, prefix) => text.split('\n').find((l) => l.startsWith(prefix));
 
-test('README and SPEC give the settings, limits and defaults that the code has', () => {
+test('Usage and installation guides and SPEC give the settings, limits and defaults that the code has', () => {
   const transparency = `${percent(LIMITS.transparency.min)}–${percent(LIMITS.transparency.max)} %`;
   const rows = [
     ['Transparency', transparency, `${percent(DEFAULTS.transparency)} %`],
@@ -44,8 +49,8 @@ test('README and SPEC give the settings, limits and defaults that the code has',
     ['Double-tap timing', `${LIMITS.doubleTapMs.min}–${LIMITS.doubleTapMs.max} ms`, `${DEFAULTS.doubleTapMs} ms`],
   ];
   for (const [name, range, fallback] of rows) {
-    const readme = startsWith(README, `| ${name}`);
-    assert.ok(readme?.endsWith(`| ${range} | ${fallback} |`), `README ${name}: expected ... | ${range} | ${fallback} |, found: ${readme}`);
+    const readme = startsWith(USAGE, `| ${name}`);
+    assert.ok(readme?.endsWith(`| ${range} | ${fallback} |`), `Usage and installation guides ${name}: expected ... | ${range} | ${fallback} |, found: ${readme}`);
     assert.equal(startsWith(SPEC, `| ${name} |`), `| ${name} | ${fallback} | ${range} |`, `SPEC appendix A, ${name}`);
   }
 
@@ -69,10 +74,10 @@ test('README and SPEC give the settings, limits and defaults that the code has',
 
   assert.equal(DEFAULT_POSITION.x, 1, 'the docs say "right edge"');
   const start = `right edge, ${percent(DEFAULT_POSITION.y)} % down`;
-  assert.ok(README.includes(start), `README should say: ${start}`);
+  assert.ok(USAGE.includes(start), `Usage and installation guides should say: ${start}`);
   assert.ok(SPEC.includes(start), `SPEC should say: ${start}`);
   const seconds = (hold / 1000).toFixed(1);
-  assert.ok(README.includes(`about ${seconds} s`) && README.includes(`~${seconds} s`), `README should give the hold as ${seconds} s`);
+  assert.ok(INSTALL.includes(`about ${seconds} s`) && USAGE.includes(`~${seconds} s`), `Usage and installation guides should give the hold as ${seconds} s`);
 });
 
 test('README and SPEC name the browser versions, label and add-on ID that the manifests have', () => {
@@ -90,13 +95,13 @@ test('README and SPEC name the browser versions, label and add-on ID that the ma
   }
 
   assert.ok(README.includes(`| **Version** | ${label(chromium)} |`));
-  assert.ok(README.includes(`Chromium shows the version as \`${label(chromium)}\`; Firefox shows \`${firefox.version}\``));
-  assert.ok(README.includes(`double-tap-to-refresh-chromium-${label(chromium)}.zip`));
-  assert.ok(README.includes(`double-tap-to-refresh-firefox-${label(firefox)}.xpi`));
+  assert.ok(DEVELOPMENT.includes(`Chromium shows the version as \`${label(chromium)}\`; Firefox shows \`${firefox.version}\``));
+  assert.ok(DEVELOPMENT.includes(`double-tap-to-refresh-chromium-${label(chromium)}.zip`));
+  assert.ok(DEVELOPMENT.includes(`double-tap-to-refresh-firefox-${label(firefox)}.xpi`));
 
-  const ids = README.match(/double-tap-to-refresh@[\w.-]+/g) ?? [];
-  assert.ok(ids.length > 0, 'README names the add-on ID');
-  for (const id of ids) assert.equal(id, gecko.id, 'README names the add-on ID that manifests/firefox.json has');
+  const ids = INSTALL.match(/double-tap-to-refresh@[\w.-]+/g) ?? [];
+  assert.ok(ids.length > 0, 'installation guide names the add-on ID');
+  for (const id of ids) assert.equal(id, gecko.id, 'installation guide names the add-on ID that manifests/firefox.json has');
 
   assert.deepEqual(chromium.permissions, ['storage']);
   assert.ok(README.includes('`storage` only') && README.includes('`http://` and `https://` pages, top frame only'));
@@ -111,8 +116,8 @@ test('the size of the per-page script in README and SPEC matches the files', () 
   }
 });
 
-test('the browser-check count in README is the number of checks in tests/e2e/run.js (counted, not run)', () => {
-  const claimed = Number(/\((\d+) browser checks\)/.exec(README)?.[1]);
+test('the browser-check count in TESTING is the number of checks in tests/e2e/run.js (counted, not run)', () => {
+  const claimed = Number(/\((\d+) browser checks\)/.exec(TESTING)?.[1]);
   const actual = (read('tests', 'e2e', 'run.js').match(/^\s*(?:await\s+)?check\(/gm) || []).length;
   assert.equal(claimed, actual);
 });
@@ -135,13 +140,13 @@ test('what the SPEC says about the page, the network and the code is true of the
   assert.doesNotMatch(SOURCES, /createElement\(['"]style['"]\)|setAttribute\(['"]style['"]/, 'styled only through the CSSOM');
 });
 
-test('every script is named in README, and README shows the usage the scripts print', () => {
+test('every script is named in documentation, and documentation shows the usage the scripts print', () => {
   for (const entry of fs.readdirSync(path.join(ROOT, 'scripts'), { withFileTypes: true })) {
-    if (entry.isFile()) assert.ok(README.includes(entry.name), `README should name scripts/${entry.name}`); // not a stray __pycache__/
+    if (entry.isFile()) assert.ok(DEVELOPMENT.includes(entry.name), `documentation should name scripts/${entry.name}`); // not a stray __pycache__/
   }
   const build = /echo "usage: scripts\/build\.sh (.+?)" >&2/.exec(read('scripts', 'build.sh'))[1];
   const archive = /echo "usage: scripts\/make-archive\.sh (.+?)" >&2/.exec(read('scripts', 'make-archive.sh'))[1];
-  for (const [name, doc] of [['README', README], ['BUILDING.md', BUILDING]]) {
+  for (const [name, doc] of [['development and release guides', DEVELOPMENT + '\n' + RELEASES], ['BUILDING.md', BUILDING]]) {
     assert.ok(doc.includes(`bash scripts/build.sh ${build}`), `${name} should show bash scripts/build.sh ${build}`);
     assert.ok(doc.includes(`bash scripts/make-archive.sh ${archive}`), `${name} should show bash scripts/make-archive.sh ${archive}`);
   }
@@ -149,60 +154,60 @@ test('every script is named in README, and README shows the usage the scripts pr
   const makeArchive = read('scripts', 'make-archive.sh');
   assert.ok(makeArchive.includes('$browser-$safe_branch-$mode-$version.tar.gz'), 'the archive is named <browser>-<branch>-<mode>-<version>.tar.gz');
   for (const browser of ['chromium', 'firefox']) {
-    assert.ok(README.includes(`${browser}-<branch>-<mode>-<version>.tar.gz`), `README should show the ${browser} archive name`);
+    assert.ok(RELEASES.includes(`${browser}-<branch>-<mode>-<version>.tar.gz`), `documentation should show the ${browser} archive name`);
   }
   for (const inner of ['chromium.zip', 'firefox-signed.xpi']) {
-    assert.ok(makeArchive.includes(`packaged_as=${inner}`) && README.includes(inner), `${inner} is stored in the archive and shown in README`);
+    assert.ok(makeArchive.includes(`packaged_as=${inner}`) && RELEASES.includes(inner), `${inner} is stored in the archive and shown in documentation`);
   }
   if (read('scripts', 'lib.sh').includes('.source-date-epoch')) {
-    assert.ok(README.includes('.source-date-epoch'), 'README should explain .source-date-epoch');
+    assert.ok(RELEASES.includes('.source-date-epoch'), 'documentation should explain .source-date-epoch');
   }
   if (read('scripts', 'lib.sh').includes('secret_like_files()')) {
-    assert.ok(README.includes('secret_like_files'), 'README should say where the list of secret-like names lives');
+    assert.ok(RELEASES.includes('secret_like_files'), 'documentation should say where the list of secret-like names lives');
   }
   if (read('scripts', 'lib.sh').includes('uncommitted changes')) {
-    assert.ok(README.includes('uncommitted changes'), 'README should say that make-archive.sh needs a committed tree');
+    assert.ok(RELEASES.includes('uncommitted changes'), 'documentation should say that make-archive.sh needs a committed tree');
   }
 });
 
-test('README describes the workflows as they are: names, jobs, secrets, artifacts and retention', () => {
+test('RELEASES describes the workflows as they are: names, jobs, secrets, artifacts and retention', () => {
   for (const file of WORKFLOWS) {
     const name = /^name: (.+)$/m.exec(workflow(file))[1];
-    assert.ok(README.includes(`\`${file}\``), `README should name ${file}`);
-    assert.ok(README.includes(`**${name}**`), `README should call ${file} **${name}**`);
+    assert.ok(RELEASES.includes(`\`${file}\``), `RELEASES should name ${file}`);
+    assert.ok(RELEASES.includes(`**${name}**`), `RELEASES should call ${file} **${name}**`);
   }
 
   const jobs = [...workflow('firefox.yml').matchAll(/^ {2}[\w-]+:\n {4}name: (.+)$/gm)].map((m) => m[1]);
   assert.equal(jobs.length, 3, 'the Firefox workflow has three jobs');
-  for (const job of jobs) assert.ok(README.includes(`*${job}*`), `README should name the job *${job}*`);
+  for (const job of jobs) assert.ok(RELEASES.includes(`*${job}*`), `RELEASES should name the job *${job}*`);
 
   const secrets = new Set(WORKFLOWS.flatMap((f) => [...workflow(f).matchAll(/secrets\.(\w+)/g)].map((m) => m[1])));
   assert.deepEqual([...secrets].sort(), ['WEB_EXT_API_KEY', 'WEB_EXT_API_SECRET']);
-  for (const secret of secrets) assert.ok(README.includes(`\`${secret}\``), `README should name the secret ${secret}`);
+  for (const secret of secrets) assert.ok(RELEASES.includes(`\`${secret}\``), `RELEASES should name the secret ${secret}`);
 
   const retention = (file, artifact) => Number(new RegExp(`name: ${artifact}\\n\\s+path: .*\\n\\s+retention-days: (\\d+)`).exec(workflow(file))?.[1]);
   for (const [file, artifact] of [['firefox.yml', 'Firefox-Development'], ['chromium.yml', 'Chromium-Development']]) {
-    assert.ok(README.includes(artifact), `README should name the artifact ${artifact}`);
-    assert.ok(README.includes(`${retention(file, artifact) * 24} hours`), `README should give the retention of ${artifact} in hours`);
+    assert.ok(RELEASES.includes(artifact), `RELEASES should name the artifact ${artifact}`);
+    assert.ok(RELEASES.includes(`${retention(file, artifact) * 24} hours`), `RELEASES should give the retention of ${artifact} in hours`);
   }
   assert.equal(retention('firefox.yml', 'Firefox-Unsigned-Dir'), 1);
-  assert.ok(README.includes('one-day artifact'), 'README should say the signing hand-over lasts one day');
+  assert.ok(RELEASES.includes('one-day artifact'), 'RELEASES should say the signing hand-over lasts one day');
 
   const testRelease = workflow('test release.yml');
   const days = Number(/retention-days: (\d+)/.exec(testRelease)[1]);
-  assert.ok(README.includes(`kept ${days} days`), 'README should give the retention of the test release');
+  assert.ok(RELEASES.includes(`kept ${days} days`), 'RELEASES should give the retention of the test release');
   for (const file of ['test-release-bundle.tar.gz', 'source.tar.gz']) {
-    assert.ok(testRelease.includes(file) && README.includes(file), `${file} is made by the test release and named in README`);
+    assert.ok(testRelease.includes(file) && RELEASES.includes(file), `${file} is made by the test release and named in RELEASES`);
   }
   for (const file of ['chromium.yml', 'firefox.yml']) {
     assert.match(workflow(file), /^ {6}tag:\n {8}description: Release tag/m, `${file} takes the tag input`);
   }
-  assert.ok(README.includes('**tag**'), 'README should explain the tag input');
+  assert.ok(RELEASES.includes('**tag**'), 'RELEASES should explain the tag input');
 });
 
 test('every repo path named in the docs exists', () => {
   const missing = [];
-  for (const file of DOC_FILES) {
+  for (const file of DOC_FILES.filter((f) => f !== 'docs/CHANGELOG.md')) {
     const text = docText(file);
     const named = [
       ...[...text.matchAll(/`([^`\n]+)`/g)].map((m) => m[1]), // `src/shared.js`
@@ -217,16 +222,16 @@ test('every repo path named in the docs exists', () => {
   assert.deepEqual([...new Set(missing)], []);
 });
 
-test('the README project layout lists real paths and the main folders', () => {
-  const block = /## Project layout\n+```\n([\s\S]*?)```/.exec(README)?.[1];
-  assert.ok(block, 'README has a Project layout block');
+test('the development guide project layout lists real paths and the main folders', () => {
+  const block = /## Project layout\n+```\n([\s\S]*?)```/.exec(DEVELOPMENT)?.[1];
+  assert.ok(block, 'development guide has a Project layout block');
   const listed = block.split('\n').filter((l) => /^\S/.test(l)).map((l) => l.split(/\s+/)[0]);
   const generated = ['chromium/', 'firefox/', 'dist/']; // made by scripts/build.sh, so they may not exist
   for (const entry of listed) {
     if (!generated.includes(entry)) assert.ok(fs.existsSync(path.join(ROOT, entry)), `${entry} is listed but does not exist`);
   }
   const tops = new Set(listed.map((entry) => entry.split('/')[0]));
-  for (const folder of ['src', 'manifests', 'scripts', 'tests', '.github', 'docs', 'BUILDING.md']) assert.ok(tops.has(folder), `${folder} should be in the layout`);
+  for (const folder of ['src', 'manifests', 'scripts', 'tests', '.github', 'docs', 'docs']) assert.ok(tops.has(folder), `${folder} should be in the layout`);
   for (const guide of GUIDES) assert.ok(block.includes(guide), `the layout should name docs/building/${guide}`);
 });
 
@@ -267,7 +272,9 @@ test('every relative link and heading anchor in the docs resolves', () => {
   };
   const broken = [];
   for (const file of DOC_FILES) {
-    for (const [, target] of docText(file).replace(/```[\s\S]*?```/g, '').matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g)) {
+    const markdown = docText(file).replace(/```[\s\S]*?```/g, '');
+    const targets = [...markdown.matchAll(/\[[^\]]*\]\(([^)\s]+)\)/g), ...markdown.matchAll(/^\[[^\]\n]+\]:\s+(\S+)/gm)];
+    for (const [, target] of targets) {
       if (/^[a-z][a-z0-9+.-]*:/i.test(target)) continue; // https://, mailto:
       const [relative, fragment] = target.split('#');
       const destination = relative ? path.posix.normalize(path.posix.join(path.posix.dirname(file), relative)) : file;
@@ -303,11 +310,11 @@ test('BUILDING.md lists the tools the scripts and tests need, and matches the bu
 
 test('each system guide links back, shows the build and test commands, and is listed in BUILDING.md and the README', () => {
   assert.deepEqual(GUIDES, ['linux.md', 'macos.md', 'termux.md', 'windows.md']);
-  assert.ok(README.includes('[BUILDING.md](BUILDING.md)'), 'README should link to BUILDING.md');
+  assert.ok(README.includes('[BUILDING.md](docs/BUILDING.md)'), 'README should link to BUILDING.md');
   for (const guide of GUIDES) {
     const text = docText(`docs/building/${guide}`);
-    assert.ok(BUILDING.includes(`(docs/building/${guide})`), `BUILDING.md should link to ${guide}`);
-    assert.ok(text.includes('(../../BUILDING.md)'), `${guide} should link back to BUILDING.md`);
+    assert.ok(BUILDING.includes(`(building/${guide})`), `BUILDING.md should link to ${guide}`);
+    assert.ok(text.includes('(../BUILDING.md)'), `${guide} should link back to BUILDING.md`);
     assert.ok(text.includes('bash scripts/build.sh') && text.includes('node --test'), `${guide} should show the build and test commands`);
   }
 });

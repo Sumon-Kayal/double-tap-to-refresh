@@ -1,15 +1,15 @@
 # Building Double Tap to Refresh
 
 I've put the build, test and packaging instructions for both extensions in this single guide. If you only want to use the extension, the
-[README](README.md) is enough. The commands are the same everywhere; what differs is how you install the tools, so I've included a separate guide for each
-system. For contributions, start with [CONTRIBUTING.md](CONTRIBUTING.md); for development packages without local tools, follow [Install](README.md#install) in the README.
+[README](../README.md) is enough. The commands are the same everywhere; what differs is how you install the tools, so I've included a separate guide for each
+system. For contributions, start with [CONTRIBUTING.md](CONTRIBUTING.md); for development packages without local tools, follow [Install](INSTALL.md#install) in the installation guide.
 
 | System | Guide |
 |---|---|
-| Linux (Ubuntu, Debian, openSUSE, Arch, Fedora) | [docs/building/linux.md](docs/building/linux.md) |
-| macOS | [docs/building/macos.md](docs/building/macos.md) |
-| Windows (through WSL) | [docs/building/windows.md](docs/building/windows.md) |
-| Android (Termux) | [docs/building/termux.md](docs/building/termux.md) |
+| Linux (Ubuntu, Debian, openSUSE, Arch, Fedora) | [docs/building/linux.md](building/linux.md) |
+| macOS | [docs/building/macos.md](building/macos.md) |
+| Windows (through WSL) | [docs/building/windows.md](building/windows.md) |
+| Android (Termux) | [docs/building/termux.md](building/termux.md) |
 
 ## What the build does
 
@@ -69,7 +69,7 @@ Give it no folder argument: `node --test tests/` fails on Node 22 and newer. The
 maths, both manifests, the build and archive scripts, the workflow rules, the Mozilla signing script, the license headers,
 and whether the README and SPEC still match the code. A test that needs a missing tool (`bash`, `zip`, `unzip`, `git`,
 `tar`, `python3`) skips itself; the license recovery test also requires either `sha256sum` or `shasum`. The signing tests need `python3`. `tests/e2e/run.js` is an optional browser test that needs
-Playwright; see [Testing status](README.md#testing-status) for the recorded verification results and [the manual regression checklist](README.md#manual-regression-checklist) for physical-device checks. Follow [CONTRIBUTING.md](CONTRIBUTING.md#testing) when reporting test results for a contribution.
+Playwright; see [Testing status](TESTING.md#testing-status) for the recorded verification results and [the manual regression checklist](TESTING.md#manual-regression-checklist) for physical-device checks. Follow [CONTRIBUTING.md](CONTRIBUTING.md#testing) when reporting test results for a contribution.
 
 ## Try the build in a browser
 
@@ -77,19 +77,19 @@ Playwright; see [Testing status](README.md#testing-status) for the recorded veri
   the `chromium/` folder.
 - **Firefox on the desktop:** open `about:debugging#/runtime/this-firefox`, choose Load Temporary Add-on and pick
   `firefox/manifest.json`.
-- **Android:** see [Install](README.md#install) in the README. Official Release and Beta Firefox only run signed add-ons; unsigned installation in forks depends on their own policies.
+- **Android:** see [Install](INSTALL.md#install) in the installation guide. Official Release and Beta Firefox only run signed add-ons; unsigned installation in forks depends on their own policies.
 
 ## Source archives, signing and releases
 
 `bash scripts/make-archive.sh <chromium|firefox> <development|release> <branch> <package>` packs a package together with
 the committed source, after checking every payload file with `scripts/verify-package.py`. It needs a git checkout with nothing uncommitted. I've set up the GitHub workflows to handle this and Mozilla
-signing for you; see [Releases and automation](README.md#releases-and-automation) in the README.
+signing for you; see [Releases and automation](RELEASES.md#releases-and-automation) in the installation guide.
 
 If the script reports uncommitted changes, commit or stash them, then run `bash scripts/build.sh` from the final clean
 checkout. Replace the old package with the rebuilt one (sign the rebuilt package again if signing is required), then
 rerun `make-archive.sh` with the replacement package. Each successful build records its exact epoch in `dist/.build-epoch-<browser>`. The archive script reads that record unless an explicit `SOURCE_DATE_EPOCH` is supplied; when packaging a package from another build, provide its original epoch explicitly. The Firefox workflow passes the epoch from the build job to the signing job.
 
-The manual **Test release** workflow produces `test-release-bundle.tar.gz` with the Chromium ZIP, unsigned Firefox XPI and one shared `source.tar.gz`. Download it from the successful run's Artifacts section before its three-day retention expires; see [Install](README.md#install). All source archives retain `.source-date-epoch` for unsigned rebuilds with the same toolchain. The verifier rejects missing, extra, duplicate or changed payload files; it permits known Mozilla signature files only for signed Firefox packaging. Before the Firefox signing job uses Mozilla credentials, it also verifies the downloaded unsigned directory against the checked-out source. It does not validate signatures cryptographically. All three workflow summaries report successful payload verification, including the full license. The filename check for committed secrets is a heuristic, not a content scan.
+The manual **Test release** workflow produces `test-release-bundle.tar.gz` with the Chromium ZIP, unsigned Firefox XPI and one shared `source.tar.gz`. Download it from the successful run's Artifacts section before its three-day retention expires; see [Install](INSTALL.md#install). All source archives retain `.source-date-epoch` for unsigned rebuilds with the same toolchain. The verifier rejects missing, extra, duplicate or changed payload files; it permits known Mozilla signature files only for signed Firefox packaging. Before the Firefox signing job uses Mozilla credentials, it also verifies the downloaded unsigned directory against the checked-out source. It does not validate signatures cryptographically. All three workflow summaries report successful payload verification, including the full license. The filename check for committed secrets is a heuristic, not a content scan.
 
 ## Verify a local package
 
