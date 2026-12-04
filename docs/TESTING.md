@@ -62,6 +62,10 @@ The exact source commit, package hashes, browser versions for this run and autom
 
 The [screenshot gallery](../Screenshots/README.md) shows the extension menu and refresh icon, appearance preview and controls, behavior settings, reset controls and expanded license notice on the earlier 0.1.1 build. The appearance version label was edited to 0.1.2 for documentation; the capture shows vibration is unavailable in that browser. These images confirm visible UI elements only, not gesture behavior, offline license-link functionality, or a fresh 0.1.2 regression run.
 
+### Debug builds for the browser fleet
+
+Use the optional debug package from Test release to diagnose installation and behavior differences across Android browsers. The debug settings page provides a local event log and JSON export. Record browser and engine version, extension version, installation method, failed check and reproduction steps; review the export before sharing. See [debug instructions](../debug/README.md). This is not a claim of new device-test results.
+
 #### Manual regression checklist
 
 Use this checklist when repeating the Android browser tests on a new build. I'll record individual results

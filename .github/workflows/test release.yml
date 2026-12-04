@@ -45,6 +45,9 @@ jobs:
           python3 scripts/verify-package.py chromium "$stage/source" "$chromium" --unsigned
           python3 scripts/verify-package.py firefox "$stage/source" "$firefox" --unsigned
 
+          # Build separate instrumented packages from the same committed source.
+          python3 debug/build.py "$stage/source" dist/debug
+
           source="dist/source.tar.gz"
           chmod -R u=rwX,go=rX "$stage/source"
           LC_ALL=C tar --sort=name --mtime="@$epoch" --owner=0 --group=0 --numeric-owner \
@@ -53,6 +56,7 @@ jobs:
           bundle="dist/test-release-bundle.tar.gz"
           LC_ALL=C tar --sort=name --mtime="@$epoch" --owner=0 --group=0 --numeric-owner \
             -C dist -cf - "$(basename "$chromium")" "$(basename "$firefox")" "$(basename "$source")" \
+              debug/double-tap-to-refresh-chromium-debug.zip debug/double-tap-to-refresh-firefox-debug.xpi \
             | gzip -n -9 > "$bundle"
 
           echo "bundle=$bundle" >> "$GITHUB_OUTPUT"
@@ -62,7 +66,7 @@ jobs:
             echo 'Verified extension payloads, including the bundled full GPLv3 license, against committed source.'
             echo
             echo '```'
-            sha256sum "$chromium" "$firefox" "$source" "$bundle"
+            sha256sum "$chromium" "$firefox" "$source" dist/debug/*.zip dist/debug/*.xpi "$bundle"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 

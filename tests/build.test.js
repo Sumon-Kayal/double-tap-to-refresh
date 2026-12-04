@@ -28,7 +28,7 @@ const commit = (dir, message) => assert.equal(run('git', [...GIT, 'commit', '-q'
 function scratch(t, { git = false } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dtr-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  for (const name of ['src', 'manifests', 'scripts', 'LICENSE.md', '.gitignore', 'source-date-epoch']) {
+  for (const name of ['src', 'manifests', 'scripts', 'debug', 'LICENSE.md', '.gitignore', 'source-date-epoch']) {
     fs.cpSync(path.join(ROOT, name), path.join(dir, name), { recursive: true });
   }
   if (git) {
@@ -514,8 +514,9 @@ test('test release workflow makes one source archive and both packages rebuild b
   assert.equal(result.status, 0, result.stderr);
   const bundle = path.join(dir, 'dist', 'test-release-bundle.tar.gz');
   const names = tarList(bundle);
-  assert.equal(names.length, 3);
+  assert.equal(names.length, 5);
   assert.ok(names.includes('source.tar.gz'));
+  for (const name of ['debug/double-tap-to-refresh-chromium-debug.zip', 'debug/double-tap-to-refresh-firefox-debug.xpi']) assert.ok(names.includes(name), name);
   const source = path.join(dir, 'dist', 'extracted');
   fs.mkdirSync(source);
   assert.equal(run('tar', ['-xzf', path.join(dir, 'dist', 'source.tar.gz'), '-C', source], dir).status, 0);
@@ -524,8 +525,15 @@ test('test release workflow makes one source archive and both packages rebuild b
   delete env.SOURCE_DATE_EPOCH;
   const rebuilt = run('bash', ['scripts/build.sh'], source, env);
   assert.equal(rebuilt.status, 0, rebuilt.stderr);
+  const debug = run('python3', ['debug/build.py', '.', 'dist/debug'], source, env);
+  assert.equal(debug.status, 0, debug.stderr);
   for (const name of names.filter(n => n !== 'source.tar.gz')) {
     assert.equal(sha(path.join(source, 'dist', name)), sha(path.join(dir, 'dist', name)), name);
+  }
+  for (const [browser, ext] of [['chromium', 'zip'], ['firefox', 'xpi']]) {
+    const pkg = 'dist/debug/double-tap-to-refresh-' + browser + '-debug.' + ext;
+    assert.notEqual(run('python3', ['scripts/verify-package.py', browser, '.', pkg, '--unsigned'], dir).status, 0);
+    assert.match(run('unzip', ['-p', pkg, 'manifest.json'], dir).stdout, /\[Debug\]/);
   }
   const first = sha(bundle);
   assert.equal(spawnSync('bash', ['-c', script], { cwd: dir, encoding: 'utf8', env: {

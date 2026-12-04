@@ -8,10 +8,14 @@ I use two manual workflows in `.github/workflows/`. Open **Actions → workflow 
 
 | Workflow | Use it for | Result |
 |---|---|---|
-| **Test release** (`test release.yml`) | A quick test of any branch | One download on the run page, kept 3 days: `test-release-bundle.tar.gz` with the Chromium `.zip`, the **unsigned** Firefox `.xpi` and one shared source archive (`source.tar.gz`) |
+| **Test release** (`test release.yml`) | A quick test of any branch | One download on the run page, kept 3 days: `test-release-bundle.tar.gz` with the Chromium `.zip`, the **unsigned** Firefox `.xpi` and one shared source archive (`source.tar.gz`), plus two isolated unsigned packages in `debug/` |
 | **Release** (`release.yml`) | Publish both variants together for an existing release tag | Five release assets; see below |
 
 The branch always comes from *Use workflow from*. Select `main` for integrated source or the branch you want to test. The status badges track `main`; open the workflow run history for other branches. Test release needs no tag and never publishes a GitHub Release. Use it for development and unsigned testing.
+
+### Debug variants for browser testing
+
+The Test release bundle also contains `debug/double-tap-to-refresh-chromium-debug.zip` and `debug/double-tap-to-refresh-firefox-debug.xpi`. I use these optional test packages to collect local diagnostic events from the browser fleet; the regular packages are unchanged. Open the debug extension settings to refresh, copy, export or clear the bounded log. See [Debug builds](../debug/README.md) for installation limitations, privacy and rebuilding. Release still publishes exactly five production assets, never a debug package.
 
 ### Unified release workflow
 

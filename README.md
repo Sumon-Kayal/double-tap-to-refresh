@@ -59,6 +59,8 @@ Download a package from [GitHub Releases][Releases-url] or [development builds][
 
 These are the unified Release workflow's asset names; earlier releases and test bundles may use different filenames. Official Firefox Release and Beta require a signed XPI for permanent installation. The two source archives are buildable source, not installable extensions. See the [installation guide](docs/INSTALL.md) for details.
 
+For browser compatibility testing, Test release includes separate unsigned debug packages with a local exportable event log. See [Debug builds](debug/README.md). Normal release packages do not include the logger.
+
 ## Features
 
 - **Quick refresh:** double-tap with a finger, pen or mouse; a single pointer tap only shows a countdown ring.

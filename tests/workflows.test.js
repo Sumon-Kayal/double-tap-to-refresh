@@ -241,6 +241,9 @@ test('the test release packs both extensions and one epoch-preserving committed 
   for (const member of ['$chromium', '$firefox', '$source']) {
     assert.ok(t.includes(`"$(basename "${member}")"`), `${member} goes into the bundle`);
   }
+  assert.ok(t.includes('python3 debug/build.py "$stage/source" dist/debug'));
+  for (const name of ['debug/double-tap-to-refresh-chromium-debug.zip', 'debug/double-tap-to-refresh-firefox-debug.xpi']) assert.ok(t.includes(name));
+  assert.doesNotMatch(text('release.yml'), /debug\/build\.py|dist\/debug/);
   assert.equal((t.match(/upload-artifact@/g) || []).length, 1);
   const upload = t.split(/^ {6}- name: /m).find((step) => step.startsWith('Upload test release tarball'));
   assert.match(upload, /archive: false/);

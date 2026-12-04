@@ -39,6 +39,7 @@ tests/              node --test (needs no npm packages, python3 for packaging an
 README.md           project homepage and quick links
 docs/               documentation directory
 Screenshots/        Android documentation screenshots and gallery (not extension runtime)
+debug/              test-only logger, instrumentation hooks and isolated debug builder
 docs/README.md      documentation index
 docs/INSTALL.md     package downloads, compatibility and installation
 docs/USAGE.md       gestures, settings and privacy overview
