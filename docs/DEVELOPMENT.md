@@ -38,6 +38,7 @@ tests/              node --test (needs no npm packages, python3 for packaging an
 .github/pull_request_template.md  contribution review checklist
 README.md           project homepage and quick links
 docs/               documentation directory
+Screenshots/        Android documentation screenshots and gallery (not extension runtime)
 docs/README.md      documentation index
 docs/INSTALL.md     package downloads, compatibility and installation
 docs/USAGE.md       gestures, settings and privacy overview

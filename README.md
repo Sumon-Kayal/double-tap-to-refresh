@@ -30,7 +30,7 @@
 [![Download from GitHub][Download button]][Releases-url]
 [![Development builds][Actions button]][Actions-url]
 
-[Install](#install) · [Features](#features) · [Documentation](#documentation) · [Testing](docs/TESTING.md) · [Contributing](docs/CONTRIBUTING.md)
+[Install](#install) · [Features](#features) · [Screenshots](#screenshots) · [Documentation](#documentation) · [Testing](docs/TESTING.md) · [Contributing](docs/CONTRIBUTING.md)
 
 </div>
 
@@ -70,6 +70,17 @@ Official Firefox Release and Beta require a signed XPI for permanent installatio
 - **Lightweight and private:** about 35 KB of script per page, no runtime libraries or network requests.
 
 See [Using it](docs/USAGE.md#using-it) for gestures and [Settings](docs/USAGE.md#settings) for configuration.
+
+## Screenshots
+
+I captured these on Iceraven for Android, using the 0.1.1 build. The appearance screenshot's version label has been updated to 0.1.2 for this documentation preview; the interface itself is unchanged.
+
+<p align="center">
+  <a href="Screenshots/01-iceraven-extension-menu.webp"><img src="Screenshots/01-iceraven-extension-menu.webp" alt="Double Tap to Refresh in Iceraven's extension menu" width="240"></a>
+  <a href="Screenshots/02-appearance-settings.png"><img src="Screenshots/02-appearance-settings.png" alt="Appearance settings and live preview (version label edited)" width="240"></a>
+</p>
+
+[View all four screenshots](Screenshots/README.md), including behavior settings, reset controls and the GPLv3 license notice.
 
 ## Documentation
 
