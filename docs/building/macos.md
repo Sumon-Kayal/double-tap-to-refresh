@@ -38,6 +38,8 @@ bash scripts/build.sh
 node --test
 ```
 
+To build both diagnostic variants locally (Python 3 required), use `bash scripts/build.sh --debug`. To build both normal and debug variants together, use `bash scripts/build.sh --with-debug`. For one browser, for example `bash scripts/build.sh firefox --debug`. The debug packages go to `dist/debug/`; see [all local build options](../BUILDING.md#local-build-options).
+
 The build creates `chromium/`, `firefox/` and `dist/`; The build guide explains what is in them. `node --test` takes no folder
 argument.
 

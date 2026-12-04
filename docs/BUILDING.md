@@ -13,7 +13,7 @@ system. For contributions, start with [CONTRIBUTING.md](CONTRIBUTING.md); for de
 
 ## What the build does
 
-`bash scripts/build.sh [chromium|firefox|all]` (no argument builds both) takes `src/`, the browser's manifest from
+`bash scripts/build.sh [chromium|firefox|all] [--debug|--with-debug]` (no argument builds both normal variants) takes `src/`, the browser's manifest from
 `manifests/` and the root license (normally `LICENSE.md`), and writes:
 
 | Output | What it is |
@@ -21,6 +21,7 @@ system. For contributions, start with [CONTRIBUTING.md](CONTRIBUTING.md); for de
 | `chromium/` | the unpacked Chromium extension: `src/`, `manifests/chromium.json` as `manifest.json`, and the license as `LICENSE.txt` |
 | `firefox/` | the same for Firefox, with `manifests/firefox.json` |
 | `dist/` | `double-tap-to-refresh-chromium-<label>.zip` and `double-tap-to-refresh-firefox-<label>.xpi` (the `.xpi` is not signed), plus per-browser `.build-epoch-<browser>` metadata |
+| `dist/debug/` | Optional separate unsigned debug ZIP/XPI; normal builds do not write here |
 
 The settings page displays a short GPL-3.0-only notice. Its **View full GPLv3 license** link opens the local `LICENSE.txt`,
 which is copied unchanged from the complete root license. Never replace the root license with the short notice. Local builds first look for `LICENSE.md`, `LICENSE` or `LICENSE.txt`. If all are missing, the script warns and attempts to download the official GPLv3 plain text from GNU over HTTPS using `curl` (or `wget` if curl is unavailable). It verifies SHA-256 against the original repository license, saves it as `LICENSE.md`, and continues. A failed download (including no internet), missing downloader or checksum tool, or mismatched checksum aborts before packaging. If curl is installed but its download fails, the script aborts; wget is used only if curl is unavailable. An existing empty license fails rather than being overwritten. GitHub Actions still requires a local committed license and never uses this fallback. No network access is needed when a nonempty local license exists or to read the bundled license.
@@ -39,10 +40,9 @@ byte-identical unsigned packages with the same build epoch and toolchain, becaus
 | `unzip` | the build tests |
 | `git` | `scripts/make-archive.sh` and the build tests |
 | `node` 18 or newer | the tests (checked on Node 18, 20, 22 and 24; the GitHub workflows use 22); `web-ext` needs Node 20 or newer; Release uses `web-ext` 10.9.0 |
-| `python3` | package payload verification and the signing-script tests; with Pillow, `scripts/make-icons.py` |
+| `python3` | debug builds, package payload verification and the signing-script tests; with Pillow, `scripts/make-icons.py` |
 
-To only build the packages, `bash`, GNU `touch`, `find`, `sed`, `sort` and `zip` are enough. The rest is for the tests,
-source archives and signing. For recovery of a missing license, the optional downloader and checksum tools listed above are required.
+To build only normal packages, `bash`, GNU `touch`, `find`, `sed`, `sort` and `zip` are enough. Debug builds also require `python3`. The rest is for the tests, source archives and signing. For recovery of a missing license, the optional downloader and checksum tools listed above are required.
 
 ## Build
 
@@ -58,6 +58,25 @@ Run the scripts with `bash`: a fresh clone may not have the executable bit set, 
 `Permission denied`. The build prints one line per browser, for example
 `Built firefox 0.1.2 (version 0.1.2): firefox/ and dist/double-tap-to-refresh-firefox-0.1.2.xpi (… bytes)`.
 Build one browser with `bash scripts/build.sh chromium` or `bash scripts/build.sh firefox`.
+
+## Local build options
+
+| Command | Output |
+|---|---|
+| `bash scripts/build.sh` | Both normal builds (default) |
+| `bash scripts/build.sh chromium` | Normal Chromium only |
+| `bash scripts/build.sh firefox` | Normal Firefox only |
+| `bash scripts/build.sh --debug` | Both debug builds only |
+| `bash scripts/build.sh chromium --debug` | Debug Chromium only |
+| `bash scripts/build.sh firefox --debug` | Debug Firefox only |
+| `bash scripts/build.sh --with-debug` | Both normal and both debug builds |
+| `bash scripts/build.sh chromium --with-debug` | Normal and debug Chromium |
+| `bash scripts/build.sh firefox --with-debug` | Normal and debug Firefox |
+| `bash scripts/build.sh --help` | Display usage |
+
+`all` may be supplied explicitly before either flag. Place the browser selector before the mode flag. Debug builds use Python 3 and the same source epoch as the normal build; they are derived in a temporary directory and payload-verified there. The debug filenames in `dist/debug/` are `double-tap-to-refresh-chromium-debug.zip` and `double-tap-to-refresh-firefox-debug.xpi`. Extract the debug Chromium ZIP to a separate empty directory for unpacked installation. Use the debug Firefox XPI only where unsigned installation is supported, or extract it for temporary testing. Do not submit debug builds to AMO.
+
+Debug-only mode leaves existing normal packages and unpacked directories untouched. Normal builds leave previously generated debug files untouched; a single-browser build does not remove another browser's old package. Check timestamps/version before installing. See the [debug guide](../debug/README.md) for local logging and export. The Release workflow still calls the default normal builder and never publishes debug packages.
 
 ## Run the tests
 

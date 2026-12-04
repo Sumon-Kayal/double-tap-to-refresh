@@ -65,15 +65,17 @@ docs/CHANGELOG.md   what changed in each version
 **Local build**
 
 ```sh
-bash scripts/build.sh [chromium|firefox|all]
+bash scripts/build.sh [chromium|firefox|all] [--debug|--with-debug]
 ```
 
-Omit the argument to build both browsers. The generated directories are `chromium/`, `firefox/` and `dist/`. Current packages:
+Omit arguments for both normal builds. Add `--debug` for debug-only or `--with-debug` for normal plus debug; either mode accepts a browser selector before the flag. See [local build options](BUILDING.md#local-build-options). Normal generated directories are `chromium/`, `firefox/` and `dist/`; debug packages are isolated in `dist/debug/`. Current normal packages:
 
 | Browser | Package in `dist/` |
 |---|---|
 | Chromium | `double-tap-to-refresh-chromium-0.1.2-beta.zip` |
 | Firefox | `double-tap-to-refresh-firefox-0.1.2.xpi` (unsigned) |
+| Debug Chromium | `debug/double-tap-to-refresh-chromium-debug.zip` |
+| Debug Firefox | `debug/double-tap-to-refresh-firefox-debug.xpi` (unsigned) |
 
 Never edit the generated browser folders by hand; the next build overwrites them. They are ignored by Git. If an older commit already tracks them, run `git rm -r --cached chromium firefox` once. Run the scripts with `bash` because a fresh clone may not have the executable bit set. See [BUILDING.md](BUILDING.md) for dependencies and platform setup.
 

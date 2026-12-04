@@ -33,6 +33,8 @@ bash scripts/build.sh
 node --test
 ```
 
+To build both diagnostic variants locally (Python 3 required), use `bash scripts/build.sh --debug`. To build both normal and debug variants together, use `bash scripts/build.sh --with-debug`. For one browser, for example `bash scripts/build.sh firefox --debug`. The debug packages go to `dist/debug/`; see [all local build options](../BUILDING.md#local-build-options).
+
 Clone into your Linux home folder (as above), not under `/mnt/c`: the Windows drive is slow from WSL and does not keep Unix
 file modes.
 

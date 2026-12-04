@@ -8,10 +8,15 @@ Open the debug extension's settings and scroll to **Debug log**. Reproduce the p
 
 The log retains at most 300 events (UTC timestamp and fixed event label), plus the extension version in the export. It records extension startup, mounting, taps, timing misses, dragging, docking, reload routes and failures, settings actions and vibration availability. No raw errors, URLs, tab IDs, page content, settings values, credentials or remote transmission. Events can be lost during abrupt reloads or extension shutdown; a missing event is not proof that an action did not occur. The logger uses the existing storage permission only.
 
-Rebuild from an extracted full source archive:
+Build locally from a checkout or extracted full source archive with Python 3 installed:
 
 ```sh
-python3 debug/build.py . dist/debug
+bash scripts/build.sh --debug                 # both debug variants only
+bash scripts/build.sh firefox --debug          # Firefox debug only
+bash scripts/build.sh chromium --debug         # Chromium debug only
+bash scripts/build.sh --with-debug             # normal and debug for both
 ```
+
+Add a browser selector before `--with-debug` to build only that browser in both modes. The default command without flags still builds normal packages only. See [all local build options](../docs/BUILDING.md#local-build-options). Debug packages go to `dist/debug/`; extract Chromium's ZIP to a separate directory for unpacked installation. The lower-level builder remains available as `python3 debug/build.py . dist/debug --browser firefox` (omit `--browser` to build both). It resolves the build epoch from the original source tree. Neither local debug mode modifies existing normal packages or publishes anything.
 
 The builder derives a temporary instrumented source tree, fails if a hook no longer matches, builds through the existing build script, and verifies each debug payload against that derived tree. It does not change the production source or package. The ordinary verifier intentionally rejects debug packages when compared with production source. Debug components are included in full source archives but never injected by the normal build or Release workflow. Do not submit these packages to AMO or distribute them as production builds. Official Firefox Release/Beta still enforce signatures; use compatible forks or a temporary development installation for unsigned testing.

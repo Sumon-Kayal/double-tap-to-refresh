@@ -143,6 +143,44 @@ test('build.sh builds one browser on request and rejects anything else', { skip:
   assert.equal(build(dir, 'firefox', 'chromium').status, 2);
 });
 
+test('local debug options select browsers, keep normal outputs separate and share the source epoch', { skip: SKIP }, (t) => {
+  const dir = scratch(t, { git: true });
+  const debugDir = path.join(dir, 'dist', 'debug');
+  const chromeDebug = 'double-tap-to-refresh-chromium-debug.zip';
+  const firefoxDebug = 'double-tap-to-refresh-firefox-debug.xpi';
+  const help = build(dir, '--help');
+  assert.equal(help.status, 0);
+  assert.match(help.stdout, /--debug\|--with-debug/);
+  for (const args of [['--wrong'], ['firefox', '--wrong'], ['firefox', '--debug', '--with-debug'], ['--debug', 'firefox']]) {
+    assert.equal(build(dir, ...args).status, 2, args.join(' '));
+  }
+  const single = build(dir, 'firefox', '--debug');
+  assert.equal(single.status, 0, single.stderr);
+  assert.deepEqual(fs.readdirSync(debugDir), [firefoxDebug]);
+  assert.ok(!fs.existsSync(path.join(dir, 'firefox')));
+  assert.ok(!fs.existsSync(path.join(dir, 'chromium')));
+  const firefoxHash = sha(path.join(debugDir, firefoxDebug));
+  const direct = run('python3', ['debug/build.py', '.', 'dist/direct', '--browser', 'firefox'], dir);
+  assert.equal(direct.status, 0, direct.stderr);
+  assert.equal(sha(path.join(dir, 'dist', 'direct', firefoxDebug)), firefoxHash);
+  const chromium = build(dir, 'chromium', '--with-debug');
+  assert.equal(chromium.status, 0, chromium.stderr);
+  assert.ok(fs.existsSync(path.join(dir, 'chromium', 'manifest.json')));
+  assert.ok(!fs.existsSync(path.join(dir, 'firefox')));
+  assert.ok(!zipList(path.join(dir, 'dist', 'double-tap-to-refresh-chromium-' + label(json(path.join(dir, 'manifests', 'chromium.json'))) + '.zip')).some(n => n.startsWith('debug/')));
+  assert.equal(sha(path.join(debugDir, firefoxDebug)), firefoxHash, 'unselected debug package is unchanged');
+  const combined = build(dir, 'all', '--with-debug');
+  assert.equal(combined.status, 0, combined.stderr);
+  assert.deepEqual(fs.readdirSync(debugDir).sort(), [chromeDebug, firefoxDebug]);
+  assert.equal(sha(path.join(debugDir, firefoxDebug)), firefoxHash);
+  const normalPackages = fs.readdirSync(path.join(dir, 'dist')).filter(n => n.endsWith('.zip') || n.endsWith('.xpi'));
+  const normalHashes = normalPackages.map(n => sha(path.join(dir, 'dist', n)));
+  assert.equal(build(dir, '--debug').status, 0);
+  assert.deepEqual(normalPackages.map(n => sha(path.join(dir, 'dist', n))), normalHashes);
+  assert.equal(build(dir).status, 0);
+  assert.deepEqual(normalPackages.map(n => sha(path.join(dir, 'dist', n))), normalHashes);
+});
+
 test('build.sh needs a license: LICENSE.md, or LICENSE as a fallback', { skip: SKIP }, (t) => {
   const none = scratch(t);
   fs.rmSync(path.join(none, 'LICENSE.md'));

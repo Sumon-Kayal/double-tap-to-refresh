@@ -54,7 +54,9 @@ Earlier releases and test builds can use versioned filenames instead. See [Relea
 1. Sign in to GitHub and open the [Test release workflow][Test build-url].
 2. Select a completed successful run for your chosen branch, or run the workflow if you have repository permissions.
 3. Open its **Artifacts** section and download `test-release-bundle.tar.gz` before it expires.
-4. Extract the bundle and select the package for your browser. The shared `source.tar.gz` is included for reproducible builds.
+4. Extract the bundle and select the normal package for your browser. For diagnostic testing only, choose the corresponding unsigned variant in `debug/`. The shared `source.tar.gz` is included for reproducible normal and debug builds.
+
+For local diagnostic packages, see [local build options](BUILDING.md#local-build-options). Debug variants have a separate name and Firefox ID; disable the normal copy before testing so the two extensions do not display overlapping refresh balls.
 
 These are development builds, not store releases. The downloads badge counts GitHub release assets, not installations or workflow artifacts.
 

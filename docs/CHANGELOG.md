@@ -18,6 +18,7 @@ I release this project under **GPL-3.0-only**.
 - Added four Iceraven Android screenshots and a gallery linked from the README and usage guide. The appearance image is a 0.1.1 capture with the displayed version label updated to 0.1.2 for documentation only; this is not a new device test or AMO approval.
 - Synchronized the installation, build, development, specification, support, testing and release guides with the five-asset Release pipeline, automatic listed submission, compatible-tag safeguards and screenshot provenance. Recorded the earlier successful signing step separately from its failed verification and skipped publication.
 - Added separate unsigned Chromium and Firefox debug builds to Test release, with a bounded local diagnostic log, settings export controls, distinct Firefox ID and regression coverage. Production runtime, manifests and Release workflow remain unchanged.
+- Added local `build.sh` modes `--debug` and `--with-debug`, accepting Chromium, Firefox or both. Preserved the default normal build and isolated debug packages in `dist/debug/`; both modes use the original source epoch. Synchronized the build guide, all four platform guides and CLI regression tests.
 - Public AMO listing approval and end-to-end hosted release verification are pending; this entry does not claim publication.
 
 ### Tracked source epoch fallback (2026-12-04)

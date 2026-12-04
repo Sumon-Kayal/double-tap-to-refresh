@@ -15,7 +15,7 @@ The branch always comes from *Use workflow from*. Select `main` for integrated s
 
 ### Debug variants for browser testing
 
-The Test release bundle also contains `debug/double-tap-to-refresh-chromium-debug.zip` and `debug/double-tap-to-refresh-firefox-debug.xpi`. I use these optional test packages to collect local diagnostic events from the browser fleet; the regular packages are unchanged. Open the debug extension settings to refresh, copy, export or clear the bounded log. See [Debug builds](../debug/README.md) for installation limitations, privacy and rebuilding. Release still publishes exactly five production assets, never a debug package.
+The Test release bundle also contains `debug/double-tap-to-refresh-chromium-debug.zip` and `debug/double-tap-to-refresh-firefox-debug.xpi`. I use these optional test packages to collect local diagnostic events from the browser fleet; the regular packages are unchanged. Open the debug extension settings to refresh, copy, export or clear the bounded log. Reproduce these debug builds locally with `bash scripts/build.sh --debug`, or build normal and debug packages together using `bash scripts/build.sh --with-debug`. The local output is `dist/debug/`. See [Debug builds](../debug/README.md) for installation limitations, privacy and rebuilding. Release still publishes exactly five production assets, never a debug package.
 
 ### Unified release workflow
 

@@ -64,7 +64,7 @@ The [screenshot gallery](../Screenshots/README.md) shows the extension menu and 
 
 ### Debug builds for the browser fleet
 
-Use the optional debug package from Test release to diagnose installation and behavior differences across Android browsers. The debug settings page provides a local event log and JSON export. Record browser and engine version, extension version, installation method, failed check and reproduction steps; review the export before sharing. See [debug instructions](../debug/README.md). This is not a claim of new device-test results.
+Use the optional debug package from Test release to diagnose installation and behavior differences across Android browsers. The debug settings page provides a local event log and JSON export. Record browser and engine version, extension version, installation method, failed check and reproduction steps; review the export before sharing. For local testing use `bash scripts/build.sh firefox --debug` or `bash scripts/build.sh chromium --debug`; use `--with-debug` to compare the selected browser's normal and diagnostic variants. See [debug instructions](../debug/README.md). This is not a claim of new device-test results.
 
 #### Manual regression checklist
 
