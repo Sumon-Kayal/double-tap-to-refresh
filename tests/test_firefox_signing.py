@@ -7,12 +7,14 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import sys
 import unittest
 from unittest.mock import patch
 import warnings
 from urllib.error import HTTPError
 import zipfile
 
+sys.path.insert(0, str(Path(__file__).parents[1] / 'scripts'))
 spec = importlib.util.spec_from_file_location('signing', Path(__file__).parents[1] / 'scripts/resume-firefox-signing.py')
 signing = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(signing)
@@ -31,11 +33,11 @@ class SigningTests(unittest.TestCase):
         self.payload = self.zip()
         self.calls = []
 
-    def zip(self, changed=False):
+    def zip(self, changed=False, manifest=None):
         output = io.BytesIO()
         with zipfile.ZipFile(output, 'w') as archive:
             for file in self.source.iterdir():
-                archive.writestr(file.name, b'changed' if changed else file.read_bytes())
+                archive.writestr(file.name, manifest if file.name == 'manifest.json' and manifest is not None else (b'changed' if changed else file.read_bytes()))
             archive.writestr('META-INF/mozilla.rsa', b'signature')
         return output.getvalue()
 
@@ -51,6 +53,22 @@ class SigningTests(unittest.TestCase):
         self.assertTrue(signing.resume(self.source, self.dest, fetch=self.fetch))
         self.assertEqual(self.dest.read_bytes(), self.payload)
         self.assertIn('addon%40example.test/versions/1.2.3/', self.calls[0])
+
+    def test_manifest_formatting_only_is_accepted(self):
+        self.payload = self.zip(manifest=json.dumps(self.manifest, indent=2, sort_keys=True).encode())
+        self.assertTrue(signing.resume(self.source, self.dest, fetch=self.fetch))
+
+    def test_semantic_or_ambiguous_manifest_changes_are_rejected(self):
+        for value in [b'{"version":"9"}', b'{"version":"1.2.3","version":"1.2.3"}', b'invalid']:
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, 'different contents'):
+                signing.verify_payload(self.zip(manifest=value), self.source)
+
+    def test_listed_channel_recovery(self):
+        def listed(url):
+            return self.payload if url.endswith('.xpi') else self.version().replace(b'unlisted', b'listed')
+        self.assertTrue(signing.resume(self.source, self.dest, fetch=listed, channel='listed'))
+        with self.assertRaisesRegex(ValueError, 'distribution channel'):
+            signing.resume(self.source, self.dest, fetch=listed)
 
     def test_version_without_a_dot_is_looked_up_by_number(self):
         self.manifest['version'] = '7'

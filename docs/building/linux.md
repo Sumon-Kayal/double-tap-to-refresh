@@ -58,6 +58,8 @@ bash scripts/build.sh
 node --test
 ```
 
+To build both diagnostic variants locally (Python 3 required), use `bash scripts/build.sh --debug`. To build both normal and debug variants together, use `bash scripts/build.sh --with-debug`. For one browser, for example `bash scripts/build.sh firefox --debug`. The debug packages go to `dist/debug/`; see [all local build options](../BUILDING.md#local-build-options).
+
 The build creates `chromium/`, `firefox/` and `dist/`; The build guide explains what is in them. `node --test` takes no folder
 argument.
 
@@ -72,6 +74,9 @@ For contributions, follow the fork-based setup in [CONTRIBUTING.md](../CONTRIBUT
 - **Chromium, Chrome, Edge, Brave:** open `chrome://extensions`, turn on Developer mode, choose Load unpacked and pick the
   `chromium/` folder.
 - **Firefox:** open `about:debugging#/runtime/this-firefox`, choose Load Temporary Add-on and pick `firefox/manifest.json`.
+
+
+For diagnostic variants, follow [Load the debug packages](../BUILDING.md#load-the-debug-packages) instead of selecting the normal browser folders. Extract the Chromium debug ZIP or Firefox debug XPI into its own empty directory, and disable the normal extension before testing.
 
 ## Optional: web-ext
 

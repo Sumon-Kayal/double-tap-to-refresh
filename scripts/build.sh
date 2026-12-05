@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Chromium: unpacked extension packaged as ZIP.
 # Firefox: unsigned XPI; signed separately via GitHub Actions.
-# Usage: scripts/build.sh [chromium|firefox|all] (default: all)
+# Usage: scripts/build.sh [chromium|firefox|all] [--debug|--with-debug] (default: all, normal builds)
 # The settings notice is in options.html; the complete license is bundled as LICENSE.txt.
 # Documentation: docs/BUILDING.md
 set -euo pipefail
@@ -11,16 +11,34 @@ cd "$(dirname "$0")/.."
 . scripts/lib.sh
 
 usage() {
-  echo "usage: scripts/build.sh [chromium|firefox|all]" >&2
-  exit 2
+  echo "usage: scripts/build.sh [chromium|firefox|all] [--debug|--with-debug]" >&2
 }
 
-[ $# -le 1 ] || usage
-case "${1:-all}" in
-  all) targets=(chromium firefox) ;;
-  chromium | firefox) targets=("$1") ;;
-  *) usage ;;
+if [ "$#" -eq 1 ] && [ "$1" = --help ]; then
+  usage 2>&1
+  echo "  default: normal unsigned build; --debug: debug only; --with-debug: normal and debug"
+  exit 0
+fi
+
+browser=all
+case "${1:-}" in
+  all | chromium | firefox) browser=$1; shift ;;
 esac
+[ "$#" -le 1 ] || { usage; exit 2; }
+case "${1:-}" in
+  "") mode=normal ;;
+  --debug) mode=debug ;;
+  --with-debug) mode=combined ;;
+  *) usage; exit 2 ;;
+esac
+case "$browser" in
+  all) targets=(chromium firefox) ;;
+  *) targets=("$browser") ;;
+esac
+
+if [ "$mode" != normal ]; then
+  command -v python3 >/dev/null || die "debug builds require python3"
+fi
 
 license=
 for candidate in LICENSE.md LICENSE LICENSE.txt; do
@@ -69,6 +87,15 @@ fi
 
 epoch=$(source_epoch)
 export TZ=UTC LC_ALL=C # zip stores local time and sorts by locale
+
+build_debug() {
+  SOURCE_DATE_EPOCH="$epoch" python3 debug/build.py . dist/debug --browser "$browser"
+}
+
+if [ "$mode" = debug ]; then
+  build_debug
+  exit 0
+fi
 mkdir -p dist
 
 for target in "${targets[@]}"; do
@@ -104,3 +131,7 @@ for target in "${targets[@]}"; do
   printf '%s\n' "$epoch" > "dist/.build-epoch-$target"
   echo "Built $target $label (version $version): $target/ and $package ($(wc -c <"$package") bytes)"
 done
+
+if [ "$mode" = combined ]; then
+  build_debug
+fi

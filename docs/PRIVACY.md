@@ -29,6 +29,10 @@ The full GPLv3 license is bundled and can be read offline. Local **development b
 
 Use **Restore defaults** to restore the six preferences without clearing the saved position. Use **Reset position** separately to clear the saved location and return the ball to its default spot. The browser manages extension storage, including what happens when you uninstall it. See [Settings](USAGE.md#settings) for the controls and defaults.
 
+## Optional debug builds
+
+Only the separate unsigned debug variants (local builds, Test release and GitHub Release) keep a local buffer of up to 300 diagnostic events: UTC timestamp and predefined event name. Export adds the extension version. The log excludes page URLs, page content, raw errors, tab IDs and settings values. No remote transmission occurs; the tester explicitly copies or exports it, and can clear it in settings. Production packages do not contain the logger. See [debug instructions](../debug/README.md).
+
 ## Questions
 
 For questions about this extension's privacy behavior, open an [issue](https://github.com/Sumon-Kayal/double-tap-to-refresh/issues). Do not include private page URLs, credentials or personal data in public reports.

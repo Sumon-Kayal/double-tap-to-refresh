@@ -13,7 +13,7 @@ system. For contributions, start with [CONTRIBUTING.md](CONTRIBUTING.md); for de
 
 ## What the build does
 
-`bash scripts/build.sh [chromium|firefox|all]` (no argument builds both) takes `src/`, the browser's manifest from
+`bash scripts/build.sh [chromium|firefox|all] [--debug|--with-debug]` (no argument builds both normal variants) takes `src/`, the browser's manifest from
 `manifests/` and the root license (normally `LICENSE.md`), and writes:
 
 | Output | What it is |
@@ -21,6 +21,7 @@ system. For contributions, start with [CONTRIBUTING.md](CONTRIBUTING.md); for de
 | `chromium/` | the unpacked Chromium extension: `src/`, `manifests/chromium.json` as `manifest.json`, and the license as `LICENSE.txt` |
 | `firefox/` | the same for Firefox, with `manifests/firefox.json` |
 | `dist/` | `double-tap-to-refresh-chromium-<label>.zip` and `double-tap-to-refresh-firefox-<label>.xpi` (the `.xpi` is not signed), plus per-browser `.build-epoch-<browser>` metadata |
+| `dist/debug/` | Optional separate unsigned debug ZIP/XPI; normal builds do not write here |
 
 The settings page displays a short GPL-3.0-only notice. Its **View full GPLv3 license** link opens the local `LICENSE.txt`,
 which is copied unchanged from the complete root license. Never replace the root license with the short notice. Local builds first look for `LICENSE.md`, `LICENSE` or `LICENSE.txt`. If all are missing, the script warns and attempts to download the official GPLv3 plain text from GNU over HTTPS using `curl` (or `wget` if curl is unavailable). It verifies SHA-256 against the original repository license, saves it as `LICENSE.md`, and continues. A failed download (including no internet), missing downloader or checksum tool, or mismatched checksum aborts before packaging. If curl is installed but its download fails, the script aborts; wget is used only if curl is unavailable. An existing empty license fails rather than being overwritten. GitHub Actions still requires a local committed license and never uses this fallback. No network access is needed when a nonempty local license exists or to read the bundled license.
@@ -39,10 +40,9 @@ byte-identical unsigned packages with the same build epoch and toolchain, becaus
 | `unzip` | the build tests |
 | `git` | `scripts/make-archive.sh` and the build tests |
 | `node` 18 or newer | the tests (checked on Node 18, 20, 22 and 24; the GitHub workflows use 22); `web-ext` needs Node 20 or newer; Release uses `web-ext` 10.9.0 |
-| `python3` | package payload verification and the signing-script tests; with Pillow, `scripts/make-icons.py` |
+| `python3` | debug builds, package payload verification and the signing-script tests; with Pillow, `scripts/make-icons.py` |
 
-To only build the packages, `bash`, GNU `touch`, `find`, `sed`, `sort` and `zip` are enough. The rest is for the tests,
-source archives and signing. For recovery of a missing license, the optional downloader and checksum tools listed above are required.
+To build only normal packages, `bash`, GNU `touch`, `find`, `sed`, `sort` and `zip` are enough. Debug builds also require `python3`. The rest is for the tests, source archives and signing. For recovery of a missing license, the optional downloader and checksum tools listed above are required.
 
 ## Build
 
@@ -56,8 +56,27 @@ bash scripts/build.sh
 
 Run the scripts with `bash`: a fresh clone may not have the executable bit set, and then `./scripts/build.sh` says
 `Permission denied`. The build prints one line per browser, for example
-`Built firefox 0.1.1 (version 0.1.1): firefox/ and dist/double-tap-to-refresh-firefox-0.1.1.xpi (… bytes)`.
+`Built firefox 0.1.2 (version 0.1.2): firefox/ and dist/double-tap-to-refresh-firefox-0.1.2.xpi (… bytes)`.
 Build one browser with `bash scripts/build.sh chromium` or `bash scripts/build.sh firefox`.
+
+## Local build options
+
+| Command | Output |
+|---|---|
+| `bash scripts/build.sh` | Both normal builds (default) |
+| `bash scripts/build.sh chromium` | Normal Chromium only |
+| `bash scripts/build.sh firefox` | Normal Firefox only |
+| `bash scripts/build.sh --debug` | Both debug builds only |
+| `bash scripts/build.sh chromium --debug` | Debug Chromium only |
+| `bash scripts/build.sh firefox --debug` | Debug Firefox only |
+| `bash scripts/build.sh --with-debug` | Both normal and both debug builds |
+| `bash scripts/build.sh chromium --with-debug` | Normal and debug Chromium |
+| `bash scripts/build.sh firefox --with-debug` | Normal and debug Firefox |
+| `bash scripts/build.sh --help` | Display usage |
+
+`all` may be supplied explicitly before either flag. Place the browser selector before the mode flag. Debug builds use Python 3 and the same source epoch as the normal build; they are derived in a temporary directory and payload-verified there. The debug filenames in `dist/debug/` are `double-tap-to-refresh-chromium-debug.zip` and `double-tap-to-refresh-firefox-debug.xpi`. Extract the debug Chromium ZIP to a separate empty directory for unpacked installation. Use the debug Firefox XPI only where unsigned installation is supported, or extract it for temporary testing. Do not submit debug builds to AMO.
+
+Debug-only mode leaves existing normal packages and unpacked directories untouched. Normal builds leave previously generated debug files untouched; a single-browser build does not remove another browser's old package. Check timestamps/version before installing. See the [debug guide](../debug/README.md) for local logging and export. The Release workflow builds the normal packages and separately derives both unsigned debug packages from committed tagged source at the same build epoch. Only the normal Firefox package is submitted to Mozilla.
 
 ## Run the tests
 
@@ -79,25 +98,61 @@ Playwright; see [Testing status](TESTING.md#testing-status) for the recorded ver
   `firefox/manifest.json`.
 - **Android:** see [Install](INSTALL.md#install) in the installation guide. Official Release and Beta Firefox only run signed add-ons; unsigned installation in forks depends on their own policies.
 
+### Load the debug packages
+
+Build the selected diagnostic variants first with `bash scripts/build.sh --debug` or `bash scripts/build.sh --with-debug`. Use a new, empty directory for each extraction; if a previous test directory exists, choose a different empty directory instead of merging files.
+
+```sh
+mkdir dist/debug/chromium-unpacked
+unzip dist/debug/double-tap-to-refresh-chromium-debug.zip -d dist/debug/chromium-unpacked
+
+mkdir dist/debug/firefox-unpacked
+unzip dist/debug/double-tap-to-refresh-firefox-debug.xpi -d dist/debug/firefox-unpacked
+```
+
+Run only the extraction commands for the browser you built. For Chromium, select `dist/debug/chromium-unpacked` with Load unpacked. For desktop Firefox, choose Load Temporary Add-on in `about:debugging#/runtime/this-firefox` and select `dist/debug/firefox-unpacked/manifest.json`. For Android forks that permit unsigned file installation, use the debug XPI itself rather than extracting it; see [Android installation](INSTALL.md#firefox-for-android). Disable the normal extension before enabling its debug counterpart to avoid overlapping balls. Debug-only builds do not generate the normal browser folders. If downloading from GitHub Release, substitute the release filenames `chromium-debug.zip` and `firefox-debug.xpi` in the commands.
+
 ## Source archives, signing and releases
 
 `bash scripts/make-archive.sh <chromium|firefox> <development|release> <branch> <package>` packs a package together with
 the committed source, after checking every payload file with `scripts/verify-package.py`. It needs a git checkout with nothing uncommitted. I've set up the GitHub workflows to handle this and Mozilla
-signing for you; see [Releases and automation](RELEASES.md#releases-and-automation). For publishing both browsers together, use the [unified Release workflow](RELEASES.md#unified-release-workflow).
+signing for you; see [Releases and automation](RELEASES.md#releases-and-automation). For publishing both browsers together, use the [unified Release workflow](RELEASES.md#unified-release-workflow): it submits a new listed Firefox version with the tagged source archive and listing metadata by default, or recovers an existing matching submission. A separate Test release run is optional. Approval is controlled by Mozilla.
 
 If the script reports uncommitted changes, commit or stash them, then run `bash scripts/build.sh` from the final clean
 checkout. Replace the old package with the rebuilt one (sign the rebuilt package again if signing is required), then
 rerun `make-archive.sh` with the replacement package. Each successful build records its exact epoch in `dist/.build-epoch-<browser>`. The archive script reads that record unless an explicit `SOURCE_DATE_EPOCH` is supplied; when packaging a package from another build, provide its original epoch explicitly. Both workflows use a shared build epoch for their unsigned packages and source archives.
 
-The manual **Test release** workflow produces `test-release-bundle.tar.gz` with the Chromium ZIP, unsigned Firefox XPI and one shared `source.tar.gz`. Download it from the successful run's Artifacts section before its three-day retention expires; see [Install](INSTALL.md#install). All source archives retain `.source-date-epoch` for unsigned rebuilds with the same toolchain. The verifier rejects missing, extra, duplicate or changed payload files; it permits known Mozilla signature files only for signed Firefox packaging. Before the Firefox signing job uses Mozilla credentials, it also verifies the downloaded unsigned directory against the checked-out source. It does not validate signatures cryptographically. Both workflow summaries report successful payload verification, including the full license. The filename check for committed secrets is a heuristic, not a content scan.
+The manual **Test release** workflow produces `test-release-bundle.tar.gz` with the Chromium ZIP, unsigned Firefox XPI, one shared `source.tar.gz`, and two separate unsigned debug packages under `debug/`. Download it from the successful run's Artifacts section before its three-day retention expires; see [Install](INSTALL.md#install). All source archives retain `.source-date-epoch` for unsigned rebuilds with the same toolchain. The verifier rejects missing, extra, duplicate or changed payload files; it permits known Mozilla signature files and equivalent manifest JSON formatting only for signed Firefox archives. Before the Firefox signing job uses Mozilla credentials, it also verifies the downloaded unsigned directory against the checked-out source. It does not validate signatures cryptographically. Both workflow summaries report successful payload verification, including the full license. The filename check for committed secrets is a heuristic, not a content scan.
+
+### Unified Release outputs
+
+For a tagged GitHub Release, the workflow builds and verifies the following seven assets before publication:
+
+| Asset | Purpose |
+|---|---|
+| `chromium.zip` | Normal unsigned Chromium ZIP |
+| `chromium-source.tar.gz` | Full tagged source archive |
+| `firefox-signed.xpi` | Normal Firefox XPI signed by Mozilla (listed by default) |
+| `firefox-unsigned.xpi` | Normal unsigned Firefox XPI |
+| `firefox-source.tar.gz` | Identical full tagged source archive |
+| `chromium-debug.zip` | Unsigned Chromium diagnostic ZIP |
+| `firefox-debug.xpi` | Unsigned Firefox diagnostic XPI, separate Gecko ID |
+
+Both source archives contain the debug builder and original build epoch. Extract either archive, then run:
+
+```sh
+bash scripts/build.sh --with-debug
+```
+
+This reproduces the four unsigned packages (with local filenames and debug files in `dist/debug/`) when using the same toolchain. The signed XPI is obtained from Mozilla, not reproduced by a local unsigned build. Debug payload verification happens in the isolated derived source tree; the ordinary production-source verifier rejects debug variants. The debug XPI is never submitted to AMO. See the [release guide](RELEASES.md#unified-release-workflow).
 
 ## Verify a local package
 
 After building from the source archive, run:
 
 ```sh
-python3 scripts/verify-package.py chromium . dist/double-tap-to-refresh-chromium-0.1.1-beta.zip --unsigned
-python3 scripts/verify-package.py firefox . dist/double-tap-to-refresh-firefox-0.1.1.xpi --unsigned
+python3 scripts/verify-package.py chromium . dist/double-tap-to-refresh-chromium-0.1.2-beta.zip --unsigned
+python3 scripts/verify-package.py firefox . dist/double-tap-to-refresh-firefox-0.1.2.xpi --unsigned
 ```
 
 Both commands compare every packaged file against local source, including the full license. The same verifier accepts an unpacked directory instead of a ZIP/XPI. `--unsigned` rejects Mozilla signature entries. This is payload verification, not signature authentication.

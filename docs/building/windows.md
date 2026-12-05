@@ -33,6 +33,8 @@ bash scripts/build.sh
 node --test
 ```
 
+To build both diagnostic variants locally (Python 3 required), use `bash scripts/build.sh --debug`. To build both normal and debug variants together, use `bash scripts/build.sh --with-debug`. For one browser, for example `bash scripts/build.sh firefox --debug`. The debug packages go to `dist/debug/`; see [all local build options](../BUILDING.md#local-build-options).
+
 Clone into your Linux home folder (as above), not under `/mnt/c`: the Windows drive is slow from WSL and does not keep Unix
 file modes.
 
@@ -51,3 +53,5 @@ From Windows, the Linux folders are reachable at `\\wsl.localhost\Ubuntu\home\<y
   folder at that path.
 - **Firefox:** open `about:debugging#/runtime/this-firefox`, choose Load Temporary Add-on and pick `firefox\manifest.json` at
   that path.
+
+For diagnostic variants, follow [Load the debug packages](../BUILDING.md#load-the-debug-packages) in WSL to extract the packages into separate directories under the project. From Windows, select `dist\debug\chromium-unpacked` for Chromium or `dist\debug\firefox-unpacked\manifest.json` for a temporary Firefox installation at the WSL path above. Disable the normal extension before loading a debug variant.

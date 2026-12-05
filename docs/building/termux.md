@@ -30,6 +30,8 @@ bash scripts/build.sh
 node --test
 ```
 
+To build both diagnostic variants locally (Python 3 required), use `bash scripts/build.sh --debug`. To build both normal and debug variants together, use `bash scripts/build.sh --with-debug`. For one browser, for example `bash scripts/build.sh firefox --debug`. The debug packages go to `dist/debug/`; see [all local build options](../BUILDING.md#local-build-options).
+
 The build creates `chromium/`, `firefox/` and `dist/`; the build guide explains what is in them. `node --test` takes no folder
 argument.
 
@@ -48,10 +50,18 @@ the permission, then:
 cp dist/*.xpi dist/*.zip ~/storage/downloads/
 ```
 
+For a debug-only build, copy the selected debug packages instead (the folder keeps them separate from normal downloads):
+
+```sh
+mkdir -p ~/storage/downloads/dtr-debug
+find dist/debug -maxdepth 1 -type f \( -name '*.xpi' -o -name '*.zip' \) -exec cp {} ~/storage/downloads/dtr-debug/ \;
+```
+
+Only copy the packages you just built; earlier files may still be present.
+
 For Chromium, extract the ZIP and load the resulting directory using the browser’s extension manager. For Firefox forks that permit unsigned local installation, select the XPI using their extension manager. How to install it, and which browsers can, is in
 the [installation guide](../INSTALL.md#install); in short, official release and Beta Firefox only run signed add-ons, and the `.xpi`
-that `build.sh` makes is not signed. The [Release workflow](../RELEASES.md#unified-release-workflow) makes a signed one
-on GitHub.
+that `build.sh` makes is not signed. The maintainer's [Release workflow](../RELEASES.md#unified-release-workflow) submits or recovers a Mozilla-signed XPI (listed by default) and publishes it after successful verification. Install the signed release unchanged when available; local unsigned testing does not require AMO submission.
 
 ## Optional: redraw the icons
 

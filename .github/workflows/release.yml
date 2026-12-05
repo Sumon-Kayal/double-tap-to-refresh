@@ -1,4 +1,4 @@
-# Manual unified release: one tagged source, both browser builds, Mozilla signing, five assets.
+# Manual unified release: one tagged source, both browser builds, Mozilla signing, seven assets.
 # Choose a branch under "Use workflow from" and enter the existing release tag.
 # The tag must be reachable from that branch. Only the final job can publish assets.
 name: Release
@@ -10,6 +10,19 @@ on:
         description: Release tag (must already have a GitHub Release)
         required: true
         type: string
+      firefox_channel:
+        description: Firefox distribution (listed submits to AMO; unlisted is self-distribution)
+        required: true
+        type: choice
+        default: listed
+        options:
+          - listed
+          - unlisted
+
+# One release at a time: avoid concurrent submissions of the same AMO version.
+concurrency:
+  group: double-tap-to-refresh-release
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -66,6 +79,12 @@ jobs:
             echo "::error::The tag must identify the checked-out commit and be reachable from the selected branch."
             exit 1
           fi
+          # Older tags may silently ignore --channel. Require the reviewed recovery code.
+          if ! git diff --quiet --no-ext-diff --no-textconv "$expected" "$GITHUB_SHA" -- \
+            scripts/resume-firefox-signing.py scripts/package_integrity.py; then
+            echo "::error::The tag uses different Firefox signing helpers. Select a compatible tag and workflow branch."
+            exit 1
+          fi
           echo "sha=$expected" >> "$GITHUB_OUTPUT"
           git log -1 --format='Building %h (%cI)'
 
@@ -95,6 +114,10 @@ jobs:
           cp dist/double-tap-to-refresh-firefox-*.xpi dist/firefox-unsigned.xpi
           python3 scripts/verify-package.py chromium "$stage/source" dist/chromium.zip --unsigned
           python3 scripts/verify-package.py firefox "$stage/source" dist/firefox-unsigned.xpi --unsigned
+          # Instrument only a temporary copy of committed source, using the same build epoch.
+          python3 debug/build.py "$stage/source" dist/debug
+          cp dist/debug/double-tap-to-refresh-chromium-debug.zip dist/chromium-debug.zip
+          cp dist/debug/double-tap-to-refresh-firefox-debug.xpi dist/firefox-debug.xpi
           chmod -R u=rwX,go=rX "$stage/source"
           LC_ALL=C tar --sort=name --mtime="@$epoch" --owner=0 --group=0 --numeric-owner \
             -C "$stage/source" -cf - . | gzip -n -9 > dist/chromium-source.tar.gz
@@ -102,8 +125,9 @@ jobs:
           {
             echo '### Unsigned release assets'
             echo 'Verified extension payloads, including the bundled full GPLv3 license, against committed source.'
+            echo 'Unsigned debug payloads verified against the isolated derived source; never submitted to Mozilla.'
             echo 'SHA-256 checksums:'
-            sha256sum dist/chromium.zip dist/firefox-unsigned.xpi dist/chromium-source.tar.gz dist/firefox-source.tar.gz
+            sha256sum dist/chromium.zip dist/firefox-unsigned.xpi dist/chromium-source.tar.gz dist/firefox-source.tar.gz dist/chromium-debug.zip dist/firefox-debug.xpi
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Lint Firefox
@@ -118,6 +142,8 @@ jobs:
             dist/firefox-unsigned.xpi
             dist/chromium-source.tar.gz
             dist/firefox-source.tar.gz
+            dist/chromium-debug.zip
+            dist/firefox-debug.xpi
           retention-days: 1
           if-no-files-found: error
 
@@ -162,6 +188,13 @@ jobs:
       - name: Verify unsigned directory against the checked-out source
         run: python3 scripts/verify-package.py firefox . firefox --unsigned
 
+      - name: Download the tagged source archive for listed submission
+        if: inputs.firefox_channel == 'listed'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Unified-Unsigned-Files
+          path: dist
+
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -171,8 +204,9 @@ jobs:
       - name: Install web-ext
         run: npm install --global --ignore-scripts --no-audit --no-fund web-ext@10.9.0
 
-      - name: Sign with Mozilla (unlisted)
+      - name: Sign with Mozilla or resume the matching submission
         env:
+          FIREFOX_CHANNEL: ${{ inputs.firefox_channel }}
           WEB_EXT_API_KEY: ${{ secrets.WEB_EXT_API_KEY }}
           WEB_EXT_API_SECRET: ${{ secrets.WEB_EXT_API_SECRET }}
         run: |
@@ -182,14 +216,32 @@ jobs:
             exit 1
           fi
           mkdir -p dist
-          if python3 scripts/resume-firefox-signing.py; then
+          if python3 scripts/resume-firefox-signing.py --channel "$FIREFOX_CHANNEL"; then
             echo "Reused the matching Mozilla submission."
           else
             status=$?
             [ "$status" -eq 3 ] || exit "$status"
-            web-ext sign --source-dir firefox --artifacts-dir web-ext-artifacts \
-              --channel unlisted --approval-timeout 900000 --no-config-discovery
-            cp web-ext-artifacts/*.xpi dist/firefox-signed.xpi
+            metadata_args=()
+            if [ "$FIREFOX_CHANNEL" = listed ]; then
+              test -s dist/firefox-source.tar.gz
+              metadata_args=(--amo-metadata amo-metadata.json --upload-source-code dist/firefox-source.tar.gz)
+            fi
+            # web-ext writes upload state into its source directory; keep the verified payload pristine.
+            submit_dir=$(mktemp -d)
+            trap 'rm -rf "$submit_dir"' EXIT
+            cp -a firefox/. "$submit_dir/"
+            # Submit once; the recovery script handles approval and the signed download for either channel.
+            web-ext sign --source-dir "$submit_dir" --artifacts-dir web-ext-artifacts \
+              --channel "$FIREFOX_CHANNEL" --approval-timeout 0 --no-config-discovery "${metadata_args[@]}"
+            if python3 scripts/resume-firefox-signing.py --channel "$FIREFOX_CHANNEL"; then
+              echo "Retrieved the approved Mozilla submission."
+            else
+              status=$?
+              if [ "$status" -eq 3 ]; then
+                echo "::error::Submitted version not visible yet. Retry Release to recover it; do not change channels."
+              fi
+              exit "$status"
+            fi
           fi
 
       - name: Verify signed Firefox package
@@ -249,7 +301,7 @@ jobs:
             echo "::error::The release tag moved after the build. Refusing to upload."
             exit 1
           fi
-          files=(release/chromium.zip release/chromium-source.tar.gz release/firefox-signed.xpi release/firefox-unsigned.xpi release/firefox-source.tar.gz)
+          files=(release/chromium.zip release/chromium-source.tar.gz release/firefox-signed.xpi release/firefox-unsigned.xpi release/firefox-source.tar.gz release/chromium-debug.zip release/firefox-debug.xpi)
           for file in "${files[@]}"; do
             test -s "$file"
           done

@@ -1,12 +1,31 @@
 # Changelog — Double Tap to Refresh
 
-Release history, development decisions and verification notes for Double Tap to Refresh. The first beta was `0.1.0-beta`; the current source manifests identify `0.1.1` (Chromium label `0.1.1-beta`).
+Release history, development decisions and verification notes for Double Tap to Refresh. The first beta was `0.1.0-beta`; the current source manifests identify `0.1.2` (Chromium label `0.1.2-beta`).
 
 I release this project under **GPL-3.0-only**.
 
 ---
 
 ## [Unreleased]
+
+### [0.1.2-beta] — official Firefox listing preparation (2026-12-05)
+
+- I bumped both browser manifests to numeric version `0.1.2` (Chromium display label `0.1.2-beta`) for the first planned public listing on Mozilla Add-ons (AMO). The existing Gecko ID, permissions and runtime source are unchanged.
+- Mozilla signed the previous unlisted `0.1.1` submission successfully on 4 December, but GitHub Actions run [47394386778](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47394386778) rejected the signed XPI because `manifest.json` differed byte-for-byte. The exact signed manifest difference has not been independently inspected.
+- Package verification and signing recovery now accept only equivalent JSON serialization differences in Firefox manifests; semantic changes, malformed or duplicate JSON keys and other payload changes are rejected. Unsigned package verification remains byte-for-byte.
+- The Release workflow defaults to automatic listed AMO submission using `amo-metadata.json` (listing details, GPLv3 license, version and reviewer notes) and the tagged Firefox source archive. It resumes matching existing submissions and retrieves the signed XPI after approval; unlisted signing remains an explicit choice. Test release remains optional for unsigned development builds.
+- Addressed CodeRabbit PR #8: reject release tags with signing recovery or integrity helpers that differ from the selected workflow revision, preventing legacy unlisted recovery from bypassing the selected channel. Hardened the submission guard assertion and added Git-backed regression cases for incompatible and compatible tags.
+- Added four Iceraven Android screenshots and a gallery linked from the README and usage guide. The appearance image is a 0.1.1 capture with the displayed version label updated to 0.1.2 for documentation only; this is not a new device test or AMO approval.
+- Synchronized the installation, build, development, specification, support, testing and release guides with the five-asset Release pipeline, automatic listed submission, compatible-tag safeguards and screenshot provenance. Recorded the earlier successful signing step separately from its failed verification and skipped publication.
+- Added separate unsigned Chromium and Firefox debug builds to Test release, with a bounded local diagnostic log, settings export controls, distinct Firefox ID and regression coverage. Production runtime, manifests and Release workflow remain unchanged.
+- Added local `build.sh` modes `--debug` and `--with-debug`, accepting Chromium, Firefox or both. Preserved the default normal build and isolated debug packages in `dist/debug/`; both modes use the original source epoch. Synchronized the build guide, all four platform guides and CLI regression tests.
+- Extended the unified Release workflow to seven assets by adding unsigned Chromium and Firefox diagnostic packages from the tagged source and shared build epoch. The normal Firefox signing path and five existing assets are preserved. Updated build/install/release guides and regression checks for the seven-file handoff, publication and local reproduction.
+- Synchronized debug installation instructions for Windows/WSL, Linux and macOS with the actual diagnostic output directories, clarified combined-mode rebuilding and made public listing confirmation conditional on listed distribution. Extended documentation regression coverage to the debug and screenshot guides.
+- Recorded the manual [0.1.1-beta publication](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.1-beta): the Mozilla-signed unlisted XPI was downloaded from Developer Hub after automated payload verification failed, then uploaded alongside the two local unsigned builds from `main`. This is separate from the planned 0.1.2 release.
+- On 5 December 2026 (IST), I reported full functionality in ten Android browsers using their latest installed versions: Waterfox, Cromite, Fennec F-Droid, Iceraven, Vivaldi, Titanium, Firefox, Edge Canary, Lemur Browser and Firefox Nightly. Opera was excluded. Exact versions and package-specific/debug regression results remain unrecorded; see [Android browser testing](TESTING.md#android-browser-testing).
+- Recorded the local regression audit of `e249bec`: 93/93 Node tests (including the Python wrapper), 14/14 Python signing tests separately, both workflow YAML files parsed, all four unsigned packages and the Test release bundle reproducible. Production runtime files matched `main`. See [local regression audit](TESTING.md#local-regression-audit-5-december-2026) for scope and remaining checks; the optional browser end-to-end suite was not rerun.
+- Recorded the final local pre-merge audit of [commit c4823ec](https://github.com/Sumon-Kayal/double-tap-to-refresh/commit/c4823ec92b12a7c0ec93c40cbbdd9045abeb5a5b): exact 71-file tree, 93/93 Node tests (zero failures/skips), 14/14 Python signing tests separately (already represented by the Node wrapper), 44/44 direct tampering checks, 226 local documentation links/anchors with zero broken, both workflow build stages executed locally, four unsigned packages and the five-member test bundle reproduced, identical Release source archives, and all eleven production runtime files unchanged from `main`. No new code fixes were identified. See [final pre-merge audit](TESTING.md#final-pre-merge-audit-of-c4823ec-5-december-2026).
+- The optional Chromium browser suite, physical debug-package testing, fresh hosted Test release, live signed-XPI verification, seven-asset publication and public AMO listing approval remain pending; this entry does not claim publication of 0.1.2-beta.
 
 ### Tracked source epoch fallback (2026-12-04)
 
@@ -170,7 +189,7 @@ I release this project under **GPL-3.0-only**.
 - Separated historical `0.1.0-beta` development notes from current implementation and verification claims.
 - No changes to runtime code, permissions, manifests or build automation.
 
-## [0.1.1-beta] — current source snapshot (2026-12-03)
+## [0.1.1-beta] — previous source snapshot (2026-12-03)
 
 <small>Follow-up to `0.1.0-beta`. Both manifests use numeric version `0.1.1`; Chromium displays `0.1.1-beta`. The date records the merged snapshot, not a confirmed public release.</small>
 

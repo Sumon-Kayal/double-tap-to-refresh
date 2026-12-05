@@ -6,6 +6,7 @@
 
 - [Installation and compatibility](INSTALL.md) — download, supported browsers and installation steps.
 - [Usage and settings](USAGE.md) — gestures, configuration and local privacy.
+- [Screenshots](../Screenshots/README.md) — Android extension menu, appearance, behavior and license notice.
 - [Testing results](TESTING.md) — verified builds, Android browsers and the manual checklist.
 - [Troubleshooting and support](SUPPORT.md) — limitations and bug reports.
 - [Privacy policy](PRIVACY.md) — data and browser permissions.
@@ -16,7 +17,7 @@
 - Platform setup: [Linux](building/linux.md), [macOS](building/macos.md), [Windows](building/windows.md), [Termux](building/termux.md).
 - [Development](DEVELOPMENT.md) — tools, repository layout and versioning.
 - [Specification](SPEC.md) — design and architecture.
-- [Releases and automation](RELEASES.md) — workflows, signing and reproducibility.
+- [Releases and automation](RELEASES.md) — seven release assets, automatic listed/unlisted signing, tag safeguards and retry guidance.
 - [Contributing](CONTRIBUTING.md) — branch workflow, tests and pull requests.
 - [Changelog](CHANGELOG.md) — release history and development record.
 - [License notice](LICENSE-NOTICE.md) and [full GPLv3 license](../LICENSE.md).

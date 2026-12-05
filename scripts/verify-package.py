@@ -5,6 +5,8 @@ from pathlib import Path
 import stat
 import zipfile
 
+from package_integrity import manifests_match
+
 # Only these Mozilla-generated files may differ in a signed XPI.
 SIGNATURES = {"META-INF/manifest.mf", "META-INF/mozilla.sf", "META-INF/mozilla.rsa",
               "META-INF/cose.manifest", "META-INF/cose.sig"}
@@ -47,6 +49,10 @@ def verify(browser, source, package, *, unsigned=False):
     missing = sorted(expected.keys() - actual.keys())
     extra = sorted(actual.keys() - expected.keys() - allowed)
     changed = sorted(name for name in expected.keys() & actual.keys() if expected[name] != actual[name])
+    if (browser == "firefox" and not unsigned and not package.is_dir()
+            and "manifest.json" in changed
+            and manifests_match(expected["manifest.json"], actual["manifest.json"])):
+        changed.remove("manifest.json")
     if missing or extra or changed:
         raise ValueError(f"package differs from archived source: missing={missing}, extra={extra}, changed={changed}")
 

@@ -30,34 +30,53 @@
 [![Download from GitHub][Download button]][Releases-url]
 [![Development builds][Actions button]][Actions-url]
 
-[Install](#install) · [Features](#features) · [Documentation](#documentation) · [Testing](docs/TESTING.md) · [Contributing](docs/CONTRIBUTING.md)
+[Install](#install) · [Features](#features) · [Screenshots](#screenshots) · [Documentation](#documentation) · [Testing](docs/TESTING.md) · [Contributing](docs/CONTRIBUTING.md)
 
 </div>
 
 I built Double Tap to Refresh to make refreshing webpages easier, especially on Android. Inspired by MIUI Quick Ball, it puts a movable refresh control within easy reach.
 
 > [!NOTE]
-> **Development snapshot (0.1.1-beta).** See [testing results](docs/TESTING.md) for verified builds and Android device checks.
+> **Development snapshot: 0.1.2-beta (Firefox 0.1.2).** I am preparing the first public Mozilla Add-ons (AMO) listing. The automated listed-release pipeline is implemented, but public approval and a successful end-to-end release of this revision are not yet recorded. See [testing results](docs/TESTING.md) and [release automation](docs/RELEASES.md).
 
 | Property | Value |
 |---|---|
-| **Version** | 0.1.1-beta |
+| **Version** | 0.1.2-beta |
 | **Browsers** | Firefox 160+ (desktop and Android), Chromium 152+ |
 | **Permissions** | `storage` only. Runs on `http://` and `https://` pages, top frame only. |
 | **Network** | None at runtime. No analytics, accounts or browsing-history collection. Local builds may recover a missing license over HTTPS. |
 | **License** | [GPL-3.0-only](LICENSE.md) |
 
+## 0.1.2-beta highlights
+
+This planned release improves distribution and testing without changing the production refresh behavior or permissions:
+
+- Automatic listed AMO submission and recovery, with stricter signed-package integrity checks.
+- Four local unsigned build variants, including separate diagnostic packages with a bounded exportable local log.
+- Seven planned GitHub release assets and reproducible source archives.
+- Expanded Android compatibility records, screenshots and platform build instructions.
+
+See the [changelog](docs/CHANGELOG.md) and [local regression audit](docs/TESTING.md#local-regression-audit-5-december-2026) for the recorded results and remaining checks.
+
 ## Install
 
-Download a package from [GitHub Releases][Releases-url] or [development builds][Actions-url].
+Download a package from [GitHub Releases][Releases-url] or [development builds][Actions-url]. Once the public AMO listing is approved and available, Firefox users can also install it directly from Mozilla Add-ons.
 
 | Browser | Package | Installation |
 |---|---|---|
-| Chromium | ZIP | [Extract and load unpacked](docs/INSTALL.md#chromium) |
-| Firefox desktop | XPI | [Temporary or signed installation](docs/INSTALL.md#firefox-desktop) |
-| Firefox for Android | XPI | [Android installation](docs/INSTALL.md#firefox-for-android) |
+| Chromium | `chromium.zip` (unsigned) | [Extract and load unpacked](docs/INSTALL.md#chromium) |
+| Firefox desktop | `firefox-signed.xpi` (preferred) or `firefox-unsigned.xpi` (development) | [Temporary or signed installation](docs/INSTALL.md#firefox-desktop) |
+| Firefox for Android | `firefox-signed.xpi` (preferred) or `firefox-unsigned.xpi` (compatible development installations) | [Android installation](docs/INSTALL.md#firefox-for-android) |
 
-Official Firefox Release and Beta require a signed XPI for permanent installation. See the [installation guide](docs/INSTALL.md) for details.
+These are the unified Release workflow's asset names; earlier releases and test bundles may use different filenames. Official Firefox Release and Beta require a signed XPI for permanent installation. The two source archives are buildable source, not installable extensions. See the [installation guide](docs/INSTALL.md) for details.
+
+For browser compatibility testing, Test release includes separate unsigned debug packages with a local exportable event log. The unified Release workflow is configured to publish seven assets: the five normal extension/source assets plus `chromium-debug.zip` and `firefox-debug.xpi` (both unsigned). Build them locally with `bash scripts/build.sh --debug`, or build normal and debug variants together with `bash scripts/build.sh --with-debug`. See [local build options](docs/BUILDING.md#local-build-options) and [Debug builds](debug/README.md). Normal release packages do not include the logger.
+
+## Android compatibility testing
+
+On 5 December 2026 (IST), I reported successful functionality tests on ten Android browsers using their latest installed versions: Waterfox, Cromite, Fennec F-Droid, Iceraven, Vivaldi, Titanium, Firefox, Edge Canary, Lemur Browser and Firefox Nightly. Opera was excluded. See the [compatibility matrix and test scope](docs/TESTING.md#android-browser-testing). The current development revision and debug variants still require package-specific verification.
+
+The [0.1.1-beta testing release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.1-beta) is available with three manually uploaded packages, including the Mozilla-signed unlisted XPI. The seven-asset 0.1.2-beta release remains planned.
 
 ## Features
 
@@ -70,6 +89,17 @@ Official Firefox Release and Beta require a signed XPI for permanent installatio
 - **Lightweight and private:** about 35 KB of script per page, no runtime libraries or network requests.
 
 See [Using it](docs/USAGE.md#using-it) for gestures and [Settings](docs/USAGE.md#settings) for configuration.
+
+## Screenshots
+
+I captured these on Iceraven for Android, using the 0.1.1 build. The appearance screenshot's version label has been updated to 0.1.2 for this documentation preview; the interface itself is unchanged.
+
+<p align="center">
+  <a href="Screenshots/01-iceraven-extension-menu.webp"><img src="Screenshots/01-iceraven-extension-menu.webp" alt="Double Tap to Refresh in Iceraven's extension menu" width="240"></a>
+  <a href="Screenshots/02-appearance-settings.png"><img src="Screenshots/02-appearance-settings.png" alt="Appearance settings and live preview (version label edited)" width="240"></a>
+</p>
+
+[View all four screenshots](Screenshots/README.md), including behavior settings, reset controls and the GPLv3 license notice.
 
 ## Documentation
 

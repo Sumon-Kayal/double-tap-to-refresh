@@ -30,7 +30,7 @@ including platform-specific setup, source archives, signing and troubleshooting.
 ```
 src/                the extension's code, shared by both browsers (edit here)
 manifests/          chromium.json and firefox.json (browser-specific manifest configuration)
-scripts/            build.sh, make-archive.sh, lib.sh (shared helpers), verify-package.py, resume-firefox-signing.py, make-icons.py
+scripts/            build.sh, make-archive.sh, lib.sh (shared helpers), verify-package.py, package_integrity.py, resume-firefox-signing.py, make-icons.py
 tests/              node --test (needs no npm packages, python3 for packaging and signing tests)
                     tests/e2e/run.js is the optional browser test (needs Playwright)
 .github/workflows/  test release.yml, release.yml (manual runs only)
@@ -38,10 +38,13 @@ tests/              node --test (needs no npm packages, python3 for packaging an
 .github/pull_request_template.md  contribution review checklist
 README.md           project homepage and quick links
 docs/               documentation directory
+Screenshots/        Android documentation screenshots and gallery (not extension runtime)
+debug/              test-only logger, instrumentation hooks and isolated debug builder
 docs/README.md      documentation index
 docs/INSTALL.md     package downloads, compatibility and installation
 docs/USAGE.md       gestures, settings and privacy overview
 docs/DEVELOPMENT.md development tools, layout and versioning
+amo-metadata.json   public AMO listing, version and reviewer notes
 docs/RELEASES.md    workflows, signing and reproducibility
 docs/TESTING.md     verification history and regression checklist
 docs/SUPPORT.md     known limitations and bug reporting
@@ -62,15 +65,17 @@ docs/CHANGELOG.md   what changed in each version
 **Local build**
 
 ```sh
-bash scripts/build.sh [chromium|firefox|all]
+bash scripts/build.sh [chromium|firefox|all] [--debug|--with-debug]
 ```
 
-Omit the argument to build both browsers. The generated directories are `chromium/`, `firefox/` and `dist/`. Current packages:
+Omit arguments for both normal builds. Add `--debug` for debug-only or `--with-debug` for normal plus debug; either mode accepts a browser selector before the flag. See [local build options](BUILDING.md#local-build-options). Normal generated directories are `chromium/`, `firefox/` and `dist/`; debug packages are isolated in `dist/debug/`. Current normal packages:
 
 | Browser | Package in `dist/` |
 |---|---|
-| Chromium | `double-tap-to-refresh-chromium-0.1.1-beta.zip` |
-| Firefox | `double-tap-to-refresh-firefox-0.1.1.xpi` (unsigned) |
+| Chromium | `double-tap-to-refresh-chromium-0.1.2-beta.zip` |
+| Firefox | `double-tap-to-refresh-firefox-0.1.2.xpi` (unsigned) |
+| Debug Chromium | `debug/double-tap-to-refresh-chromium-debug.zip` |
+| Debug Firefox | `debug/double-tap-to-refresh-firefox-debug.xpi` (unsigned) |
 
 Never edit the generated browser folders by hand; the next build overwrites them. They are ignored by Git. If an older commit already tracks them, run `git rm -r --cached chromium firefox` once. Run the scripts with `bash` because a fresh clone may not have the executable bit set. See [BUILDING.md](BUILDING.md) for dependencies and platform setup.
 
@@ -94,20 +99,21 @@ Never edit the generated browser folders by hand; the next build overwrites them
 
 ### Version numbers
 
-Both manifests carry `"version": "0.1.1"`, the number the browsers compare. It must be one to four numbers separated by dots:
+Both manifests carry `"version": "0.1.2"`, the number the browsers compare. It must be one to four numbers separated by dots:
 addons.mozilla.org accepts nothing else, and Chromium wants plain numbers too. A suffix such as `-beta` therefore can't go in `version`.
 
-Chromium shows the version as `0.1.1-beta`; Firefox shows `0.1.1`. The beta label comes from `"version_name": "0.1.1-beta"` in `manifests/chromium.json`; Firefox has no corresponding field here. `build.sh` names each package using its manifest label, and `node --test` checks both rules.
+Chromium shows the version as `0.1.2-beta`; Firefox shows `0.1.2`. The beta label comes from `"version_name": "0.1.2-beta"` in `manifests/chromium.json`; Firefox has no corresponding field here. `build.sh` names each package using its manifest label, and `node --test` checks both rules.
 
 **Release checklist**
 
 1. Set `version` in both manifests and `version_name` in the Chromium manifest.
 2. Update the root README's version table and this guide's displayed browser versions, package names and other version references to match
    the manifests; update the package example in [INSTALL.md](INSTALL.md), the build example in [BUILDING.md](BUILDING.md), and the version-related compatibility claims in the [specification](SPEC.md) if they change.
-3. Document the release in [CHANGELOG.md](CHANGELOG.md), and record only verified test results in [TESTING.md](TESTING.md).
-4. Commit the changes and create a tag.
-5. Create a GitHub Release for the tag.
-6. Start the [unified Release workflow](RELEASES.md#unified-release-workflow), select the branch containing the tagged commit and enter that tag. Use Test release for unsigned development and pre-merge verification.
+3. Update [`amo-metadata.json`](../amo-metadata.json) with release-specific notes and any listing/reviewer information that changed. Keep the existing Gecko ID for maintainer updates. Do not submit the same numeric Firefox version to both channels.
+4. Document the release in [CHANGELOG.md](CHANGELOG.md), record only verified results in [TESTING.md](TESTING.md), and check the [screenshot gallery](../Screenshots/README.md) for outdated UI or version labels.
+5. Commit the changes, review and integrate the release revision, and create the tag and its GitHub Release (use a draft if reviewing assets before publication).
+6. Start the [unified Release workflow](RELEASES.md#unified-release-workflow), select the branch containing the compatible tagged commit, enter the tag and choose `listed` (default) or `unlisted` explicitly. Test release is optional for unsigned development and pre-merge verification.
+7. If Mozilla review is still pending, follow the [retry guidance](RELEASES.md#firefox-signing) using the same tag and channel. Confirm all seven assets; verify the public AMO listing separately only for `listed` releases. For `unlisted`, confirm the signed self-distribution package instead. Do not record publication or device-test success before verification.
 
 [JavaScript]: https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black
 [JavaScript-url]: https://developer.mozilla.org/docs/Web/JavaScript

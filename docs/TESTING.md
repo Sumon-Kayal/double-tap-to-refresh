@@ -6,25 +6,93 @@
 
 | Check | Latest recorded result |
 |---|---|
+| Local regression audit (5 December 2026, `c4823ec`) | 93/93 Node tests passed, 0 failed, 0 skipped; 14/14 Python signing tests passed separately (Python wrapper included in Node count) |
+| Local package integrity and reproducibility | Four unsigned variants reproduced byte-for-byte; 44/44 direct tampering checks passed; five-member Test release bundle reproduced |
+| Documentation and source consistency | 226 local links and anchors checked, zero broken; exact 71-file Git tree audited; all eleven production runtime files unchanged from `main` |
 | Hosted Test release #10 | 85 passed, 0 failed, 0 skipped |
 | Chromium and Firefox unsigned packages | Built and payload-verified |
-| Shared source archive and test bundle | Successfully uploaded |
-| Android browser testing | Four browsers passed earlier device checks; Waterfox and Cromite also passed later local-build functionality tests |
+| Shared source archive and test bundle | Earlier hosted upload succeeded; latest local bundle reproduced and five members verified |
+| Android browser testing | Maintainer reported 10 of 10 tested Android browsers working on 5 December 2026; Opera excluded |
 | Native Termux build | Successful maintainer-reported build and Waterfox and Cromite functionality tests on 4 December 2026 |
 | Chromium browser end-to-end suite | Earlier development run; latest revision not rerun |
-| Mozilla lint and signing | Earlier lint success; not rerun for this stabilization |
-| Unified Release workflow | Added; end-to-end hosted execution not yet recorded |
-| Workflow tooling update | setup-node v7.2.0 and web-ext 10.9.0; fresh hosted verification pending |
+| Mozilla lint and signing | 0.1.1 Release retry: lint and unlisted signing succeeded; subsequent signed-payload verification failed |
+| Unified Release workflow | 0.1.1 build job passed; signed payload verification failed and automated publication was skipped; three packages were subsequently published manually |
+| 0.1.2-beta listed workflow and channel safeguards | Implemented with regression coverage; fresh hosted end-to-end result and AMO approval not recorded |
+| Local debug modes and seven-asset Release | Implemented with regression checks for package isolation and reproducibility; full hosted and device verification pending |
+| Iceraven Android screenshots | 0.1.1 menu, settings and license notice visible; one edited version label for documentation only |
 
 [Hosted CI run #10](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47215362580) tested commit `9732391` on `updated` on 4 December 2026 (IST; 3 December UTC). The 85 tests include the Python signing-test wrapper; do not count its tests again as independent coverage. Both unsigned packages built and the test-release bundle was uploaded. This run predates the documentation reorganization at `616ab0a`; the reorganized documentation and its updated regression tests have not yet been verified by a fresh hosted run. [Run #9](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47205591651) remains recorded in the changelog as an earlier successful run.
 
-I used Chrome for Testing 153 with touch emulation in an earlier development run covering single, slow and double taps, hold-and-drag, position persistence, rotation, live settings, strict CSP, keyboard activation, options controls and both reload fallbacks. I haven't rerun the current suite (38 browser checks) against this merged revision.
+I used Chrome for Testing 153 with touch emulation in an earlier development run covering single, slow and double taps, hold-and-drag, position persistence, rotation, live settings, strict CSP, keyboard activation, options controls and both reload fallbacks. I haven't rerun the current suite (38 browser checks) against the current development revision.
 
-Test results for Mozilla's own Firefox desktop and Android builds are still unavailable. Release publishing, Mozilla signing and final device testing remain unverified by Test release #10. See [CHANGELOG.md](CHANGELOG.md) for the full verification history.
+Mozilla's own Firefox and Firefox Nightly for Android are included in the 5 December maintainer-reported pass results below; current Firefox desktop results remain unavailable. Test release #10 did not exercise signing or release publication. The subsequent Release run below provides separate signing evidence. See [CHANGELOG.md](CHANGELOG.md) for the full verification history.
+
+### Local regression audit (5 December 2026)
+
+The recorded local audit used the archived `updatee` source matching [commit e249bec](https://github.com/Sumon-Kayal/double-tap-to-refresh/commit/e249bec97010a4b6451424979e0a2f00d265c844). The audit reported 93/93 Node regression tests passed (zero failures or skips), executed in batches, and 14/14 Python signing tests passed separately. The Node suite already includes the Python wrapper; do not add the two counts. Both workflow YAML files parsed. All eleven production runtime files matched the main branch, with no deleted tracked files.
+
+The audit also reported successful normal and debug builds for both browsers, byte-identical reproduction of all four unsigned packages from the archived source, reproducible Test release bundles, six-file unsigned/source Release handoff preparation, package tampering detection and license recovery safeguards. The optional 38-check Chromium browser suite was not run because Playwright was unavailable. This record applies to the audited revision; subsequent documentation/metadata changes require their own verification. It is not a hosted workflow result, physical debug-package test, actual Mozilla signing verification or approval.
+
+#### Final pre-merge audit of c4823ec (5 December 2026)
+
+The subsequent local audit was reported against the exact Git tree of [commit c4823ec](https://github.com/Sumon-Kayal/double-tap-to-refresh/commit/c4823ec92b12a7c0ec93c40cbbdd9045abeb5a5b) on `updatee` (PR #8), including the finishing documentation and AMO metadata changes. It covered 71 tracked files, with 43 changed files relative to `main` (`7a6e7ae`), no deleted tracked files and all eleven production runtime files byte-identical to `main`.
+
+| Check | Recorded result |
+|---|---|
+| Node regression suite | 93/93 passed in batches; zero failures or skips |
+| Python signing suite | 14/14 passed separately; included via a wrapper in the Node suite, not additional independent coverage |
+| Syntax and configuration | JavaScript, Python, Bash and both workflow YAML files passed local checks |
+| Build and package verification | Normal and debug packages for both browsers reproduced byte-for-byte from the source archive using a fixed test build epoch |
+| Direct package tampering checks | 44/44 passed |
+| Workflow build stages | Actual build commands from Test release and Release executed locally; five-member test bundle reproduced; six unsigned/source assets prepared |
+| Source archives | Both Release source archives byte-identical |
+| Debug separation | No debug components in normal packages; no additional permissions in debug packages; separate debug Gecko ID |
+| Documentation | 226 local links and anchors checked; zero broken |
+| Review | Four earlier review threads resolved; zero unresolved at inspection; CodeRabbit approval predates c4823ec |
+
+The recorded audit found no confirmed release-blocking regression and made no code changes. These are local results for c4823ec, not a new hosted GitHub Actions run or verification of any subsequent documentation commit. The optional 38-check Chromium browser end-to-end suite remained unrun: Node Playwright was unavailable and installed Chromium 144 was below the supported minimum of 152. Real-device debug logging/export/clearing, a fresh hosted Test release, live Mozilla signing and signed-XPI verification (including cryptographic validation), seven-asset publication and public AMO approval remain pending. The earlier audit of e249bec above is retained as historical evidence.
+
+### Hosted Release signing retry (0.1.1)
+
+[Release run 47394386778](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47394386778) records a successful test/build/lint job, a successful unlisted Mozilla signing step, and a failed signed Firefox package verification step. The failure reported a changed `manifest.json`; the exact difference in the signed XPI has not been independently inspected. The publication job was skipped. This is not a successful end-to-end automated release.
+
+### Manual publication of 0.1.1-beta
+
+I downloaded the Mozilla-signed XPI from the unlisted Developer Hub submission after the workflow's post-signing payload verification failed, and manually uploaded it with the two unsigned packages I built locally from `main`. The [published 0.1.1-beta release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.1-beta) contains:
+
+| Asset | Origin |
+|---|---|
+| `c54f0ed0fec84b11a04b-0.1.1.xpi` | Mozilla-signed unlisted XPI downloaded from Developer Hub |
+| `double-tap-to-refresh-chromium-0.1.1-beta.zip` | Local unsigned Chromium build |
+| `double-tap-to-refresh-firefox-0.1.1-unsigned.xpi` | Local unsigned Firefox build |
+
+The release tag points to `7a6e7ae`, the `main` commit at publication. All three uploaded assets and their GitHub-recorded SHA-256 digests were confirmed; independent payload verification of the signed XPI is still outstanding. The GitHub pre-release flag was not set at inspection, although the version is named beta. This manual publication does not establish successful automated signing verification or publication of 0.1.2.
+
+For 0.1.2-beta, I added regression checks for formatting-only manifest differences, semantic changes, malformed/duplicate keys, matching AMO channels and incompatible legacy tag helpers. The updated workflow defaults to listed submission and recovery. [PR #8](https://github.com/Sumon-Kayal/double-tap-to-refresh/pull/8) records the implementation and reported targeted test results; a fresh hosted run, actual signed-payload verification and public approval are still required. The separate local audit above records its exact tested revision; hosted and live signing verification remain pending.
 
 ### Android browser testing
 
-![Android manual testing: 4 browsers passed](https://img.shields.io/badge/Android%20manual%20testing-4%20browsers%20passed-brightgreen?style=flat&logo=android&logoColor=white)
+![Android manual testing: 10 browsers passed](https://img.shields.io/badge/Android%20manual%20testing-10%20browsers%20passed-brightgreen?style=flat&logo=android&logoColor=white)
+
+**5 December 2026 (IST): expanded Android browser fleet.** I tested the extension in the latest installed versions of ten browsers on my Android device and reported that it was fully working in all ten. Opera was installed but excluded from this test round. The following table records my overall functionality result, not individual regression cases.
+
+| Android browser | Engine family | Maintainer-reported result |
+|---|---|---|
+| Waterfox | Gecko | Passed |
+| Cromite | Chromium | Passed |
+| Fennec F-Droid | Gecko | Passed |
+| Iceraven | Gecko | Passed |
+| Vivaldi | Chromium | Passed |
+| Titanium | Chromium | Passed |
+| Firefox | Gecko | Passed |
+| Edge Canary | Chromium | Passed |
+| Lemur Browser | Chromium | Passed |
+| Firefox Nightly | Gecko | Passed |
+| Opera | Chromium | Not tested (excluded) |
+
+**Result: 10/10 tested browsers passed (five Gecko and five Chromium); one excluded.** The browser-folder screenshot confirms the installed fleet, not functionality or version numbers. Exact browser versions, extension package version/hash, installation method per browser, individual checklist results and debug-build status were not recorded for this round. This result must not be interpreted as an independent debug-build test, a verified 0.1.2 device regression run or support for Opera. The earlier version-specific records below remain separate.
+
+#### Earlier version-specific Android tests
 
 **Release reference date:** 3 December 2026 · **Method:** manual testing on my Android device.
 
@@ -50,6 +118,14 @@ The pass column reflects my overall physical-device test results; individual cas
 | Extension functionality in Cromite | Working |
 
 The exact source commit, package hashes, browser versions for this run and automated test output were not recorded. These are local build and functionality smoke tests, not a complete regression run, signed Firefox verification or new hosted CI result. The earlier four-browser test record remains separate.
+
+### Iceraven documentation captures (5 December 2026)
+
+The [screenshot gallery](../Screenshots/README.md) shows the extension menu and refresh icon, appearance preview and controls, behavior settings, reset controls and expanded license notice on the earlier 0.1.1 build. The appearance version label was edited to 0.1.2 for documentation; the capture shows vibration is unavailable in that browser. These images confirm visible UI elements only, not gesture behavior, offline license-link functionality, or a fresh 0.1.2 regression run.
+
+### Debug builds for the browser fleet
+
+Use the optional debug package from Test release or the unified GitHub Release to diagnose installation and behavior differences across Android browsers. The debug settings page provides a local event log and JSON export. Record browser and engine version, extension version, installation method, failed check and reproduction steps; review the export before sharing. For local testing use `bash scripts/build.sh firefox --debug` or `bash scripts/build.sh chromium --debug`; use `--with-debug` to compare the selected browser's normal and diagnostic variants. See [debug instructions](../debug/README.md). This is not a claim of new device-test results.
 
 #### Manual regression checklist
 
