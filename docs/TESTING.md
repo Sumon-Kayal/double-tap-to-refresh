@@ -6,10 +6,12 @@
 
 | Check | Latest recorded result |
 |---|---|
-| Local regression audit (5 December 2026) | 93 Node tests passed, including the Python wrapper; 14 Python signing tests passed separately (not additional independent coverage) |
+| Local regression audit (5 December 2026, `c4823ec`) | 93/93 Node tests passed, 0 failed, 0 skipped; 14/14 Python signing tests passed separately (Python wrapper included in Node count) |
+| Local package integrity and reproducibility | Four unsigned variants reproduced byte-for-byte; 44/44 direct tampering checks passed; five-member Test release bundle reproduced |
+| Documentation and source consistency | 226 local links and anchors checked, zero broken; exact 71-file Git tree audited; all eleven production runtime files unchanged from `main` |
 | Hosted Test release #10 | 85 passed, 0 failed, 0 skipped |
 | Chromium and Firefox unsigned packages | Built and payload-verified |
-| Shared source archive and test bundle | Successfully uploaded |
+| Shared source archive and test bundle | Earlier hosted upload succeeded; latest local bundle reproduced and five members verified |
 | Android browser testing | Maintainer reported 10 of 10 tested Android browsers working on 5 December 2026; Opera excluded |
 | Native Termux build | Successful maintainer-reported build and Waterfox and Cromite functionality tests on 4 December 2026 |
 | Chromium browser end-to-end suite | Earlier development run; latest revision not rerun |
@@ -30,6 +32,25 @@ Mozilla's own Firefox and Firefox Nightly for Android are included in the 5 Dece
 The recorded local audit used the archived `updatee` source matching [commit e249bec](https://github.com/Sumon-Kayal/double-tap-to-refresh/commit/e249bec97010a4b6451424979e0a2f00d265c844). The audit reported 93/93 Node regression tests passed (zero failures or skips), executed in batches, and 14/14 Python signing tests passed separately. The Node suite already includes the Python wrapper; do not add the two counts. Both workflow YAML files parsed. All eleven production runtime files matched the main branch, with no deleted tracked files.
 
 The audit also reported successful normal and debug builds for both browsers, byte-identical reproduction of all four unsigned packages from the archived source, reproducible Test release bundles, six-file unsigned/source Release handoff preparation, package tampering detection and license recovery safeguards. The optional 38-check Chromium browser suite was not run because Playwright was unavailable. This record applies to the audited revision; subsequent documentation/metadata changes require their own verification. It is not a hosted workflow result, physical debug-package test, actual Mozilla signing verification or approval.
+
+#### Final pre-merge audit of c4823ec (5 December 2026)
+
+The subsequent local audit was reported against the exact Git tree of [commit c4823ec](https://github.com/Sumon-Kayal/double-tap-to-refresh/commit/c4823ec92b12a7c0ec93c40cbbdd9045abeb5a5b) on `updatee` (PR #8), including the finishing documentation and AMO metadata changes. It covered 71 tracked files, with 43 changed files relative to `main` (`7a6e7ae`), no deleted tracked files and all eleven production runtime files byte-identical to `main`.
+
+| Check | Recorded result |
+|---|---|
+| Node regression suite | 93/93 passed in batches; zero failures or skips |
+| Python signing suite | 14/14 passed separately; included via a wrapper in the Node suite, not additional independent coverage |
+| Syntax and configuration | JavaScript, Python, Bash and both workflow YAML files passed local checks |
+| Build and package verification | Normal and debug packages for both browsers reproduced byte-for-byte from the source archive using a fixed test build epoch |
+| Direct package tampering checks | 44/44 passed |
+| Workflow build stages | Actual build commands from Test release and Release executed locally; five-member test bundle reproduced; six unsigned/source assets prepared |
+| Source archives | Both Release source archives byte-identical |
+| Debug separation | No debug components in normal packages; no additional permissions in debug packages; separate debug Gecko ID |
+| Documentation | 226 local links and anchors checked; zero broken |
+| Review | Four earlier review threads resolved; zero unresolved at inspection; CodeRabbit approval predates c4823ec |
+
+The recorded audit found no confirmed release-blocking regression and made no code changes. These are local results for c4823ec, not a new hosted GitHub Actions run or verification of any subsequent documentation commit. The optional 38-check Chromium browser end-to-end suite remained unrun: Node Playwright was unavailable and installed Chromium 144 was below the supported minimum of 152. Real-device debug logging/export/clearing, a fresh hosted Test release, live Mozilla signing and signed-XPI verification (including cryptographic validation), seven-asset publication and public AMO approval remain pending. The earlier audit of e249bec above is retained as historical evidence.
 
 ### Hosted Release signing retry (0.1.1)
 
