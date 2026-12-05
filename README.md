@@ -61,6 +61,12 @@ These are the unified Release workflow's asset names; earlier releases and test 
 
 For browser compatibility testing, Test release includes separate unsigned debug packages with a local exportable event log. The unified Release workflow is configured to publish seven assets: the five normal extension/source assets plus `chromium-debug.zip` and `firefox-debug.xpi` (both unsigned). Build them locally with `bash scripts/build.sh --debug`, or build normal and debug variants together with `bash scripts/build.sh --with-debug`. See [local build options](docs/BUILDING.md#local-build-options) and [Debug builds](debug/README.md). Normal release packages do not include the logger.
 
+## Android compatibility testing
+
+On 5 December 2026 (IST), I reported successful functionality tests on ten Android browsers using their latest installed versions: Waterfox, Cromite, Fennec F-Droid, Iceraven, Vivaldi, Titanium, Firefox, Edge Canary, Lemur Browser and Firefox Nightly. Opera was excluded. See the [compatibility matrix and test scope](docs/TESTING.md#android-browser-testing). The current development revision and debug variants still require package-specific verification.
+
+The [0.1.1-beta testing release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.1-beta) is available with three manually uploaded packages, including the Mozilla-signed unlisted XPI. The seven-asset 0.1.2-beta release remains planned.
+
 ## Features
 
 - **Quick refresh:** double-tap with a finger, pen or mouse; a single pointer tap only shows a countdown ring.

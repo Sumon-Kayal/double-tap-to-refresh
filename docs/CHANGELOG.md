@@ -21,7 +21,9 @@ I release this project under **GPL-3.0-only**.
 - Added local `build.sh` modes `--debug` and `--with-debug`, accepting Chromium, Firefox or both. Preserved the default normal build and isolated debug packages in `dist/debug/`; both modes use the original source epoch. Synchronized the build guide, all four platform guides and CLI regression tests.
 - Extended the unified Release workflow to seven assets by adding unsigned Chromium and Firefox diagnostic packages from the tagged source and shared build epoch. The normal Firefox signing path and five existing assets are preserved. Updated build/install/release guides and regression checks for the seven-file handoff, publication and local reproduction.
 - Synchronized debug installation instructions for Windows/WSL, Linux and macOS with the actual diagnostic output directories, clarified combined-mode rebuilding and made public listing confirmation conditional on listed distribution. Extended documentation regression coverage to the debug and screenshot guides.
-- Public AMO listing approval and end-to-end hosted release verification are pending; this entry does not claim publication.
+- Recorded the manual [0.1.1-beta publication](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.1-beta): the Mozilla-signed unlisted XPI was downloaded from Developer Hub after automated payload verification failed, then uploaded alongside the two local unsigned builds from `main`. This is separate from the planned 0.1.2 release.
+- On 5 December 2026 (IST), I reported full functionality in ten Android browsers using their latest installed versions: Waterfox, Cromite, Fennec F-Droid, Iceraven, Vivaldi, Titanium, Firefox, Edge Canary, Lemur Browser and Firefox Nightly. Opera was excluded. Exact versions and package-specific/debug regression results remain unrecorded; see [Android browser testing](TESTING.md#android-browser-testing).
+- Public AMO listing approval and end-to-end hosted release verification are pending; this entry does not claim publication of 0.1.2-beta.
 
 ### Tracked source epoch fallback (2026-12-04)
 

@@ -9,11 +9,11 @@
 | Hosted Test release #10 | 85 passed, 0 failed, 0 skipped |
 | Chromium and Firefox unsigned packages | Built and payload-verified |
 | Shared source archive and test bundle | Successfully uploaded |
-| Android browser testing | Four browsers passed earlier device checks; Waterfox and Cromite also passed later local-build functionality tests |
+| Android browser testing | Maintainer reported 10 of 10 tested Android browsers working on 5 December 2026; Opera excluded |
 | Native Termux build | Successful maintainer-reported build and Waterfox and Cromite functionality tests on 4 December 2026 |
 | Chromium browser end-to-end suite | Earlier development run; latest revision not rerun |
 | Mozilla lint and signing | 0.1.1 Release retry: lint and unlisted signing succeeded; subsequent signed-payload verification failed |
-| Unified Release workflow | 0.1.1 build job passed; signed verification failed and publication was skipped |
+| Unified Release workflow | 0.1.1 build job passed; signed payload verification failed and automated publication was skipped; three packages were subsequently published manually |
 | 0.1.2-beta listed workflow and channel safeguards | Implemented with regression coverage; fresh hosted end-to-end result and AMO approval not recorded |
 | Local debug modes and seven-asset Release | Implemented with regression checks for package isolation and reproducibility; full hosted and device verification pending |
 | Iceraven Android screenshots | 0.1.1 menu, settings and license notice visible; one edited version label for documentation only |
@@ -22,17 +22,49 @@
 
 I used Chrome for Testing 153 with touch emulation in an earlier development run covering single, slow and double taps, hold-and-drag, position persistence, rotation, live settings, strict CSP, keyboard activation, options controls and both reload fallbacks. I haven't rerun the current suite (38 browser checks) against this merged revision.
 
-Test results for Mozilla's own Firefox desktop and Android builds are still unavailable. Test release #10 did not exercise signing or release publication. The subsequent Release run below provides separate signing evidence. See [CHANGELOG.md](CHANGELOG.md) for the full verification history.
+Mozilla's own Firefox and Firefox Nightly for Android are included in the 5 December maintainer-reported pass results below; current Firefox desktop results remain unavailable. Test release #10 did not exercise signing or release publication. The subsequent Release run below provides separate signing evidence. See [CHANGELOG.md](CHANGELOG.md) for the full verification history.
 
 ### Hosted Release signing retry (0.1.1)
 
-[Release run 47394386778](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47394386778) records a successful test/build/lint job, a successful unlisted Mozilla signing step, and a failed signed Firefox package verification step. The failure reported a changed `manifest.json`; the exact difference in the signed XPI has not been independently inspected. The publication job was skipped. This is not a successful end-to-end release.
+[Release run 47394386778](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47394386778) records a successful test/build/lint job, a successful unlisted Mozilla signing step, and a failed signed Firefox package verification step. The failure reported a changed `manifest.json`; the exact difference in the signed XPI has not been independently inspected. The publication job was skipped. This is not a successful end-to-end automated release.
+
+### Manual publication of 0.1.1-beta
+
+I downloaded the Mozilla-signed XPI from the unlisted Developer Hub submission after the workflow's post-signing payload verification failed, and manually uploaded it with the two unsigned packages I built locally from `main`. The [published 0.1.1-beta release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.1-beta) contains:
+
+| Asset | Origin |
+|---|---|
+| `c54f0ed0fec84b11a04b-0.1.1.xpi` | Mozilla-signed unlisted XPI downloaded from Developer Hub |
+| `double-tap-to-refresh-chromium-0.1.1-beta.zip` | Local unsigned Chromium build |
+| `double-tap-to-refresh-firefox-0.1.1-unsigned.xpi` | Local unsigned Firefox build |
+
+The release tag points to `7a6e7ae`, the `main` commit at publication. All three uploaded assets and their GitHub-recorded SHA-256 digests were confirmed; independent payload verification of the signed XPI is still outstanding. The GitHub pre-release flag was not set at inspection, although the version is named beta. This manual publication does not establish successful automated signing verification or publication of 0.1.2.
 
 For 0.1.2-beta, I added regression checks for formatting-only manifest differences, semantic changes, malformed/duplicate keys, matching AMO channels and incompatible legacy tag helpers. The updated workflow defaults to listed submission and recovery. [PR #8](https://github.com/Sumon-Kayal/double-tap-to-refresh/pull/8) records the implementation and reported targeted test results; a fresh hosted run, actual signed-payload verification and public approval are still required. No new full-suite test count is asserted here.
 
 ### Android browser testing
 
-![Android manual testing: 4 browsers passed](https://img.shields.io/badge/Android%20manual%20testing-4%20browsers%20passed-brightgreen?style=flat&logo=android&logoColor=white)
+![Android manual testing: 10 browsers passed](https://img.shields.io/badge/Android%20manual%20testing-10%20browsers%20passed-brightgreen?style=flat&logo=android&logoColor=white)
+
+**5 December 2026 (IST): expanded Android browser fleet.** I tested the extension in the latest installed versions of ten browsers on my Android device and reported that it was fully working in all ten. Opera was installed but excluded from this test round. The following table records my overall functionality result, not individual regression cases.
+
+| Android browser | Engine family | Maintainer-reported result |
+|---|---|---|
+| Waterfox | Gecko | Passed |
+| Cromite | Chromium | Passed |
+| Fennec F-Droid | Gecko | Passed |
+| Iceraven | Gecko | Passed |
+| Vivaldi | Chromium | Passed |
+| Titanium | Chromium | Passed |
+| Firefox | Gecko | Passed |
+| Edge Canary | Chromium | Passed |
+| Lemur Browser | Chromium | Passed |
+| Firefox Nightly | Gecko | Passed |
+| Opera | Chromium | Not tested (excluded) |
+
+**Result: 10/10 tested browsers passed (five Gecko and five Chromium); one excluded.** The browser-folder screenshot confirms the installed fleet, not functionality or version numbers. Exact browser versions, extension package version/hash, installation method per browser, individual checklist results and debug-build status were not recorded for this round. This result must not be interpreted as an independent debug-build test, a verified 0.1.2 device regression run or support for Opera. The earlier version-specific records below remain separate.
+
+#### Earlier version-specific Android tests
 
 **Release reference date:** 3 December 2026 · **Method:** manual testing on my Android device.
 
