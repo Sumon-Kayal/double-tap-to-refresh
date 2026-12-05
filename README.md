@@ -47,6 +47,17 @@ I built Double Tap to Refresh to make refreshing webpages easier, especially on 
 | **Network** | None at runtime. No analytics, accounts or browsing-history collection. Local builds may recover a missing license over HTTPS. |
 | **License** | [GPL-3.0-only](LICENSE.md) |
 
+## 0.1.2-beta highlights
+
+This planned release improves distribution and testing without changing the production refresh behavior or permissions:
+
+- Automatic listed AMO submission and recovery, with stricter signed-package integrity checks.
+- Four local unsigned build variants, including separate diagnostic packages with a bounded exportable local log.
+- Seven planned GitHub release assets and reproducible source archives.
+- Expanded Android compatibility records, screenshots and platform build instructions.
+
+See the [changelog](docs/CHANGELOG.md) and [local regression audit](docs/TESTING.md#local-regression-audit-5-december-2026) for the recorded results and remaining checks.
+
 ## Install
 
 Download a package from [GitHub Releases][Releases-url] or [development builds][Actions-url]. Once the public AMO listing is approved and available, Firefox users can also install it directly from Mozilla Add-ons.

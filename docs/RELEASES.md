@@ -33,7 +33,7 @@ The workflow runs tests once, builds both variants, lints the normal Firefox bui
 | `chromium-debug.zip` | Unsigned Chromium diagnostic extension; extract separately |
 | `firefox-debug.xpi` | Unsigned Firefox diagnostic extension with separate Gecko ID; not AMO-signed |
 
-A valid CRX requires a signing key; I do not produce a falsely labeled unsigned CRX. The unsigned Chromium distribution is the ZIP. The source archives are byte-identical and each can rebuild the four unsigned normal/debug packages with the same toolchain using `bash scripts/build.sh --with-debug`. The signed Firefox package is retrieved from Mozilla.
+Chromium distribution is an unsigned ZIP for unpacked installation. I do not plan Microsoft Edge Store publication or self-signed CRX generation; Edge compatibility testing remains supported where unpacked extensions can be loaded. The source archives are byte-identical and each can rebuild the four unsigned normal/debug packages with the same toolchain using `bash scripts/build.sh --with-debug`. The signed Firefox package is retrieved from Mozilla.
 
 Intermediate artifacts `Unified-Unsigned-Files`, `Unified-Firefox-Unsigned-Dir` and `Unified-Firefox-Signed` are kept for one day. The publish job rechecks the tag against the build commit, checks all seven files exist and are nonempty, and uploads to the existing release. It replaces same-named assets when rerun; it does not create or publish a draft release. GitHub asset uploads are not atomic. Use a draft release if assets must be reviewed before public distribution. Test release remains available for independent unsigned development builds and tests; use Release for publishing both variants.
 

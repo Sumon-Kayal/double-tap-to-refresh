@@ -6,6 +6,7 @@
 
 | Check | Latest recorded result |
 |---|---|
+| Local regression audit (5 December 2026) | 93 Node tests passed, including the Python wrapper; 14 Python signing tests passed separately (not additional independent coverage) |
 | Hosted Test release #10 | 85 passed, 0 failed, 0 skipped |
 | Chromium and Firefox unsigned packages | Built and payload-verified |
 | Shared source archive and test bundle | Successfully uploaded |
@@ -20,9 +21,15 @@
 
 [Hosted CI run #10](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47215362580) tested commit `9732391` on `updated` on 4 December 2026 (IST; 3 December UTC). The 85 tests include the Python signing-test wrapper; do not count its tests again as independent coverage. Both unsigned packages built and the test-release bundle was uploaded. This run predates the documentation reorganization at `616ab0a`; the reorganized documentation and its updated regression tests have not yet been verified by a fresh hosted run. [Run #9](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47205591651) remains recorded in the changelog as an earlier successful run.
 
-I used Chrome for Testing 153 with touch emulation in an earlier development run covering single, slow and double taps, hold-and-drag, position persistence, rotation, live settings, strict CSP, keyboard activation, options controls and both reload fallbacks. I haven't rerun the current suite (38 browser checks) against this merged revision.
+I used Chrome for Testing 153 with touch emulation in an earlier development run covering single, slow and double taps, hold-and-drag, position persistence, rotation, live settings, strict CSP, keyboard activation, options controls and both reload fallbacks. I haven't rerun the current suite (38 browser checks) against the current development revision.
 
 Mozilla's own Firefox and Firefox Nightly for Android are included in the 5 December maintainer-reported pass results below; current Firefox desktop results remain unavailable. Test release #10 did not exercise signing or release publication. The subsequent Release run below provides separate signing evidence. See [CHANGELOG.md](CHANGELOG.md) for the full verification history.
+
+### Local regression audit (5 December 2026)
+
+The recorded local audit used the archived `updatee` source matching [commit e249bec](https://github.com/Sumon-Kayal/double-tap-to-refresh/commit/e249bec97010a4b6451424979e0a2f00d265c844). The audit reported 93/93 Node regression tests passed (zero failures or skips), executed in batches, and 14/14 Python signing tests passed separately. The Node suite already includes the Python wrapper; do not add the two counts. Both workflow YAML files parsed. All eleven production runtime files matched the main branch, with no deleted tracked files.
+
+The audit also reported successful normal and debug builds for both browsers, byte-identical reproduction of all four unsigned packages from the archived source, reproducible Test release bundles, six-file unsigned/source Release handoff preparation, package tampering detection and license recovery safeguards. The optional 38-check Chromium browser suite was not run because Playwright was unavailable. This record applies to the audited revision; subsequent documentation/metadata changes require their own verification. It is not a hosted workflow result, physical debug-package test, actual Mozilla signing verification or approval.
 
 ### Hosted Release signing retry (0.1.1)
 
@@ -40,7 +47,7 @@ I downloaded the Mozilla-signed XPI from the unlisted Developer Hub submission a
 
 The release tag points to `7a6e7ae`, the `main` commit at publication. All three uploaded assets and their GitHub-recorded SHA-256 digests were confirmed; independent payload verification of the signed XPI is still outstanding. The GitHub pre-release flag was not set at inspection, although the version is named beta. This manual publication does not establish successful automated signing verification or publication of 0.1.2.
 
-For 0.1.2-beta, I added regression checks for formatting-only manifest differences, semantic changes, malformed/duplicate keys, matching AMO channels and incompatible legacy tag helpers. The updated workflow defaults to listed submission and recovery. [PR #8](https://github.com/Sumon-Kayal/double-tap-to-refresh/pull/8) records the implementation and reported targeted test results; a fresh hosted run, actual signed-payload verification and public approval are still required. No new full-suite test count is asserted here.
+For 0.1.2-beta, I added regression checks for formatting-only manifest differences, semantic changes, malformed/duplicate keys, matching AMO channels and incompatible legacy tag helpers. The updated workflow defaults to listed submission and recovery. [PR #8](https://github.com/Sumon-Kayal/double-tap-to-refresh/pull/8) records the implementation and reported targeted test results; a fresh hosted run, actual signed-payload verification and public approval are still required. The separate local audit above records its exact tested revision; hosted and live signing verification remain pending.
 
 ### Android browser testing
 
