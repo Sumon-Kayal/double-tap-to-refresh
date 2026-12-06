@@ -467,3 +467,49 @@ test('content ball uses stored language, handles changes and does not change web
   assert.equal(face.title, h.context.DTRMessages.en.refreshTitle);
   assert.equal(h.document.documentElement.lang, 'fr');
 });
+
+test('content startup and cache restoration preserve newer changes per storage key', async () => {
+  const h = harness();
+  const reads = [], updates = [];
+  let changed, initial;
+  h.context.MutationObserver = class { observe() {} disconnect() {} };
+  h.context.chrome.storage = {
+    local: { get: () => new Promise((resolve, reject) => reads.push({ resolve, reject })) },
+    onChanged: { addListener(fn) { changed = fn; } },
+  };
+  h.context.chrome.runtime = { onMessage: { addListener() {} } };
+  h.context.DTR = {
+    ...h.context.DTR,
+    createBall({ settings, position, language }) {
+      initial = { settings, position, language };
+      return { mount() {}, update(next) { updates.push({ ...next }); } };
+    },
+  };
+  vm.runInContext(source('content'), h.context);
+  changed({ settings: { newValue: { size: 60 } }, position: { oldValue: { x: 0, y: 0 } } }, 'local');
+  reads[0].resolve({ settings: { size: 32 }, position: { x: 1, y: 1 }, language: 'bn' });
+  await flush();
+  assert.deepEqual(initial, { settings: { size: 60 }, position: undefined, language: 'bn' });
+
+  h.window.emit('pageshow', { persisted: true });
+  changed({ settings: { newValue: { size: 72 } }, language: { newValue: 'ar' } }, 'local');
+  reads[1].resolve({ settings: { size: 32 }, position: { x: 0, y: 0 }, language: 'en' });
+  await flush();
+  assert.deepEqual(updates, [{ settings: { size: 72 }, language: 'ar' }, { position: { x: 0, y: 0 } }]);
+
+  h.window.emit('pageshow', { persisted: true });
+  h.window.emit('pageshow', { persisted: true });
+  reads[3].resolve({ settings: { size: 48 }, language: 'hi' });
+  await flush();
+  reads[2].resolve({ settings: { size: 32 }, language: 'en' });
+  await flush();
+  assert.equal(updates.length, 3);
+  assert.deepEqual(updates[2], { settings: { size: 48 }, position: undefined, language: 'hi' });
+
+  h.window.emit('pageshow', { persisted: true });
+  changed({ position: { newValue: { x: 1, y: 1 } } }, 'local');
+  reads[4].reject(Error('storage unavailable'));
+  await flush();
+  assert.deepEqual(updates[3], { position: { x: 1, y: 1 } });
+  assert.equal(updates.length, 4);
+});

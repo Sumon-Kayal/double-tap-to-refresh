@@ -755,7 +755,7 @@
         }
       },
       isMounted: () => host.isConnected,
-      /** next may contain `settings` and/or `position`; a missing value means "back to the default". */
+      /** Update supplied settings, position or language; undefined resets that field. */
       update(next = {}) {
         if ('language' in next) {
           locale?.setPreference(next.language);
