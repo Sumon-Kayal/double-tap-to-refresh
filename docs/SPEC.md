@@ -192,7 +192,7 @@ I follow the principle of least privilege. The user-facing [privacy policy](PRIV
 
 - Keep the content script lightweight (about 45 KB unminified, comments and license header included, no libraries).
 - Avoid unnecessary background processing: the background wakes only for a message or a toolbar click.
-- Minimize DOM manipulation: one host element and one button per page.
+- Minimize DOM manipulation: one host element and one button per page. Rewrite dimensions and SVG colors only when their settings change, use one bounds snapshot per layout, and avoid geometry or paint work on fixed-ball language-only updates. Keep the preview layout responsive to translated content.
 - Avoid interfering with webpage scrolling and touch interactions: only touches that start on the ball are affected.
 - Ensure the floating control does not significantly affect page performance. Dragging moves the ball with the compositor-friendly `translate` property, and it saves once, on release.
 

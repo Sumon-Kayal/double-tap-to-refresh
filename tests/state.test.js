@@ -59,6 +59,82 @@ function ballFixture(extra = {}) {
   return { ...h, ball, face, pointer, moves, timings, refreshes: () => refreshes };
 }
 
+test('appearance updates write dimensions and icon colors only when their settings change', () => {
+  const h = ballFixture();
+  const defaults = { ...h.context.DTR.DEFAULTS };
+  let dimensionWrites = 0;
+  let colorWrites = 0;
+  const originalSetProperty = h.face.style.setProperty;
+  h.face.style.setProperty = function (key, value) {
+    if (key === 'width' || key === 'height') dimensionWrites++;
+    originalSetProperty.call(this, key, value);
+  };
+  const arc = h.face.children[0].children[0];
+  const originalSetAttribute = arc.setAttribute;
+  arc.setAttribute = function (key, value) {
+    if (key === 'stroke') colorWrites++;
+    originalSetAttribute.call(this, key, value);
+  };
+  const updated = { ...defaults, transparency: 0.5, doubleTapMs: 450, haptics: false };
+  h.ball.update({ settings: updated });
+  assert.equal(dimensionWrites, 0);
+  assert.equal(colorWrites, 0);
+  assert.match(h.face.style.backgroundColor, /0\.300\)$/);
+  h.ball.update({ settings: { ...updated, size: 60 } });
+  assert.equal(dimensionWrites, 2);
+  assert.equal(h.face.style.width, '60px');
+  assert.equal(colorWrites, 0);
+  h.ball.update({ settings: { ...updated, size: 60, look: 'light' } });
+  assert.equal(dimensionWrites, 2);
+  assert.equal(colorWrites, 1);
+  assert.equal(h.face.style.backdropFilter, 'none');
+  assert.match(h.face.style.backgroundColor, /250, 251, 253/);
+  h.ball.update({ settings: undefined });
+  assert.equal(h.face.style.width, '32px');
+  assert.equal(dimensionWrites, 4);
+  assert.equal(colorWrites, 2);
+});
+
+test('fixed-ball language changes update labels without reading geometry, but mixed updates still apply', () => {
+  const h = harness();
+  vm.runInContext(source('locale'), h.context);
+  const ball = h.context.DTR.createBall();
+  ball.mount(h.document.documentElement);
+  const face = h.document.documentElement.children[0].shadow.children[0];
+  const visual = h.window.visualViewport;
+  const width = visual.width;
+  let reads = 0;
+  Object.defineProperty(visual, 'width', { get() { reads++; return width; } });
+  const original = face.style.translate;
+  ball.update({ language: 'bn' });
+  assert.equal(face.lang, 'bn');
+  assert.equal(face.title, h.context.DTRLocale.label('refreshTitle', ''));
+  assert.equal(face.style.translate, original);
+  assert.equal(reads, 0);
+  ball.update({ language: 'ar', position: { x: 0, y: 0 } });
+  assert.equal(face.lang, 'ar');
+  assert.equal(face.style.translate, '6px 6px');
+  assert.equal(reads, 1);
+  ball.update({ language: 'en', settings: { size: 64 } });
+  assert.equal(face.lang, 'en');
+  assert.equal(face.style.width, '64px');
+  assert.equal(reads, 2);
+});
+
+test('each layout samples viewport geometry once and still clamps the ball after a resize', () => {
+  const h = ballFixture();
+  const visual = h.window.visualViewport;
+  let reads = 0;
+  Object.defineProperty(visual, 'width', { get() { reads++; return 200; } });
+  visual.height = 400;
+  visual.offsetLeft = 100;
+  visual.offsetTop = 200;
+  visual.emit('resize');
+  const p = h.context.DTR.toPixels(h.context.DTR.DEFAULT_POSITION, 200, 400, h.context.DTR.DEFAULTS.size);
+  assert.equal(reads, 1);
+  assert.equal(h.face.style.translate, `${100 + p.left}px ${200 + p.top}px`);
+});
+
 test('late pre-hold touch movement cancels a timer-started drag without saving or refreshing', () => {
   const h = ballFixture();
   const initial = h.face.style.translate;

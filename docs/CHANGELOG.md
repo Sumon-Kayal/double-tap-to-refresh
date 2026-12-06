@@ -8,6 +8,8 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+- **6 December 2026 (IST):** On `0.1.3-dev`, optimized shared rendering without changing gestures, defaults or appearance: skip unchanged size and look writes, avoid geometry and paint on fixed-ball language-only updates (retain contained preview layout), and reuse viewport bounds within one layout. Added three targeted regression tests. The [hosted pre-optimization baseline](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47678909085) passed 101/101 tests at `9c34528`; the new revision requires fresh verification. No measured CPU or battery improvement is claimed.
+
 - **6 December 2026 (IST):** Corrected the stale debug-name assertion identified by the failed [hosted Test release](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47676830281) (100/101 tests passed at `9101cc3`). The test now checks the localized manifest references and verifies each debug catalog contains the original name plus `[Debug]`, while normal packages preserve the original catalog. No runtime, build-script or workflow changes. Fresh CI verification pending.
 
 - **6 December 2026 (IST):** Changed the default ball configuration to Glass, 32 px and 85% background transparency. Kept the 350 ms double-tap timing, vibration enabled, docking disabled and default position unchanged. Existing saved settings are preserved; fresh installations and Restore defaults use the new configuration. Updated documentation and regression expectations. A later local run at `ebbeeb8` passed 100 of 101 Node tests; see [testing status](TESTING.md#testing-status) for the existing debug-name assertion failure. Fresh hosted and device verification remain pending for this revision.
