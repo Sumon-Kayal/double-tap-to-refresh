@@ -64,7 +64,8 @@ Download a package from [GitHub Releases][Releases-url] or [development builds][
 
 | Browser | Package | Installation |
 |---|---|---|
-| Chromium | `chromium.zip` (unsigned) | [Extract and load unpacked](docs/INSTALL.md#chromium) |
+| Chromium | `chromium.zip` (unsigned, normal build) | [Extract and load unpacked](docs/INSTALL.md#chromium) |
+| Chromium debug | `chromium-debug.zip` (unsigned, diagnostic build) | [Extract separately and load unpacked](docs/INSTALL.md#chromium) |
 | Firefox desktop | `firefox-signed.xpi` (preferred) or `firefox-unsigned.xpi` (development) | [Temporary or signed installation](docs/INSTALL.md#firefox-desktop) |
 | Firefox for Android | `firefox-signed.xpi` (preferred) or `firefox-unsigned.xpi` (compatible development installations) | [Android installation](docs/INSTALL.md#firefox-for-android) |
 
