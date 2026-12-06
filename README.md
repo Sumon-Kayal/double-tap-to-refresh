@@ -97,8 +97,8 @@ See [Using it](docs/USAGE.md#using-it) for gestures and [Settings](docs/USAGE.md
 I captured these on Firefox Nightly for Android on 6 December 2026, using Double Tap to Refresh 0.1.2. The screenshots are original device captures and show the installed extension menu and settings.
 
 <p align="center">
-  <a href="Screenshots/01-firefox-nightly-extension-menu.jpg"><img src="Screenshots/01-firefox-nightly-extension-menu.jpg" alt="Double Tap to Refresh in Firefox Nightly's extension menu" width="240"></a>
-  <a href="Screenshots/02-appearance-settings.jpg"><img src="Screenshots/02-appearance-settings.jpg" alt="Appearance settings and live preview (version 0.1.2)" width="240"></a>
+  <a href="Screenshots/Screenshot_2026-12-06-17-25-11-969_org.mozilla.fenix.jpg"><img src="Screenshots/Screenshot_2026-12-06-17-25-11-969_org.mozilla.fenix.jpg" alt="Double Tap to Refresh in Firefox Nightly's extension menu" width="240"></a>
+  <a href="Screenshots/Screenshot_2026-12-06-17-25-18-275_org.mozilla.fenix.jpg"><img src="Screenshots/Screenshot_2026-12-06-17-25-18-275_org.mozilla.fenix.jpg" alt="Appearance settings and live preview (version 0.1.2)" width="240"></a>
 </p>
 
 [View all four screenshots](Screenshots/README.md), including behavior settings, reset controls and the GPLv3 license notice.

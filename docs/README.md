@@ -6,7 +6,7 @@
 
 - [Installation and compatibility](INSTALL.md) — download, supported browsers and installation steps.
 - [Usage and settings](USAGE.md) — gestures, configuration and local privacy.
-- [Screenshots](../Screenshots/README.md) — Android extension menu, appearance, behavior and license notice.
+- [Screenshots](../Screenshots/README.md) — Original Firefox Nightly Android 0.1.2 captures of the extension menu, appearance, behavior and license notice.
 - [Testing results](TESTING.md) — verified builds, Android browsers and the manual checklist.
 - [Troubleshooting and support](SUPPORT.md) — limitations and bug reports.
 - [Privacy policy](PRIVACY.md) — data and browser permissions.
