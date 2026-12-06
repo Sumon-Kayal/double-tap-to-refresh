@@ -37,21 +37,22 @@
 I built Double Tap to Refresh to make refreshing webpages easier, especially on Android. Inspired by MIUI Quick Ball, it puts a movable refresh control within easy reach.
 
 > [!NOTE]
-> **Current version: 0.1.2-beta (Firefox 0.1.2) — pending official Mozilla Add-ons (AMO) approval.** I am awaiting Mozilla's review of the first public listing. I plan to publish the unsigned Chromium and Firefox packages, their debug builds and source archives first on GitHub under `0.1.2-beta`. Once Mozilla approves the submission, I will add the verified Mozilla-signed Firefox XPI to the same release. The add-on is not yet confirmed as publicly available on AMO. See [testing results](docs/TESTING.md) and [release automation](docs/RELEASES.md).
+> **Development version: 0.1.3-beta (Firefox 0.1.3). The earlier Firefox 0.1.2 submission is awaiting official Mozilla Add-ons (AMO) approval.** I am awaiting Mozilla's review of the first public listing. I plan to publish the unsigned Chromium and Firefox packages, their debug builds and source archives first on GitHub under `0.1.2-beta`. Once Mozilla approves the submission, I will add the verified Mozilla-signed Firefox XPI to the same release. The add-on is not yet confirmed as publicly available on AMO. See [testing results](docs/TESTING.md) and [release automation](docs/RELEASES.md).
 
 | Property | Value |
 |---|---|
-| **Version** | 0.1.2-beta |
+| **Version** | 0.1.3-beta |
 | **Browsers** | Firefox 160+ (desktop and Android), Chromium 152+ |
 | **Permissions** | `storage` only. Runs on `http://` and `https://` pages, top frame only. |
 | **Network** | None at runtime. No analytics, accounts or browsing-history collection. Local builds may recover a missing license over HTTPS. |
 | **License** | [GPL-3.0-only](LICENSE.md) |
 
-## 0.1.2-beta highlights
+## 0.1.3-beta development highlights
 
-This release improves distribution and testing without changing the production refresh behavior or permissions:
+This development version adds browser-driven localization and separates release publication from Mozilla signing, without changing the refresh gestures or permissions:
 
-- Automatic listed AMO submission and recovery, with stricter signed-package integrity checks.
+- Browser-language selection and draft translations across 38 languages (39 locale catalogs), including the 22 scheduled Indian languages. Five catalogs are partial; native-speaker review and device tests are pending. See [language coverage](docs/USAGE.md#language).
+- Independent unsigned release and AMO signing workflows, with tagged-source and signed-payload checks.
 - Four local unsigned build variants, including separate diagnostic packages with a bounded exportable local log.
 - Seven planned GitHub release assets in two stages: six unsigned/source assets first, followed by the Mozilla-signed Firefox XPI after approval.
 - Expanded Android compatibility records, screenshots and platform build instructions.
@@ -88,13 +89,13 @@ The [0.1.1-beta testing release](https://github.com/Sumon-Kayal/double-tap-to-re
 - **Interactive settings:** try gestures in a draggable live preview without refreshing the settings page.
 - **Optional docking and vibration:** tuck the ball against the edge and receive tactile feedback on supported devices.
 - **Keyboard access:** focus the ball with Tab and activate it with Enter or Space.
-- **Lightweight and private:** about 35 KB of script per page, no runtime libraries or network requests.
+- **Lightweight and private:** about 43 KB of script per page, no runtime libraries or network requests.
 
 See [Using it](docs/USAGE.md#using-it) for gestures and [Settings](docs/USAGE.md#settings) for configuration.
 
 ## Screenshots
 
-I captured these five original screenshots on Firefox Nightly for Android on 6 December 2026 (17:54–18:13 IST), using Double Tap to Refresh 0.1.2. They show the floating refresh button on the Wikipedia homepage, its browser-menu entry and the settings interface, in capture order.
+I captured these five original screenshots on Firefox Nightly for Android on 6 December 2026 (17:54–18:13 IST), using Double Tap to Refresh 0.1.2. They show the floating refresh button on the Wikipedia homepage, its browser-menu entry and the settings interface, in capture order. They are historical 0.1.2 captures, not screenshots of the localized 0.1.3 development build.
 
 <p align="center">
   <a href="Screenshots/Screenshot_2026-12-06-17-54-32-050_org.mozilla.fenix.jpg"><img src="Screenshots/Screenshot_2026-12-06-17-54-32-050_org.mozilla.fenix.jpg" alt="Floating Double Tap to Refresh button on the Wikipedia homepage" width="240"></a>

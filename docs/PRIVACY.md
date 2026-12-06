@@ -11,7 +11,7 @@ The extension uses the browser's `storage.local` API for:
 | `settings` | Appearance, size, transparency, double-tap timing, vibration and edge docking preferences |
 | `position` | The saved location of the floating button |
 
-The extension does not transmit these values to me or an external service. It uses local extension messages to request reloads of the requesting tab. Settings are saved in local extension storage and synchronized through `storage.onChanged`.
+The browser's UI language is read locally to choose bundled translations; it is not stored, transmitted or used for analytics. The extension does not transmit these values to me or an external service. It uses local extension messages to request reloads of the requesting tab. Settings are saved in local extension storage and synchronized through `storage.onChanged`.
 
 ## Browser permissions
 

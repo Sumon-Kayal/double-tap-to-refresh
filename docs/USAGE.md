@@ -44,6 +44,18 @@ For a visual walkthrough of the floating refresh button on Wikipedia, the browse
 - *Reset position* returns the ball to its starting spot (right edge, 70 % down).
 - *Restore defaults* resets all six settings without clearing the saved position.
 
+## Language
+
+The 0.1.3 development build follows the browser UI language automatically through the WebExtensions language API, falling back to the browser's language property if that API is unavailable. Reopen the settings page and reload ordinary tabs after changing the browser language. There is no separate language selector, network translation service or stored language preference. Unsupported locales and missing draft messages fall back to English. The browser must expose the desired locale for it to be selected.
+
+| Coverage | Languages |
+|---|---|
+| Indian languages — complete draft catalogs | Assamese, Bengali, Dogri, Gujarati, Hindi, Kannada, Konkani, Maithili, Malayalam, Marathi, Nepali, Odia, Punjabi, Sanskrit, Tamil, Telugu, Urdu |
+| Indian languages — partial draft catalogs | Bodo, Kashmiri, Manipuri, Santali, Sindhi |
+| International | English, Arabic, Chinese (Simplified and Traditional), French, German, Indonesian, Italian, Japanese, Korean, Persian, Portuguese, Russian, Spanish, Thai, Turkish, Vietnamese |
+
+There are 38 languages represented by 39 locale catalogs, including all 22 scheduled Indian languages. The drafts have not been reviewed by native speakers; five Indian catalogs are incomplete and deliberately retain English for missing messages. Punjabi uses Gurmukhi; Kashmiri and Sindhi use Arabic script; Manipuri uses Bengali script; the initial Santali draft uses Latin script. Regional browser tags resolve to the available language catalog. Arabic, Persian, Urdu, Kashmiri and Sindhi settings use right-to-left layout. The extension's product name, manifest description, diagnostic log panel, and authoritative GPLv3 legal text remain in English. The floating button's accessibility label and tooltip, settings controls, help text and status feedback are localized where available.
+
 ## Permissions and privacy
 
 - The only requested permission is `storage`. Settings and position are kept on your device in `storage.local`.

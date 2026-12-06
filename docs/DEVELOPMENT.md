@@ -28,7 +28,7 @@ including platform-specific setup, source archives, signing and troubleshooting.
 ### Project layout
 
 ```
-src/                the extension's code, shared by both browsers (edit here)
+src/                the extension's code, shared by both browsers (edit here; locale.js and locales.js for translations)
 manifests/          chromium.json and firefox.json (browser-specific manifest configuration)
 scripts/            build.sh, make-archive.sh, lib.sh (shared helpers), verify-package.py, package_integrity.py, resume-firefox-signing.py, make-icons.py
 tests/              node --test (needs no npm packages, python3 for packaging and signing tests)
@@ -72,8 +72,8 @@ Omit arguments for both normal builds. Add `--debug` for debug-only or `--with-d
 
 | Browser | Package in `dist/` |
 |---|---|
-| Chromium | `double-tap-to-refresh-chromium-0.1.2-beta.zip` |
-| Firefox | `double-tap-to-refresh-firefox-0.1.2.xpi` (unsigned) |
+| Chromium | `double-tap-to-refresh-chromium-0.1.3-beta.zip` |
+| Firefox | `double-tap-to-refresh-firefox-0.1.3.xpi` (unsigned) |
 | Debug Chromium | `debug/double-tap-to-refresh-chromium-debug.zip` |
 | Debug Firefox | `debug/double-tap-to-refresh-firefox-debug.xpi` (unsigned) |
 
@@ -101,10 +101,10 @@ Never edit the generated browser folders by hand; the next build overwrites them
 
 ### Version numbers
 
-Both manifests carry `"version": "0.1.2"`, the number the browsers compare. It must be one to four numbers separated by dots:
+Both manifests carry `"version": "0.1.3"`, the number the browsers compare. It must be one to four numbers separated by dots:
 addons.mozilla.org accepts nothing else, and Chromium wants plain numbers too. A suffix such as `-beta` therefore can't go in `version`.
 
-Chromium shows the version as `0.1.2-beta`; Firefox shows `0.1.2`. The beta label comes from `"version_name": "0.1.2-beta"` in `manifests/chromium.json`; Firefox has no corresponding field here. `build.sh` names each package using its manifest label, and `node --test` checks both rules.
+Chromium shows the version as `0.1.3-beta`; Firefox shows `0.1.3`. The beta label comes from `"version_name": "0.1.3-beta"` in `manifests/chromium.json`; Firefox has no corresponding field here. `build.sh` names each package using its manifest label, and `node --test` checks both rules.
 
 **Release checklist**
 

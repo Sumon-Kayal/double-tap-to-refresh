@@ -5,7 +5,7 @@
 ## Using the extension
 
 - [Installation and compatibility](INSTALL.md) — download, supported browsers and installation steps.
-- [Usage and settings](USAGE.md) — gestures, configuration and local privacy.
+- [Usage and settings](USAGE.md) — gestures, configuration, language coverage and local privacy.
 - [Screenshots](../Screenshots/README.md) — Five original Firefox Nightly Android 0.1.2 captures in timestamp order: Wikipedia refresh button, extension menu, appearance, behavior and license notice.
 - [Testing results](TESTING.md) — verified builds, Android browsers and the manual checklist.
 - [Troubleshooting and support](SUPPORT.md) — limitations and bug reports.
@@ -17,7 +17,7 @@
 - Platform setup: [Linux](building/linux.md), [macOS](building/macos.md), [Windows](building/windows.md), [Termux](building/termux.md).
 - [Development](DEVELOPMENT.md) — tools, repository layout and versioning.
 - [Specification](SPEC.md) — design and architecture.
-- [Releases and automation](RELEASES.md) — seven release assets, automatic listed/unlisted signing, tag safeguards and retry guidance.
+- [Releases and automation](RELEASES.md) — independent unsigned and AMO workflows, tag safeguards and retry guidance.
 - [Contributing](CONTRIBUTING.md) — branch workflow, tests and pull requests.
 - [Changelog](CHANGELOG.md) — release history and development record.
 - [License notice](LICENSE-NOTICE.md) and [full GPLv3 license](../LICENSE.md).

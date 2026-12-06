@@ -1,0 +1,83 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const read = name => fs.readFileSync(path.join(__dirname, '..', 'src', name), 'utf8');
+function load(language, navigatorLanguage = 'en', exposeAPI = true) {
+  const ctx = vm.createContext({
+    chrome: exposeAPI ? { i18n: { getUILanguage: () => language } } : {},
+    navigator: { language: navigatorLanguage }
+  });
+  vm.runInContext(read('locale.js'), ctx);
+  vm.runInContext(read('locales.js'), ctx);
+  return ctx;
+}
+
+test('all 22 Indian languages and international catalogs resolve from browser UI locale', () => {
+  const indian = ['as', 'bn', 'brx', 'doi', 'gu', 'hi', 'kn', 'ks', 'kok', 'mai', 'ml', 'mni', 'mr', 'ne', 'or', 'pa', 'sa', 'sat', 'sd', 'ta', 'te', 'ur'];
+  const { DTRLocale: locale, DTRMessages: messages } = load('bn-IN', 'en-US');
+  assert.equal(locale.language, 'bn');
+  assert.equal(locale.label('refreshPage', 'Refresh page'), messages.bn.refreshPage);
+  assert.equal(locale.supported.length, 39);
+  assert.deepEqual(new Set(locale.supported), new Set(Object.keys(messages)));
+  for (const lang of indian) assert.notEqual(locale.resolve(lang + '-IN'), 'en', lang);
+  for (const [input, expected] of [
+    ['en-US', 'en'], ['pt-BR', 'pt'], ['ZH_hant_TW', 'zh-Hant'], ['zh-CN', 'zh-Hans'],
+    ['zh-HK', 'zh-Hant'], ['zh-Hans-TW', 'zh-Hans'], ['pa-IN', 'pa-Guru'],
+    ['ks-IN', 'ks-Arab'], ['sd-PK', 'sd-Arab'], ['mni-IN', 'mni-Beng'],
+    ['sat-IN', 'sat-Latn'], ['xx-ZZ', 'en'], ['__proto__', 'en'], ['', 'en'],
+  ]) assert.equal(locale.resolve(input), expected, input);
+  assert.equal(load(undefined, 'fr-CA', false).DTRLocale.language, 'fr');
+  assert.equal(load('xx-ZZ', 'hi-IN').DTRLocale.language, 'en');
+  assert.equal(load('ur-PK').DTRLocale.direction, 'rtl');
+  assert.equal(load('ar-EG').DTRLocale.direction, 'rtl');
+  assert.equal(load('fa-IR').DTRLocale.direction, 'rtl');
+  assert.equal(load('bn-IN').DTRLocale.direction, 'ltr');
+});
+
+test('catalogs have valid messages, placeholders and documented partial coverage', () => {
+  const { DTRMessages: messages, DTRLocale: locale } = load('sat-IN');
+  const baseline = Object.keys(messages.en).sort();
+  assert.equal(baseline.length, 38);
+  const partial = ['brx', 'ks-Arab', 'mni-Beng', 'sat-Latn', 'sd-Arab'];
+  const placeholders = value => [...value.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort();
+  for (const [tag, catalog] of Object.entries(messages)) {
+    assert.ok(catalog.refreshPage && catalog.refreshTitle, tag);
+    if (!partial.includes(tag)) assert.deepEqual(Object.keys(catalog).sort(), baseline, tag);
+    else assert.ok(Object.keys(catalog).length < baseline.length, tag);
+    for (const [key, value] of Object.entries(catalog)) {
+      assert.ok(baseline.includes(key), tag + ':' + key);
+      assert.ok(typeof value === 'string' && value.trim(), tag + ':' + key);
+      assert.deepEqual(placeholders(value), placeholders(messages.en[key]), tag + ':' + key);
+    }
+  }
+  assert.equal(locale.translate('appearance', 'Appearance'), 'Appearance');
+  assert.equal(locale.translate('timingMiss', '', { gap: 500, limit: 350 }), 'Too slow: 500 ms between taps (limit 350 ms).');
+  assert.match(load('bn').DTRLocale.translate('timingOk', '', { gap: 200 }), /200/);
+  for (const match of read('options.html').matchAll(/data-i18n(?:-aria)?="([^"]+)"/g)) assert.ok(baseline.includes(match[1]), match[1]);
+});
+
+test('localization updates text and accessibility attributes without changing legal text or the page language', () => {
+  const { DTRLocale: locale, DTRMessages: messages } = load('ar-EG');
+  const element = { dataset: { i18n: 'appearance' }, textContent: 'Appearance' };
+  const label = { dataset: { i18nAria: 'previewLabel' }, getAttribute: () => 'Preview', setAttribute(key, value) { this[key] = value; } };
+  const notice = { textContent: 'English GPL legal text' };
+  const doc = {
+    documentElement: {}, querySelectorAll: selector => selector === '[data-i18n]' ? [element] : [label],
+    getElementById: () => notice, querySelector: () => null
+  };
+  locale.apply(doc);
+  assert.equal(doc.documentElement.lang, 'ar');
+  assert.equal(doc.documentElement.dir, 'rtl');
+  assert.equal(element.textContent, messages.ar.appearance);
+  assert.equal(label['aria-label'], messages.ar.previewLabel);
+  assert.equal(notice.lang, 'en');
+  assert.equal(notice.dir, 'ltr');
+  assert.equal(notice.textContent, 'English GPL legal text');
+  assert.match(read('options.html'), /<script src="locale\.js"><\/script>\s*<script src="locales\.js"><\/script>\s*<script src="shared\.js"><\/script>/);
+  assert.match(read('shared.js'), /locale\?\.label\('refreshPage'/);
+  assert.doesNotMatch(read('locales.js') + read('locale.js'), /\bfetch\(|\bXMLHttpRequest\b|innerHTML/);
+});

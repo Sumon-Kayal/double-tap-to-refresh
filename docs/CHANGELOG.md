@@ -1,12 +1,14 @@
 # Changelog — Double Tap to Refresh
 
-Release history, development decisions and verification notes for Double Tap to Refresh. The first beta was `0.1.0-beta`; the current source manifests identify `0.1.2` (Chromium label `0.1.2-beta`).
+Release history, development decisions and verification notes for Double Tap to Refresh. The first beta was `0.1.0-beta`; the current development source manifests identify `0.1.3` (Chromium label `0.1.3-beta`).
 
 I release this project under **GPL-3.0-only**.
 
 ---
 
 ## [Unreleased]
+
+- Bumped the development manifests to 0.1.3 (Chromium label 0.1.3-beta). Added automatic browser UI language selection, bundled translations with English fallback, RTL settings layout and localized floating-button labels. Added 39 locale catalogs covering 38 languages including the 22 scheduled Indian languages; 34 catalogs have complete draft message coverage, while Bodo, Kashmiri, Manipuri, Santali and Sindhi are partial. Native-speaker review and real-browser verification remain pending. The submitted 0.1.2 package and its release history are unchanged.
 
 - Split Release into six unsigned/source assets published independently of Mozilla, and Push Mozilla AMO for submission/recovery and signed-XPI-only publication. No runtime or submitted 0.1.2 package changes in this workflow refactor. Hosted verification pending.
 

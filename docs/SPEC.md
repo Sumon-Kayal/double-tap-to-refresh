@@ -118,6 +118,8 @@ I use Manifest V3 with the WebExtensions API on both browser families.
 | Component | Responsibility |
 |---|---|
 | Manifest (two files) | `manifests/chromium.json` and `manifests/firefox.json`. They differ only in the background declaration and the browser-specific keys in 6.3. |
+| Locale module (`locale.js`) | Resolves the browser UI language and provides small localized floating-button labels. |
+| Settings catalog (`locales.js`) | Options-only bundled messages, per-message English fallback and right-to-left presentation. |
 | Shared module (`shared.js`) | Settings schema, position maths, and the ball itself (look and gestures). Loaded by the content script and by the options page, so the preview behaves like the real ball. |
 | Content script | Creates the ball on `http://` and `https://` pages, in the top frame only; asks the background to reload; applies setting changes. |
 | Background script | Chromium: service worker. Firefox: non-persistent event page. Reloads the requesting tab and opens the options page from the toolbar button. |
@@ -155,7 +157,7 @@ Compatibility rules:
 
 - Prioritize Firefox for Android, then Chromium-based mobile browsers that support the required extension APIs.
 - Validate desktop compatibility separately.
-- Avoid browser-specific APIs where possible; use only APIs that Firefox for Android supports (`tabs`, `storage`, `runtime`, `options_ui`, `action` with no popup).
+- Avoid browser-specific APIs where possible; use only APIs that Firefox for Android supports (`tabs`, `storage`, `runtime`, `i18n`, `options_ui`, `action` with no popup).
 
 ### 6.4 Firefox and Android specifics
 
@@ -187,7 +189,7 @@ I follow the principle of least privilege. The user-facing [privacy policy](PRIV
 
 ## 8. Performance Requirements
 
-- Keep the content script lightweight (about 35 KB unminified, comments and license header included, no libraries).
+- Keep the content script lightweight (about 43 KB unminified, comments and license header included, no libraries).
 - Avoid unnecessary background processing: the background wakes only for a message or a toolbar click.
 - Minimize DOM manipulation: one host element and one button per page.
 - Avoid interfering with webpage scrolling and touch interactions: only touches that start on the ball are affected.

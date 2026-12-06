@@ -41,6 +41,9 @@ test('least privilege: storage only, http(s) pages only, top frame only', () => 
   for (const cs of [...chromium.content_scripts, ...firefox.content_scripts]) {
     assert.deepEqual(cs.matches, ['http://*/*', 'https://*/*']);
     assert.notEqual(cs.all_frames, true);
+    assert.ok(cs.js.includes('locale.js'), 'locale.js must be present');
+    assert.ok(cs.js.indexOf('locale.js') < cs.js.indexOf('shared.js'), 'locale labels must load before shared.js');
+    assert.ok(!cs.js.includes('locales.js'), 'full translation catalog is options-only');
     assert.ok(cs.js.includes('shared.js'), 'shared.js must be present');
     assert.ok(cs.js.includes('content.js'), 'content.js must be present');
     assert.ok(cs.js.indexOf('shared.js') < cs.js.indexOf('content.js'), 'shared.js must load first');

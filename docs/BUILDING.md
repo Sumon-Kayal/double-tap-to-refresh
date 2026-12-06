@@ -56,7 +56,7 @@ bash scripts/build.sh
 
 Run the scripts with `bash`: a fresh clone may not have the executable bit set, and then `./scripts/build.sh` says
 `Permission denied`. The build prints one line per browser, for example
-`Built firefox 0.1.2 (version 0.1.2): firefox/ and dist/double-tap-to-refresh-firefox-0.1.2.xpi (… bytes)`.
+`Built firefox 0.1.3 (version 0.1.3): firefox/ and dist/double-tap-to-refresh-firefox-0.1.3.xpi (… bytes)`.
 Build one browser with `bash scripts/build.sh chromium` or `bash scripts/build.sh firefox`.
 
 ## Local build options
@@ -150,8 +150,8 @@ This reproduces the four unsigned packages (with local filenames and debug files
 After building from the source archive, run:
 
 ```sh
-python3 scripts/verify-package.py chromium . dist/double-tap-to-refresh-chromium-0.1.2-beta.zip --unsigned
-python3 scripts/verify-package.py firefox . dist/double-tap-to-refresh-firefox-0.1.2.xpi --unsigned
+python3 scripts/verify-package.py chromium . dist/double-tap-to-refresh-chromium-0.1.3-beta.zip --unsigned
+python3 scripts/verify-package.py firefox . dist/double-tap-to-refresh-firefox-0.1.3.xpi --unsigned
 ```
 
 Both commands compare every packaged file against local source, including the full license. The same verifier accepts an unpacked directory instead of a ZIP/XPI. `--unsigned` rejects Mozilla signature entries. This is payload verification, not signature authentication.
