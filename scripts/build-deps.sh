@@ -32,7 +32,9 @@ snapshot() {
 base_names() { cut -f1 "$1" | sed 's/:.*//' | sort -u; }
 plan_names() { awk -v action="$1" '$1 == action { print $2 }' "$2" | sed 's/:.*//' | sort -u; }
 safe_names() { ! grep -Ev '^[a-z0-9][a-z0-9+.-]*(:[a-z0-9-]+)?$' "$1"; }
-options=(-o APT::Get::AutomaticRemove=false)
+options=(-o APT::Get::AutomaticRemove=false -o APT::Get::Assume-Yes=false
+  -o APT::Get::Purge=false -o APT::Get::allow-remove-essential=false
+  -o APT::Get::allow-change-held-packages=false)
 if [ "$action" = install ]; then
   if [ -d "$log" ]; then
     [ -f "$log/cleaned" ] || die "an active dependency log exists; use cleanup first or build without --install-deps"
@@ -45,6 +47,12 @@ if [ "$action" = install ]; then
   base_names "$log/before.tsv" > "$log/before.names"
   missing=()
   : > "$log/already-installed.tsv"
+  # Termux provides a mutually exclusive Node.js LTS package too.
+  if [ -n "${TERMUX_VERSION:-}" ] && grep -Fxq nodejs-lts "$log/before.names"; then
+    for i in "${!required[@]}"; do
+      if [ "${required[i]}" = nodejs ]; then required[i]=nodejs-lts; fi
+    done
+  fi
   for pkg in "${required[@]}"; do
     if grep -Fxq "$pkg" "$log/before.names"; then
       awk -F '\t' -v p="$pkg" '{ n=$1; sub(/:.*/, "", n); if(n==p) print }' "$log/before.tsv" >> "$log/already-installed.tsv"
@@ -107,6 +115,11 @@ awk -F '\t' 'FILENAME==ARGV[1] { before[$1]=1; next }
   { n=$1; sub(/:.*/, "", n); if (!before[n] && ($1 in recorded) && $2==recorded[$1]) print $1 }' \
   "$log/before.names" "$log/installed.tsv" "$log/current.tsv" > "$log/remove.names"
 safe_names "$log/remove.names" || die "invalid removal candidate"
+# An unqualified name is safe to compare only when exactly one installed architecture matches.
+if ! awk -F '\t' 'FILENAME==ARGV[1] { n=$1; sub(/:.*/, "", n); count[n]++; next }
+  { n=$1; sub(/:.*/, "", n); if (count[n]!=1) exit 1 }' "$log/current.tsv" "$log/remove.names"; then
+  die "ambiguous installed architectures; inspect $log/current.tsv before manual cleanup"
+fi
 mapfile -t candidates < "$log/remove.names"
 if [ "${#candidates[@]}" -eq 0 ]; then
   echo "No unchanged build-installed packages to remove."

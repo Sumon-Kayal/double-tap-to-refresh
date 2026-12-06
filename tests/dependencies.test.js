@@ -22,14 +22,18 @@ function fixture(t, existing = ['git','zip','unzip','nodejs','python','coreutils
   executable('dpkg-query', 'awk \'{print "installed\\t" $0}\' "$MOCK_DB"\n');
   executable('apt-get', [
     'printf "%s\\n" "$*" >> "$MOCK_DB.calls"',
-    'case " $* " in',
-    '  *" install "*)',
-    '    if [[ " $* " == *" -s "* ]]; then printf "Inst zip (1 mock)\\nInst dependency (1 mock)\\n"; else printf "zip\\t1\\ndependency\\t1\\n" >> "$MOCK_DB"; fi ;;',
-    '  *" remove "*)',
-    '    if [[ " $* " == *" -s "* ]]; then',
-    '      printf "Remv zip [1]\\nRemv dependency [1]\\n"',
+    'sim=false; op=',
+    'while [ "$#" -gt 0 ]; do case "$1" in -s) sim=true ;; install|remove) op=$1 ;; --) shift; break ;; esac; shift; done',
+    'case "$op" in',
+    '  install)',
+    '    for pkg in "$@" dependency; do',
+    '      if [ "$sim" = true ]; then printf "Inst %s (1 mock)\\n" "$pkg"; else printf "%s\\t1\\n" "$pkg" >> "$MOCK_DB"; fi',
+    '    done ;;',
+    '  remove)',
+    '    if [ "$sim" = true ]; then',
+    '      for pkg in "$@"; do printf "Remv %s [1]\\n" "$pkg"; done',
     '      if [ -f "$MOCK_DB.extra" ]; then echo "Remv git [1]"; fi',
-    '    else awk -F "\\t" \'$1!="zip" && $1!="dependency"\' "$MOCK_DB" > "$MOCK_DB.tmp"; mv "$MOCK_DB.tmp" "$MOCK_DB"; fi ;;',
+    '    else for pkg in "$@"; do awk -F "\\t" -v p="$pkg" \'$1!=p\' "$MOCK_DB" > "$MOCK_DB.tmp"; mv "$MOCK_DB.tmp" "$MOCK_DB"; done; fi ;;',
     '  *) exit 9 ;;',
     'esac',
   ].join('\n')+'\n');
@@ -64,4 +68,25 @@ test('already-installed dependencies require no APT transaction; missing ledger 
   assert.equal(h.read('.build-deps/installed.tsv'),'');
   assert.equal(h.run('scripts/cleanup.sh','--apply').status,0);
   assert.ok(!fs.existsSync(h.db+'.calls'));
+});
+
+test('all newly installed build tools and transitive dependencies can be removed', t => {
+  const h=fixture(t,[]);
+  assert.equal(h.run('scripts/build-deps.sh','install').status,0);
+  assert.equal(h.read('.build-deps/already-installed.tsv'),'');
+  assert.equal(h.read('.build-deps/installed.tsv').trim().split('\n').length,11);
+  assert.equal(h.run('scripts/cleanup.sh','--apply').status,0);
+  assert.equal(h.read('packages.tsv'),'');
+});
+test('cleanup preserves unrelated additions, upgraded dependencies and pre-existing Node LTS', t => {
+  const h=fixture(t,['git','unzip','nodejs-lts','python','coreutils','findutils','sed','tar','gzip']);
+  assert.equal(h.run('scripts/build-deps.sh','install').status,0);
+  assert.match(h.read('.build-deps/already-installed.tsv'),/^nodejs-lts\t1$/m);
+  fs.writeFileSync(h.db,h.read('packages.tsv').replace('zip\t1\n','zip\t2\n')+'unrelated\t1\n');
+  const result=h.run('scripts/cleanup.sh','--apply');
+  assert.equal(result.status,0,result.stderr);
+  assert.match(h.read('packages.tsv'),/^zip\t2$/m);
+  assert.match(h.read('packages.tsv'),/^unrelated\t1$/m);
+  assert.match(h.read('packages.tsv'),/^nodejs-lts\t1$/m);
+  assert.doesNotMatch(h.read('packages.tsv'),/^dependency\t/m);
 });
