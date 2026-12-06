@@ -19,7 +19,7 @@ Where the settings are:
 
 For private windows in Firefox, allow the extension through Add-ons → Double Tap to Refresh → Run in Private Windows.
 
-For a visual walkthrough of the menu and configuration controls, see the [Iceraven Android screenshots](../Screenshots/README.md).
+For a visual walkthrough of the menu and configuration controls, see the [Firefox Nightly Android screenshots](../Screenshots/README.md).
 
 ## Settings
 
