@@ -35,15 +35,15 @@ The workflow runs tests once, builds both variants, lints the normal Firefox bui
 
 Chromium distribution is an unsigned ZIP for unpacked installation. I do not plan Microsoft Edge Store publication or self-signed CRX generation; Edge compatibility testing remains supported where unpacked extensions can be loaded. The source archives are byte-identical and each can rebuild the four unsigned normal/debug packages with the same toolchain using `bash scripts/build.sh --with-debug`. The signed Firefox package is retrieved from Mozilla.
 
-Intermediate artifacts `Unified-Unsigned-Files`, `Unified-Firefox-Unsigned-Dir` and `Unified-Firefox-Signed` are kept for one day. The publish job rechecks the tag against the build commit, checks all seven files exist and are nonempty, and uploads to the existing release. It replaces same-named assets when rerun; it does not create or publish a draft release. GitHub asset uploads are not atomic. Use a draft release if assets must be reviewed before public distribution. Test release remains available for independent unsigned development builds and tests; use Release for publishing both variants.
+Intermediate artifacts `Unified-Unsigned-Files`, `Unified-Firefox-Unsigned-Dir` and `Unified-Firefox-Signed` are kept for one day. The publish job rechecks the tag against the build commit, checks all seven files exist and are nonempty, and uploads to the existing release. It replaces same-named assets when rerun; it does not create or publish a draft release. GitHub asset uploads are not atomic. Use an existing published (non-draft) GitHub Release, marked as a pre-release for beta versions. The build job has `contents: read` and cannot reliably see draft releases ([GitHub release API permissions](https://docs.github.com/en/rest/releases/releases#list-releases)). Review unsigned artifacts through Test release before publishing if needed. Test release remains available for independent unsigned development builds and tests; use Release for publishing both variants.
 
 ### Release checklist (0.1.2-beta)
 
 1. Confirm both manifests use `0.1.2` and Chromium's `version_name` is `0.1.2-beta`. Review [AMO metadata](../amo-metadata.json), including the release notes and reviewer instructions.
-2. Integrate the reviewed changes and create the GitHub release tag `v0.1.2-beta` at that exact revision, if that tag name is unused. Create the corresponding GitHub Release; a draft is suitable for pre-publication review.
+2. Use the existing `0.1.2-beta` tag at the reviewed release revision and its published, non-draft GitHub pre-release. For future versions, create the unprefixed tag and corresponding non-draft release after integration. Do not create a duplicate `v`-prefixed tag or move an existing tag.
 3. Run **Release** from `main` (or the compatible branch containing the tag), enter the tag and choose **listed**. No separate Test release or manual XPI/source upload is required for the normal automated path.
 4. If Mozilla approval is pending, retry using the same tag and channel as described below. Do not submit the same version unlisted in the meantime.
-5. Confirm the seven uploaded assets. If using a draft, publish it when ready. For the listed channel, verify the public AMO listing separately in Developer Hub before announcing it; unlisted releases have no public listing.
+5. Confirm the seven uploaded assets on the existing release. For the listed channel, verify the public AMO listing separately in Developer Hub before announcing it; unlisted releases have no public listing.
 
 ### Firefox signing
 

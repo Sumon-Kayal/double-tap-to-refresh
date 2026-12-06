@@ -115,8 +115,7 @@ Run only the extraction commands for the browser you built. For Chromium, select
 ## Source archives, signing and releases
 
 `bash scripts/make-archive.sh <chromium|firefox> <development|release> <branch> <package>` packs a package together with
-the committed source, after checking every payload file with `scripts/verify-package.py`. It needs a git checkout with nothing uncommitted. I've set up the GitHub workflows to handle this and Mozilla
-signing for you; see [Releases and automation](RELEASES.md#releases-and-automation). For publishing both browsers together, use the [unified Release workflow](RELEASES.md#unified-release-workflow): it submits a new listed Firefox version with the tagged source archive and listing metadata by default, or recovers an existing matching submission. A separate Test release run is optional. Approval is controlled by Mozilla.
+the committed source, after checking every payload file with `scripts/verify-package.py`. It needs a git checkout with nothing uncommitted. The GitHub workflows build their own source archives and release bundles rather than invoking `make-archive.sh`; the Release workflow also handles Mozilla signing. See [Releases and automation](RELEASES.md#releases-and-automation). For publishing both browsers together, use the [unified Release workflow](RELEASES.md#unified-release-workflow): it submits a new listed Firefox version with the tagged source archive and listing metadata by default, or recovers an existing matching submission. A separate Test release run is optional. Approval is controlled by Mozilla.
 
 If the script reports uncommitted changes, commit or stash them, then run `bash scripts/build.sh` from the final clean
 checkout. Replace the old package with the rebuilt one (sign the rebuilt package again if signing is required), then

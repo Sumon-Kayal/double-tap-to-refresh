@@ -91,9 +91,11 @@ Never edit the generated browser folders by hand; the next build overwrites them
 - `tests/e2e/run.js` drives the built Chromium extension in a real browser with touch emulation:
 
   ```sh
-  npm install playwright && npx playwright install chromium
+  npm install --no-save --package-lock=false playwright && npx playwright install chromium
   bash scripts/build.sh && node tests/e2e/run.js
   ```
+
+  This installs the optional dependency without saving npm package metadata in the repository; keep the working tree clean before running `make-archive.sh`.
 
 - `python3 scripts/make-icons.py` redraws the icons (needs Pillow; with `pip install pyoxipng` they come out about 40% smaller).
 
@@ -111,7 +113,7 @@ Chromium shows the version as `0.1.2-beta`; Firefox shows `0.1.2`. The beta labe
    the manifests; update the package example in [INSTALL.md](INSTALL.md), the build example in [BUILDING.md](BUILDING.md), and the version-related compatibility claims in the [specification](SPEC.md) if they change.
 3. Update [`amo-metadata.json`](../amo-metadata.json) with release-specific notes and any listing/reviewer information that changed. Keep the existing Gecko ID for maintainer updates. Do not submit the same numeric Firefox version to both channels.
 4. Document the release in [CHANGELOG.md](CHANGELOG.md), record only verified results in [TESTING.md](TESTING.md), and check the [screenshot gallery](../Screenshots/README.md) for outdated UI or version labels.
-5. Commit the changes, review and integrate the release revision, and create the tag and its GitHub Release (use a draft if reviewing assets before publication).
+5. Commit the changes, review and integrate the release revision, and create the unprefixed tag and its published, non-draft GitHub Release (mark beta releases as pre-releases). Review unsigned artifacts via Test release first if needed. Reuse an existing compatible release tag rather than creating a duplicate or moving it.
 6. Start the [unified Release workflow](RELEASES.md#unified-release-workflow), select the branch containing the compatible tagged commit, enter the tag and choose `listed` (default) or `unlisted` explicitly. Test release is optional for unsigned development and pre-merge verification.
 7. If Mozilla review is still pending, follow the [retry guidance](RELEASES.md#firefox-signing) using the same tag and channel. Confirm all seven assets; verify the public AMO listing separately only for `listed` releases. For `unlisted`, confirm the signed self-distribution package instead. Do not record publication or device-test success before verification.
 

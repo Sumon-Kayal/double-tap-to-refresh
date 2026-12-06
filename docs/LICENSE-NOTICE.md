@@ -5,7 +5,7 @@
 ## License
 
 I release Double Tap to Refresh as free software under the GNU General Public License, version 3 only (`GPL-3.0-only`).
-The full text is in [`LICENSE.md`](../LICENSE.md). Every package includes it as `LICENSE.txt`, linked from the short notice on the options page and readable offline. JavaScript, HTML and CSS source files carry the `GPL-3.0-only` SPDX header.
+The full text is in [`LICENSE.md`](../LICENSE.md). Every package includes it as `LICENSE.txt`, linked from the short notice on the options page and readable offline. The production JavaScript, HTML and CSS files under `src/` carry the `GPL-3.0-only` SPDX header. Test files are covered by the repository license but do not all carry individual SPDX headers.
 
 Local builds can recover a missing license over HTTPS from GNU only after verifying its SHA-256 against the original. Failed recovery or an empty license aborts the build; GitHub Actions requires the committed license. See [BUILDING.md](BUILDING.md) for recovery instructions and [package integrity](RELEASES.md#package-integrity-and-reproducibility) for verification.
 

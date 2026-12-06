@@ -107,7 +107,7 @@ The pass column reflects my overall physical-device test results; individual cas
 
 ### Native Termux build and Waterfox and Cromite tests
 
-**Date:** 4 December 2026 (IST). **Source:** v0.1.1-beta development snapshot from `updated`. I built the extension on my Android device using the [Termux guide](building/termux.md), tested the resulting unsigned Firefox XPI in Waterfox and the unpacked Chromium build in Cromite for Android, and confirmed that the extension worked in both browsers.
+**Date:** 4 December 2026 (IST). **Source:** 0.1.1-beta development snapshot from `updated`. I built the extension on my Android device using the [Termux guide](building/termux.md), tested the resulting unsigned Firefox XPI in Waterfox and the unpacked Chromium build in Cromite for Android, and confirmed that the extension worked in both browsers.
 
 | Check | Maintainer-reported result |
 |---|---|

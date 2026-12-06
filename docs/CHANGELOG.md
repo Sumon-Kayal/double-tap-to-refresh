@@ -8,6 +8,8 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+- Reconcile the release and development guides with the existing unprefixed `0.1.2-beta` tag and non-draft release requirement; clarify local archive tooling, privacy, preview position persistence, accessibility verification and license-header scope. No runtime, manifest or workflow changes.
+
 ### [0.1.2-beta] — official Firefox listing preparation (2026-12-05)
 
 - I bumped both browser manifests to numeric version `0.1.2` (Chromium display label `0.1.2-beta`) for the first planned public listing on Mozilla Add-ons (AMO). The existing Gecko ID, permissions and runtime source are unchanged.
@@ -16,8 +18,8 @@ I release this project under **GPL-3.0-only**.
 - The Release workflow defaults to automatic listed AMO submission using `amo-metadata.json` (listing details, GPLv3 license, version and reviewer notes) and the tagged Firefox source archive. It resumes matching existing submissions and retrieves the signed XPI after approval; unlisted signing remains an explicit choice. Test release remains optional for unsigned development builds.
 - Addressed CodeRabbit PR #8: reject release tags with signing recovery or integrity helpers that differ from the selected workflow revision, preventing legacy unlisted recovery from bypassing the selected channel. Hardened the submission guard assertion and added Git-backed regression cases for incompatible and compatible tags.
 - Added four Iceraven Android screenshots and a gallery linked from the README and usage guide. The appearance image is a 0.1.1 capture with the displayed version label updated to 0.1.2 for documentation only; this is not a new device test or AMO approval.
-- Synchronized the installation, build, development, specification, support, testing and release guides with the five-asset Release pipeline, automatic listed submission, compatible-tag safeguards and screenshot provenance. Recorded the earlier successful signing step separately from its failed verification and skipped publication.
-- Added separate unsigned Chromium and Firefox debug builds to Test release, with a bounded local diagnostic log, settings export controls, distinct Firefox ID and regression coverage. Production runtime, manifests and Release workflow remain unchanged.
+- Synchronized the installation, build, development, specification, support, testing and release guides with the initial five-asset Release pipeline (subsequently extended to seven assets below), automatic listed submission, compatible-tag safeguards and screenshot provenance. Recorded the earlier successful signing step separately from its failed verification and skipped publication.
+- Added separate unsigned Chromium and Firefox debug builds to Test release, with a bounded local diagnostic log, settings export controls, distinct Firefox ID and regression coverage. Production runtime and manifests remain unchanged; the Release workflow was subsequently extended as described below.
 - Added local `build.sh` modes `--debug` and `--with-debug`, accepting Chromium, Firefox or both. Preserved the default normal build and isolated debug packages in `dist/debug/`; both modes use the original source epoch. Synchronized the build guide, all four platform guides and CLI regression tests.
 - Extended the unified Release workflow to seven assets by adding unsigned Chromium and Firefox diagnostic packages from the tagged source and shared build epoch. The normal Firefox signing path and five existing assets are preserved. Updated build/install/release guides and regression checks for the seven-file handoff, publication and local reproduction.
 - Synchronized debug installation instructions for Windows/WSL, Linux and macOS with the actual diagnostic output directories, clarified combined-mode rebuilding and made public listing confirmation conditional on listed distribution. Extended documentation regression coverage to the debug and screenshot guides.
@@ -78,7 +80,7 @@ I release this project under **GPL-3.0-only**.
 
 ### Native Termux build and Waterfox and Cromite verification (2026-12-04)
 
-- I successfully built the v0.1.1-beta development snapshot locally in Termux on Android using the `updated` branch, without a PC or GitHub Actions.
+- I successfully built the 0.1.1-beta development snapshot locally in Termux on Android using the `updated` branch, without a PC or GitHub Actions.
 - Installed the resulting unsigned Firefox XPI in Waterfox and tested the unpacked Chromium build in Cromite for Android; the extension worked in both browsers.
 - Updated the [Termux guide](building/termux.md) and [testing record](TESTING.md#native-termux-build-and-waterfox-and-cromite-tests) to reflect this first reported native Android build and successful functionality tests for both browser variants.
 - Exact source commit, package hashes, browser versions for this run, individual regression cases and automated test output were not recorded. No new hosted CI or Mozilla signing success is claimed.
@@ -503,7 +505,7 @@ The beta preparation pass combined the original archive with the rebuilt project
 
 - Replace `double-tap-to-refresh@example.invalid` with the permanent Firefox add-on ID before signing. (Done in the current manifest.)
 - Confirm the copyright holder for the README license notice. (Current README and source headers name Sumon Kayal.)
-- Run `web-ext lint` and validate the Firefox package.
+- Run `web-ext lint` and validate the Firefox package. (Lint is reported clean in the post-merge audit; live signing and AMO approval remain separate checks.)
 - Test Firefox desktop and Firefox for Android on real devices.
 - Re-run the Chromium browser suite after packaging in an environment with a supported browser.
 - Decide whether a future release should use `GPL-3.0-or-later` instead of `GPL-3.0-only`.
@@ -566,6 +568,10 @@ project/
 ├── docs/building/             Linux, macOS, Windows and Termux guides
 ├── src/                       shared runtime, options UI and icons
 ├── manifests/                 chromium.json and firefox.json
+├── debug/                     isolated diagnostic build tooling
+├── amo-metadata.json          listed AMO metadata
+├── Screenshots/              documentation gallery
+├── source-date-epoch          tracked fallback build timestamp
 ├── scripts/                   build, archive, helpers, icons and signing
 ├── tests/                     JavaScript, Python signing and optional browser tests
 ├── chromium/                  generated Chromium build

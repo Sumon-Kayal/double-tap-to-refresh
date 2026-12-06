@@ -37,7 +37,7 @@ For a visual walkthrough of the menu and configuration controls, see the [Icerav
 - Glass uses backdrop blur when supported, otherwise a plain tint.
 - Vibration uses short pulses (15 ms for a hold, 10 ms for refresh), subject to browser support and user activation.
 - Edge docking snaps to the nearer side, starts tucked on a new page, and tucks again after 2.5 seconds of idle time. Tucking also reduces opacity. Touch, mouse hover or focus wakes the ball.
-- The preview reports successful double-tap timing and near misses. Saved settings propagate to open pages; slider writes are debounced while dragging.
+- The preview reports successful double-tap timing and near misses. Dragging the preview saves the actual floating ball position used on webpages, not a separate preview-only position. Saved settings propagate to open pages; slider writes are debounced while dragging.
 
 **Reset controls**
 
