@@ -37,7 +37,7 @@
 I built Double Tap to Refresh to make refreshing webpages easier, especially on Android. Inspired by MIUI Quick Ball, it puts a movable refresh control within easy reach.
 
 > [!NOTE]
-> **Current version: 0.1.2-beta (Firefox 0.1.2) — pending official Mozilla Add-ons (AMO) approval.** I am awaiting Mozilla's review of the first public listing. The add-on is not yet confirmed as approved or publicly available on AMO; GitHub release asset publication is tracked separately. See [testing results](docs/TESTING.md) and [release automation](docs/RELEASES.md).
+> **Current version: 0.1.2-beta (Firefox 0.1.2) — pending official Mozilla Add-ons (AMO) approval.** I am awaiting Mozilla's review of the first public listing. I plan to publish the unsigned Chromium and Firefox packages, their debug builds and source archives first on GitHub under `0.1.2-beta`. Once Mozilla approves the submission, I will add the verified Mozilla-signed Firefox XPI to the same release. The add-on is not yet confirmed as publicly available on AMO. See [testing results](docs/TESTING.md) and [release automation](docs/RELEASES.md).
 
 | Property | Value |
 |---|---|
@@ -53,7 +53,7 @@ This release improves distribution and testing without changing the production r
 
 - Automatic listed AMO submission and recovery, with stricter signed-package integrity checks.
 - Four local unsigned build variants, including separate diagnostic packages with a bounded exportable local log.
-- Seven planned GitHub release assets and reproducible source archives.
+- Seven planned GitHub release assets in two stages: six unsigned/source assets first, followed by the Mozilla-signed Firefox XPI after approval.
 - Expanded Android compatibility records, screenshots and platform build instructions.
 
 See the [changelog](docs/CHANGELOG.md) and [local regression audit](docs/TESTING.md#local-regression-audit-5-december-2026) for the recorded results and remaining checks.
@@ -76,7 +76,7 @@ For browser compatibility testing, Test release includes separate unsigned debug
 
 On 5 December 2026 (IST), I reported successful functionality tests on ten Android browsers using their latest installed versions: Waterfox, Cromite, Fennec F-Droid, Iceraven, Vivaldi, Titanium, Firefox, Edge Canary, Lemur Browser and Firefox Nightly. Opera was excluded. See the [compatibility matrix and test scope](docs/TESTING.md#android-browser-testing). The current development revision and debug variants still require package-specific verification.
 
-The [0.1.1-beta testing release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.1-beta) is available with three manually uploaded packages, including the Mozilla-signed unlisted XPI. The current 0.1.2-beta version is pending official Mozilla AMO approval; completion of the seven-asset GitHub release is tracked separately.
+The [0.1.1-beta testing release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.1-beta) is available with three manually uploaded packages, including the Mozilla-signed unlisted XPI. For `0.1.2-beta`, I will publish the unsigned and source assets first and add `firefox-signed.xpi` to the same GitHub pre-release after official Mozilla AMO approval and payload verification. See the [release checklist](docs/RELEASES.md#release-checklist-012-beta).
 
 ## Features
 
