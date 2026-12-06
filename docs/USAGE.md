@@ -50,11 +50,10 @@ The 0.1.3 development build follows the browser UI language automatically throug
 
 | Coverage | Languages |
 |---|---|
-| Indian languages — complete draft catalogs | Assamese, Bengali, Dogri, Gujarati, Hindi, Kannada, Konkani, Maithili, Malayalam, Marathi, Nepali, Odia, Punjabi, Sanskrit, Sindhi, Tamil, Telugu, Urdu |
-| Indian languages — partial draft catalogs | Bodo, Kashmiri, Manipuri, Santali |
+| Indian languages — complete draft catalogs | Assamese, Bengali, Bodo, Dogri, Gujarati, Hindi, Kannada, Kashmiri, Konkani, Maithili, Malayalam, Manipuri, Marathi, Nepali, Odia, Punjabi, Sanskrit, Santali, Sindhi, Tamil, Telugu, Urdu |
 | International | English, Arabic, Chinese (Simplified and Traditional), French, German, Indonesian, Italian, Japanese, Korean, Persian, Portuguese, Russian, Spanish, Thai, Turkish, Vietnamese |
 
-There are 38 languages represented by 39 locale catalogs, including all 22 scheduled Indian languages. The drafts have not been reviewed by native speakers; four Indian catalogs are incomplete and deliberately retain English for missing messages. Punjabi uses Gurmukhi; Kashmiri and Sindhi use Arabic script; Manipuri uses Bengali script; the initial Santali draft uses Latin script. Regional browser tags resolve to the available language catalog. Arabic, Persian, Urdu, Kashmiri and Sindhi settings use right-to-left layout. The extension's product name, manifest description, diagnostic log panel, and authoritative GPLv3 legal text remain in English. The floating button's accessibility label and tooltip, settings controls, help text and status feedback are localized where available.
+There are 38 languages represented by 39 locale catalogs, including all 22 scheduled Indian languages. All 39 catalogs contain the same 38 message keys (1,482 entries including English). These are draft translations, not native-speaker-approved localizations. Bodo, Kashmiri, Manipuri and Santali in particular require linguistic review. Missing-message fallback remains available for future catalog changes. Punjabi uses Gurmukhi; Kashmiri and Sindhi use Arabic script; Manipuri uses Bengali script; the initial Santali draft uses Latin script. Regional browser tags resolve to the available language catalog. Arabic, Persian, Urdu, Kashmiri and Sindhi settings use right-to-left layout. The extension's product name, manifest description, diagnostic log panel, and authoritative GPLv3 legal text remain in English. The floating button's accessibility label and tooltip, settings controls, help text and status feedback are localized where available.
 
 ## Permissions and privacy
 

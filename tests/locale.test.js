@@ -38,25 +38,28 @@ test('all 22 Indian languages and international catalogs resolve from browser UI
   assert.equal(load('bn-IN').DTRLocale.direction, 'ltr');
 });
 
-test('catalogs have valid messages, placeholders and documented partial coverage', () => {
+test('every catalog has all messages and preserves placeholders', () => {
   const { DTRMessages: messages, DTRLocale: locale } = load('sat-IN');
   const baseline = Object.keys(messages.en).sort();
   assert.equal(baseline.length, 38);
-  const partial = ['brx', 'ks-Arab', 'mni-Beng', 'sat-Latn'];
   const placeholders = value => [...value.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort();
   for (const [tag, catalog] of Object.entries(messages)) {
     assert.ok(catalog.refreshPage && catalog.refreshTitle, tag);
-    if (!partial.includes(tag)) assert.deepEqual(Object.keys(catalog).sort(), baseline, tag);
-    else assert.ok(Object.keys(catalog).length < baseline.length, tag);
+    assert.deepEqual(Object.keys(catalog).sort(), baseline, tag);
     for (const [key, value] of Object.entries(catalog)) {
       assert.ok(baseline.includes(key), tag + ':' + key);
       assert.ok(typeof value === 'string' && value.trim(), tag + ':' + key);
       assert.deepEqual(placeholders(value), placeholders(messages.en[key]), tag + ':' + key);
     }
   }
-  assert.equal(locale.translate('appearance', 'Appearance'), 'Appearance');
+  assert.equal(locale.translate('appearance', 'Appearance'), messages['sat-Latn'].appearance);
+  assert.equal(load('xx-ZZ').DTRLocale.translate('appearance', 'Appearance'), 'Appearance');
   assert.equal(locale.translate('constructor', 'Unknown'), 'Unknown');
-  assert.equal(locale.translate('timingMiss', '', { gap: 500, limit: 350 }), 'Too slow: 500 ms between taps (limit 350 ms).');
+  assert.equal(locale.translate('timingMiss', '', { gap: 500, limit: 350 }), messages['sat-Latn'].timingMiss.replace('{gap}', '500').replace('{limit}', '350'));
+  // Simulate a missing translation in a future catalog without shipping an incomplete one.
+  const incomplete = load('sat-IN');
+  incomplete.DTRMessages = { ...incomplete.DTRMessages, 'sat-Latn': {} };
+  assert.equal(incomplete.DTRLocale.translate('appearance', ''), messages.en.appearance);
   assert.match(load('bn').DTRLocale.translate('timingOk', '', { gap: 200 }), /200/);
   for (const match of read('options.html').matchAll(/data-i18n(?:-aria)?="([^"]+)"/g)) assert.ok(baseline.includes(match[1]), match[1]);
 });
