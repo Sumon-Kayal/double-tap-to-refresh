@@ -8,6 +8,8 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+- **6 December 2026 — AMO status:** I am awaiting official Mozilla Add-ons approval for Firefox `0.1.2` (`0.1.2-beta`). Public listing approval and GitHub release asset publication are separate milestones.
+
 - Reconcile the release and development guides with the existing unprefixed `0.1.2-beta` tag and non-draft release requirement; clarify local archive tooling, privacy, preview position persistence, accessibility verification and license-header scope. No runtime, manifest or workflow changes.
 
 ### [0.1.2-beta] — official Firefox listing preparation (2026-12-05)
