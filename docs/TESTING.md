@@ -20,7 +20,7 @@
 | 0.1.2-beta listed workflow and channel safeguards | Implemented with regression coverage; official Mozilla AMO approval pending (maintainer-reported, 6 December 2026); fresh hosted end-to-end result not independently verified |
 | Local debug modes and seven-asset Release | Implemented with regression checks for package isolation and reproducibility; full hosted and device verification pending |
 | Staged GitHub pre-release | Planned: verify and upload six unsigned/source assets from `0.1.2-beta`, then verify and add the Mozilla-signed XPI after approval; publication not yet confirmed |
-| Iceraven Android screenshots | 0.1.1 menu, settings and license notice visible; one edited version label for documentation only |
+| Firefox Nightly Android screenshots (6 December 2026) | 0.1.2 extension menu, appearance, behavior and license notice visible in original captures; visual evidence only |
 
 [Hosted CI run #10](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47215362580) tested commit `9732391` on `updated` on 4 December 2026 (IST; 3 December UTC). The 85 tests include the Python signing-test wrapper; do not count its tests again as independent coverage. Both unsigned packages built and the test-release bundle was uploaded. This run predates the documentation reorganization at `616ab0a`; the reorganized documentation and its updated regression tests have not yet been verified by a fresh hosted run. [Run #9](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47205591651) remains recorded in the changelog as an earlier successful run.
 
@@ -120,9 +120,9 @@ The pass column reflects my overall physical-device test results; individual cas
 
 The exact source commit, package hashes, browser versions for this run and automated test output were not recorded. These are local build and functionality smoke tests, not a complete regression run, signed Firefox verification or new hosted CI result. The earlier four-browser test record remains separate.
 
-### Iceraven documentation captures (5 December 2026)
+### Firefox Nightly documentation captures (6 December 2026)
 
-The [screenshot gallery](../Screenshots/README.md) shows the extension menu and refresh icon, appearance preview and controls, behavior settings, reset controls and expanded license notice on the earlier 0.1.1 build. The appearance version label was edited to 0.1.2 for documentation; the capture shows vibration is unavailable in that browser. These images confirm visible UI elements only, not gesture behavior, offline license-link functionality, or a fresh 0.1.2 regression run.
+The [screenshot gallery](../Screenshots/README.md) contains original captures of the extension menu and refresh icon, appearance preview and controls, behavior settings, reset controls and expanded license notice on Firefox Nightly for Android. The appearance page displays version 0.1.2, and the behavior page reports that vibration is unavailable in this browser. These images replace the earlier Iceraven 0.1.1 documentation captures, one of which had an edited version label. They confirm visible UI elements only, not gesture behavior, offline license-link functionality, a complete 0.1.2 regression run or AMO approval.
 
 ### Debug builds for the browser fleet
 

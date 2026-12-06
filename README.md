@@ -94,11 +94,11 @@ See [Using it](docs/USAGE.md#using-it) for gestures and [Settings](docs/USAGE.md
 
 ## Screenshots
 
-I captured these on Iceraven for Android, using the 0.1.1 build. The appearance screenshot's version label has been updated to 0.1.2 for this documentation preview; the interface itself is unchanged.
+I captured these on Firefox Nightly for Android on 6 December 2026, using Double Tap to Refresh 0.1.2. The screenshots are original device captures and show the installed extension menu and settings.
 
 <p align="center">
-  <a href="Screenshots/01-iceraven-extension-menu.webp"><img src="Screenshots/01-iceraven-extension-menu.webp" alt="Double Tap to Refresh in Iceraven's extension menu" width="240"></a>
-  <a href="Screenshots/02-appearance-settings.png"><img src="Screenshots/02-appearance-settings.png" alt="Appearance settings and live preview (version label edited)" width="240"></a>
+  <a href="Screenshots/01-firefox-nightly-extension-menu.jpg"><img src="Screenshots/01-firefox-nightly-extension-menu.jpg" alt="Double Tap to Refresh in Firefox Nightly's extension menu" width="240"></a>
+  <a href="Screenshots/02-appearance-settings.jpg"><img src="Screenshots/02-appearance-settings.jpg" alt="Appearance settings and live preview (version 0.1.2)" width="240"></a>
 </p>
 
 [View all four screenshots](Screenshots/README.md), including behavior settings, reset controls and the GPLv3 license notice.
