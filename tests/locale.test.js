@@ -41,7 +41,7 @@ test('all 22 Indian languages and international catalogs resolve from browser UI
 test('every catalog has all messages and preserves placeholders', () => {
   const { DTRMessages: messages, DTRLocale: locale } = load('sat-IN');
   const baseline = Object.keys(messages.en).sort();
-  assert.equal(baseline.length, 38);
+  assert.equal(baseline.length, 40);
   const placeholders = value => [...value.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort();
   for (const [tag, catalog] of Object.entries(messages)) {
     assert.ok(catalog.refreshPage && catalog.refreshTitle, tag);
@@ -62,6 +62,24 @@ test('every catalog has all messages and preserves placeholders', () => {
   assert.equal(incomplete.DTRLocale.translate('appearance', ''), messages.en.appearance);
   assert.match(load('bn').DTRLocale.translate('timingOk', '', { gap: 200 }), /200/);
   for (const match of read('options.html').matchAll(/data-i18n(?:-aria)?="([^"]+)"/g)) assert.ok(baseline.includes(match[1]), match[1]);
+});
+
+test('manual language override and browser default are reversible, validated and RTL aware', () => {
+  const { DTRLocale: locale, DTRMessages: messages } = load('bn-IN');
+  assert.equal(locale.preference, 'auto');
+  assert.equal(locale.setPreference('ar'), 'ar');
+  assert.equal(locale.direction, 'rtl');
+  assert.equal(locale.translate('language', ''), messages.ar.language);
+  assert.equal(locale.label('refreshPage', ''), messages.ar.refreshPage);
+  assert.equal(locale.setPreference('en'), 'en');
+  assert.equal(locale.direction, 'ltr');
+  assert.equal(locale.setPreference('auto'), 'auto');
+  assert.equal(locale.language, 'bn');
+  assert.equal(locale.setPreference('constructor'), 'auto');
+  assert.equal(locale.language, 'bn');
+  const options = [...read('options.html').matchAll(/<option value="([^"]+)"/g)].map(m => m[1]);
+  assert.equal(options[0], 'auto');
+  assert.deepEqual(options.slice(1).sort(), [...locale.supported].sort());
 });
 
 test('localization updates text and accessibility attributes without changing the legal text', () => {

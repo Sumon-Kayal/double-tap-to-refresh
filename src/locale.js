@@ -179,8 +179,14 @@
     } catch (_) { /* fallback for browsers lacking the API */ }
     return globalThis.navigator?.language || 'en';
   }
-  const language = resolve(browserLocale());
-  const direction = /^(ar|fa|ur|ks|sd)(-|$)/.test(language) ? 'rtl' : 'ltr';
+  let preference = 'auto';
+  let language = resolve(browserLocale());
+  const direction = () => /^(ar|fa|ur|ks|sd)(-|$)/.test(language) ? 'rtl' : 'ltr';
+  function setPreference(value) {
+    preference = typeof value === 'string' && available.has(value.toLowerCase()) ? available.get(value.toLowerCase()) : 'auto';
+    language = preference === 'auto' ? resolve(browserLocale()) : preference;
+    return preference;
+  }
   function label(key, fallback) {
     const index = key === 'refreshPage' ? 0 : key === 'refreshTitle' ? 1 : -1;
     return labels[language]?.[index] || fallback;
@@ -195,12 +201,13 @@
   }
   function apply(doc) {
     doc.documentElement.lang = language;
-    doc.documentElement.dir = direction;
+    doc.documentElement.dir = direction();
     for (const el of doc.querySelectorAll('[data-i18n]')) {
       const key = el.dataset.i18n;
       const translated = lookup(globalThis.DTRMessages?.[language], key);
       el.textContent = translate(key, el.textContent);
       if (!translated && language !== 'en') { el.lang = 'en'; el.dir = 'ltr'; }
+      else { el.removeAttribute?.('lang'); el.removeAttribute?.('dir'); }
     }
     for (const el of doc.querySelectorAll('[data-i18n-aria]')) {
       el.setAttribute('aria-label', translate(el.dataset.i18nAria, el.getAttribute('aria-label')));
@@ -208,7 +215,7 @@
     const notice = doc.getElementById('license-text');
     if (notice) { notice.lang = 'en'; notice.dir = 'ltr'; }
     const link = doc.querySelector?.('[data-i18n="viewLicense"]');
-    if (link && globalThis.DTRMessages?.[language]?.viewLicense) { link.lang = language; link.dir = direction; }
+    if (link && globalThis.DTRMessages?.[language]?.viewLicense) { link.lang = language; link.dir = direction(); }
   }
-  globalThis.DTRLocale = Object.freeze({ resolve, language, direction, label, translate, apply, supported: Object.freeze(Object.keys(labels)) });
+  globalThis.DTRLocale = Object.freeze({ resolve, setPreference, get preference() { return preference; }, get language() { return language; }, get direction() { return direction(); }, label, translate, apply, supported: Object.freeze(Object.keys(labels)) });
 })();

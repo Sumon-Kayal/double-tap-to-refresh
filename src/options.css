@@ -376,6 +376,23 @@ input[role="switch"]:disabled {
   cursor: default;
 }
 
+/* ---- Language selector */
+#language {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+#language:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+#language:disabled { opacity: 0.5; }
+
 /* ---- Buttons and footer */
 
 .actions {

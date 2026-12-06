@@ -43,7 +43,9 @@
     "resetDone": "Position reset",
     "resetFailed": "Couldn’t reset. Try again.",
     "timingOk": "Double-tap registered: {gap} ms between taps.",
-    "timingMiss": "Too slow: {gap} ms between taps (limit {limit} ms)."
+    "timingMiss": "Too slow: {gap} ms between taps (limit {limit} ms).",
+    "language": "Language",
+    "followBrowser": "Follow browser"
   },
   "bn": {
     "refreshPage": "পৃষ্ঠা রিফ্রেশ করুন",
@@ -83,7 +85,9 @@
     "resetDone": "অবস্থান রিসেট হয়েছে",
     "resetFailed": "রিসেট করা যায়নি। আবার চেষ্টা করুন।",
     "timingOk": "দুই ট্যাপ শনাক্ত হয়েছে: ব্যবধান {gap} ms।",
-    "timingMiss": "খুব ধীর: ব্যবধান {gap} ms (সীমা {limit} ms)।"
+    "timingMiss": "খুব ধীর: ব্যবধান {gap} ms (সীমা {limit} ms)।",
+    "language": "ভাষা",
+    "followBrowser": "ব্রাউজারের ভাষা অনুসরণ করুন"
   },
   "hi": {
     "refreshPage": "पृष्ठ रीफ़्रेश करें",
@@ -123,7 +127,9 @@
     "resetDone": "स्थिति रीसेट हुई",
     "resetFailed": "रीसेट नहीं हुआ। फिर कोशिश करें।",
     "timingOk": "दो टैप दर्ज हुए: अंतर {gap} ms।",
-    "timingMiss": "बहुत धीमा: अंतर {gap} ms (सीमा {limit} ms)।"
+    "timingMiss": "बहुत धीमा: अंतर {gap} ms (सीमा {limit} ms)।",
+    "language": "भाषा",
+    "followBrowser": "ब्राउज़र की भाषा अपनाएँ"
   },
   "as": {
     "refreshPage": "পৃষ্ঠা ৰিফ্ৰেছ কৰক",
@@ -163,7 +169,9 @@
     "resetDone": "স্থান পুনৰ নিৰ্ধাৰিত",
     "resetFailed": "পুনৰ নিৰ্ধাৰণ কৰিব পৰা নগ'ল। পুনৰ চেষ্টা কৰক।",
     "timingOk": "দুটা টেপ ধৰা পৰিল: ব্যৱধান {gap} ms।",
-    "timingMiss": "অতি লাহে: ব্যৱধান {gap} ms (সীমা {limit} ms)।"
+    "timingMiss": "অতি লাহে: ব্যৱধান {gap} ms (সীমা {limit} ms)।",
+    "language": "ভাষা",
+    "followBrowser": "ব্ৰাউজাৰৰ ভাষা অনুসৰণ কৰক"
   },
   "gu": {
     "refreshPage": "પૃષ્ઠ રિફ્રેશ કરો",
@@ -203,7 +211,9 @@
     "resetDone": "સ્થાન ફરી સેટ થયું",
     "resetFailed": "ફરી સેટ ન થયું. ફરી પ્રયાસ કરો.",
     "timingOk": "બે ટેપ નોંધાઈ: અંતર {gap} ms.",
-    "timingMiss": "ખૂબ ધીમું: અંતર {gap} ms (મર્યાદા {limit} ms)."
+    "timingMiss": "ખૂબ ધીમું: અંતર {gap} ms (મર્યાદા {limit} ms).",
+    "language": "ભાષા",
+    "followBrowser": "બ્રાઉઝરની ભાષા અનુસરો"
   },
   "kn": {
     "refreshPage": "ಪುಟ ರಿಫ್ರೆಶ್ ಮಾಡಿ",
@@ -243,7 +253,9 @@
     "resetDone": "ಸ್ಥಾನ ಮರುಹೊಂದಿಸಲಾಗಿದೆ",
     "resetFailed": "ಮರುಹೊಂದಿಸಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
     "timingOk": "ಎರಡು ಟ್ಯಾಪ್‌ಗಳು ದಾಖಲಾಗಿವೆ: ಅಂತರ {gap} ms.",
-    "timingMiss": "ತುಂಬಾ ನಿಧಾನ: ಅಂತರ {gap} ms (ಮಿತಿ {limit} ms)."
+    "timingMiss": "ತುಂಬಾ ನಿಧಾನ: ಅಂತರ {gap} ms (ಮಿತಿ {limit} ms).",
+    "language": "ಭಾಷೆ",
+    "followBrowser": "ಬ್ರೌಸರ್ ಭಾಷೆಯನ್ನು ಅನುಸರಿಸಿ"
   },
   "ml": {
     "refreshPage": "പേജ് പുതുക്കുക",
@@ -283,7 +295,9 @@
     "resetDone": "സ്ഥാനം പുനഃസജ്ജമാക്കി",
     "resetFailed": "പുനഃസജ്ജമാക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.",
     "timingOk": "ഇരട്ട ടാപ്പ് രേഖപ്പെടുത്തി: ഇടവേള {gap} ms.",
-    "timingMiss": "വളരെ പതുക്കെ: ഇടവേള {gap} ms (പരിധി {limit} ms)."
+    "timingMiss": "വളരെ പതുക്കെ: ഇടവേള {gap} ms (പരിധി {limit} ms).",
+    "language": "ഭാഷ",
+    "followBrowser": "ബ്രൗസറിന്റെ ഭാഷ പിന്തുടരുക"
   },
   "mr": {
     "refreshPage": "पृष्ठ रीफ्रेश करा",
@@ -323,7 +337,9 @@
     "resetDone": "स्थान रीसेट झाले",
     "resetFailed": "रीसेट झाले नाही. पुन्हा प्रयत्न करा.",
     "timingOk": "दोन टॅप नोंदले: अंतर {gap} ms.",
-    "timingMiss": "खूप धीमे: अंतर {gap} ms (मर्यादा {limit} ms)."
+    "timingMiss": "खूप धीमे: अंतर {gap} ms (मर्यादा {limit} ms).",
+    "language": "भाषा",
+    "followBrowser": "ब्राउझरची भाषा वापरा"
   },
   "ne": {
     "refreshPage": "पृष्ठ रिफ्रेस गर्नुहोस्",
@@ -363,7 +379,9 @@
     "resetDone": "स्थान रिसेट भयो",
     "resetFailed": "रिसेट भएन। फेरि प्रयास गर्नुहोस्।",
     "timingOk": "दुई ट्याप दर्ता: अन्तर {gap} ms।",
-    "timingMiss": "धेरै ढिलो: अन्तर {gap} ms (सीमा {limit} ms)।"
+    "timingMiss": "धेरै ढिलो: अन्तर {gap} ms (सीमा {limit} ms)।",
+    "language": "भाषा",
+    "followBrowser": "ब्राउजरको भाषा पछ्याउनुहोस्"
   },
   "or": {
     "refreshPage": "ପୃଷ୍ଠା ରିଫ୍ରେସ୍ କରନ୍ତୁ",
@@ -403,7 +421,9 @@
     "resetDone": "ସ୍ଥାନ ପୁନଃ ସେଟ୍ ହେଲା",
     "resetFailed": "ପୁନଃ ସେଟ୍ ହେଲା ନାହିଁ। ପୁଣି ଚେଷ୍ଟା କରନ୍ତୁ।",
     "timingOk": "ଦୁଇ ଟ୍ୟାପ୍ ଚିହ୍ନଟ: ବ୍ୟବଧାନ {gap} ms।",
-    "timingMiss": "ଅତି ଧୀର: ବ୍ୟବଧାନ {gap} ms (ସୀମା {limit} ms)।"
+    "timingMiss": "ଅତି ଧୀର: ବ୍ୟବଧାନ {gap} ms (ସୀମା {limit} ms)।",
+    "language": "ଭାଷା",
+    "followBrowser": "ବ୍ରାଉଜର୍ ଭାଷା ଅନୁସରଣ କରନ୍ତୁ"
   },
   "pa-Guru": {
     "refreshPage": "ਪੰਨਾ ਰਿਫ੍ਰੈਸ਼ ਕਰੋ",
@@ -443,7 +463,9 @@
     "resetDone": "ਸਥਾਨ ਮੁੜ ਸੈੱਟ ਹੋਇਆ",
     "resetFailed": "ਮੁੜ ਸੈੱਟ ਨਹੀਂ ਹੋਇਆ। ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ।",
     "timingOk": "ਦੋ ਟੈਪ ਦਰਜ: ਵਕਫ਼ਾ {gap} ms।",
-    "timingMiss": "ਬਹੁਤ ਹੌਲੀ: ਵਕਫ਼ਾ {gap} ms (ਹੱਦ {limit} ms)।"
+    "timingMiss": "ਬਹੁਤ ਹੌਲੀ: ਵਕਫ਼ਾ {gap} ms (ਹੱਦ {limit} ms)।",
+    "language": "ਭਾਸ਼ਾ",
+    "followBrowser": "ਬ੍ਰਾਊਜ਼ਰ ਦੀ ਭਾਸ਼ਾ ਵਰਤੋ"
   },
   "ta": {
     "refreshPage": "பக்கத்தைப் புதுப்பிக்கவும்",
@@ -483,7 +505,9 @@
     "resetDone": "இடம் மீட்டமைக்கப்பட்டது",
     "resetFailed": "மீட்டமைக்க முடியவில்லை. மீண்டும் முயலவும்.",
     "timingOk": "இரட்டைத் தட்டல் பதிவானது: இடைவெளி {gap} ms.",
-    "timingMiss": "மிக மெதுவாக: இடைவெளி {gap} ms (வரம்பு {limit} ms)."
+    "timingMiss": "மிக மெதுவாக: இடைவெளி {gap} ms (வரம்பு {limit} ms).",
+    "language": "மொழி",
+    "followBrowser": "உலாவியின் மொழியைப் பின்பற்றவும்"
   },
   "te": {
     "refreshPage": "పేజీని రిఫ్రెష్ చేయండి",
@@ -523,7 +547,9 @@
     "resetDone": "స్థానం రీసెట్ అయింది",
     "resetFailed": "రీసెట్ కాలేదు. మళ్లీ ప్రయత్నించండి.",
     "timingOk": "రెండు ట్యాప్‌లు నమోదయ్యాయి: విరామం {gap} ms.",
-    "timingMiss": "చాలా నెమ్మదిగా: విరామం {gap} ms (పరిమితి {limit} ms)."
+    "timingMiss": "చాలా నెమ్మదిగా: విరామం {gap} ms (పరిమితి {limit} ms).",
+    "language": "భాష",
+    "followBrowser": "బ్రౌజర్ భాషను అనుసరించండి"
   },
   "ur": {
     "refreshPage": "صفحہ تازہ کریں",
@@ -563,7 +589,9 @@
     "resetDone": "مقام ری سیٹ ہو گیا",
     "resetFailed": "ری سیٹ نہیں ہو سکا۔ دوبارہ کوشش کریں۔",
     "timingOk": "دو ٹیپ درج ہوئیں: وقفہ {gap} ms۔",
-    "timingMiss": "بہت آہستہ: وقفہ {gap} ms (حد {limit} ms)۔"
+    "timingMiss": "بہت آہستہ: وقفہ {gap} ms (حد {limit} ms)۔",
+    "language": "زبان",
+    "followBrowser": "براؤزر کی زبان استعمال کریں"
   },
   "mai": {
     "refreshPage": "पृष्ठ रिफ्रेश करू",
@@ -603,7 +631,9 @@
     "resetDone": "स्थान रीसेट भेल",
     "resetFailed": "रीसेट नहि भेल। फेर प्रयास करू।",
     "timingOk": "दू टैप दर्ज भेल: अंतर {gap} ms।",
-    "timingMiss": "बहुत धीरे: अंतर {gap} ms (सीमा {limit} ms)।"
+    "timingMiss": "बहुत धीरे: अंतर {gap} ms (सीमा {limit} ms)।",
+    "language": "भाषा",
+    "followBrowser": "ब्राउजरक भाषा अपनाउ"
   },
   "doi": {
     "refreshPage": "सफे गी रिफ्रेश करो",
@@ -643,7 +673,9 @@
     "resetDone": "थाह्र रीसेट होई",
     "resetFailed": "रीसेट नेईं होई। परतियै कोशिश करो।",
     "timingOk": "दो टैप दर्ज होए: अंतर {gap} ms।",
-    "timingMiss": "बड़ी हौलें: अंतर {gap} ms (सीमा {limit} ms)।"
+    "timingMiss": "बड़ी हौलें: अंतर {gap} ms (सीमा {limit} ms)।",
+    "language": "भाशा",
+    "followBrowser": "ब्राउजर दी भाशा बरतो"
   },
   "kok": {
     "refreshPage": "पान रिफ्रेश करात",
@@ -683,7 +715,9 @@
     "resetDone": "जागो रिसेट जालो",
     "resetFailed": "रिसेट जालो ना। परत यत्न करात।",
     "timingOk": "दोन टॅप नोंद जाले: अंतर {gap} ms।",
-    "timingMiss": "चड सावकाश: अंतर {gap} ms (मर्यादा {limit} ms)।"
+    "timingMiss": "चड सावकाश: अंतर {gap} ms (मर्यादा {limit} ms)।",
+    "language": "भास",
+    "followBrowser": "ब्राउजराची भास वापरात"
   },
   "sa": {
     "refreshPage": "पृष्ठं पुनर्भरयतु",
@@ -723,7 +757,9 @@
     "resetDone": "स्थानं पुनः स्थापितम्",
     "resetFailed": "पुनःस्थापनं नाभवत्। पुनः प्रयतताम्।",
     "timingOk": "द्विस्पर्शः अभिलिखितः: अन्तरम् {gap} ms।",
-    "timingMiss": "अतिमन्दम्: अन्तरम् {gap} ms (सीमा {limit} ms)।"
+    "timingMiss": "अतिमन्दम्: अन्तरम् {gap} ms (सीमा {limit} ms)।",
+    "language": "भाषा",
+    "followBrowser": "ब्राउजरस्य भाषाम् अनुसरतु"
   },
   "es": {
     "refreshPage": "Actualizar página",
@@ -763,7 +799,9 @@
     "resetDone": "Posición restablecida",
     "resetFailed": "No se pudo restablecer. Inténtalo de nuevo.",
     "timingOk": "Doble toque registrado: {gap} ms entre toques.",
-    "timingMiss": "Demasiado lento: {gap} ms entre toques (límite {limit} ms)."
+    "timingMiss": "Demasiado lento: {gap} ms entre toques (límite {limit} ms).",
+    "language": "Idioma",
+    "followBrowser": "Usar el idioma del navegador"
   },
   "fr": {
     "refreshPage": "Actualiser la page",
@@ -803,7 +841,9 @@
     "resetDone": "Position réinitialisée",
     "resetFailed": "Échec de la réinitialisation. Réessayez.",
     "timingOk": "Double toucher détecté : {gap} ms entre les touches.",
-    "timingMiss": "Trop lent : {gap} ms entre les touches (limite {limit} ms)."
+    "timingMiss": "Trop lent : {gap} ms entre les touches (limite {limit} ms).",
+    "language": "Langue",
+    "followBrowser": "Suivre la langue du navigateur"
   },
   "de": {
     "refreshPage": "Seite aktualisieren",
@@ -843,7 +883,9 @@
     "resetDone": "Position zurückgesetzt",
     "resetFailed": "Zurücksetzen fehlgeschlagen. Erneut versuchen.",
     "timingOk": "Doppeltipp erkannt: {gap} ms zwischen den Tipps.",
-    "timingMiss": "Zu langsam: {gap} ms zwischen den Tipps (Limit {limit} ms)."
+    "timingMiss": "Zu langsam: {gap} ms zwischen den Tipps (Limit {limit} ms).",
+    "language": "Sprache",
+    "followBrowser": "Browsersprache verwenden"
   },
   "pt": {
     "refreshPage": "Atualizar página",
@@ -883,7 +925,9 @@
     "resetDone": "Posição redefinida",
     "resetFailed": "Não foi possível redefinir. Tente novamente.",
     "timingOk": "Toque duplo registrado: {gap} ms entre toques.",
-    "timingMiss": "Muito lento: {gap} ms entre toques (limite {limit} ms)."
+    "timingMiss": "Muito lento: {gap} ms entre toques (limite {limit} ms).",
+    "language": "Idioma",
+    "followBrowser": "Usar o idioma do navegador"
   },
   "ru": {
     "refreshPage": "Обновить страницу",
@@ -923,7 +967,9 @@
     "resetDone": "Положение сброшено",
     "resetFailed": "Не удалось сбросить. Повторите попытку.",
     "timingOk": "Двойное нажатие: интервал {gap} мс.",
-    "timingMiss": "Слишком медленно: интервал {gap} мс (предел {limit} мс)."
+    "timingMiss": "Слишком медленно: интервал {gap} мс (предел {limit} мс).",
+    "language": "Язык",
+    "followBrowser": "Использовать язык браузера"
   },
   "ar": {
     "refreshPage": "تحديث الصفحة",
@@ -963,7 +1009,9 @@
     "resetDone": "تمت إعادة تعيين الموضع",
     "resetFailed": "تعذرت إعادة التعيين. حاول مرة أخرى.",
     "timingOk": "تم تسجيل نقرتين بفاصل {gap} مللي ثانية.",
-    "timingMiss": "بطيء جدًا: الفاصل {gap} مللي ثانية (الحد {limit})."
+    "timingMiss": "بطيء جدًا: الفاصل {gap} مللي ثانية (الحد {limit}).",
+    "language": "اللغة",
+    "followBrowser": "اتباع لغة المتصفح"
   },
   "zh-Hans": {
     "refreshPage": "刷新页面",
@@ -1003,7 +1051,9 @@
     "resetDone": "位置已重置",
     "resetFailed": "无法重置，请重试。",
     "timingOk": "已识别双击：间隔 {gap} 毫秒。",
-    "timingMiss": "太慢：间隔 {gap} 毫秒（上限 {limit} 毫秒）。"
+    "timingMiss": "太慢：间隔 {gap} 毫秒（上限 {limit} 毫秒）。",
+    "language": "语言",
+    "followBrowser": "跟随浏览器语言"
   },
   "zh-Hant": {
     "refreshPage": "重新整理頁面",
@@ -1043,7 +1093,9 @@
     "resetDone": "位置已重設",
     "resetFailed": "無法重設，請重試。",
     "timingOk": "已偵測雙擊：間隔 {gap} 毫秒。",
-    "timingMiss": "太慢：間隔 {gap} 毫秒（上限 {limit} 毫秒）。"
+    "timingMiss": "太慢：間隔 {gap} 毫秒（上限 {limit} 毫秒）。",
+    "language": "語言",
+    "followBrowser": "跟隨瀏覽器語言"
   },
   "ja": {
     "refreshPage": "ページを再読み込み",
@@ -1083,7 +1135,9 @@
     "resetDone": "位置をリセットしました",
     "resetFailed": "リセットできませんでした。再試行してください。",
     "timingOk": "ダブルタップを検出：間隔 {gap} ms。",
-    "timingMiss": "遅すぎます：間隔 {gap} ms（上限 {limit} ms）。"
+    "timingMiss": "遅すぎます：間隔 {gap} ms（上限 {limit} ms）。",
+    "language": "言語",
+    "followBrowser": "ブラウザーの言語に従う"
   },
   "ko": {
     "refreshPage": "페이지 새로고침",
@@ -1123,7 +1177,9 @@
     "resetDone": "위치 초기화됨",
     "resetFailed": "초기화하지 못했습니다. 다시 시도하세요.",
     "timingOk": "두 번 탭 감지: 간격 {gap} ms.",
-    "timingMiss": "너무 느림: 간격 {gap} ms (제한 {limit} ms)."
+    "timingMiss": "너무 느림: 간격 {gap} ms (제한 {limit} ms).",
+    "language": "언어",
+    "followBrowser": "브라우저 언어 따르기"
   },
   "id": {
     "refreshPage": "Muat ulang halaman",
@@ -1163,7 +1219,9 @@
     "resetDone": "Posisi diatur ulang",
     "resetFailed": "Gagal mengatur ulang. Coba lagi.",
     "timingOk": "Ketuk ganda terdeteksi: jeda {gap} ms.",
-    "timingMiss": "Terlalu lambat: jeda {gap} ms (batas {limit} ms)."
+    "timingMiss": "Terlalu lambat: jeda {gap} ms (batas {limit} ms).",
+    "language": "Bahasa",
+    "followBrowser": "Ikuti bahasa peramban"
   },
   "tr": {
     "refreshPage": "Sayfayı yenile",
@@ -1203,7 +1261,9 @@
     "resetDone": "Konum sıfırlandı",
     "resetFailed": "Sıfırlanamadı. Tekrar deneyin.",
     "timingOk": "Çift dokunma algılandı: aralık {gap} ms.",
-    "timingMiss": "Çok yavaş: aralık {gap} ms (sınır {limit} ms)."
+    "timingMiss": "Çok yavaş: aralık {gap} ms (sınır {limit} ms).",
+    "language": "Dil",
+    "followBrowser": "Tarayıcı dilini kullan"
   },
   "it": {
     "refreshPage": "Aggiorna pagina",
@@ -1243,7 +1303,9 @@
     "resetDone": "Posizione reimpostata",
     "resetFailed": "Impossibile reimpostare. Riprova.",
     "timingOk": "Doppio tocco rilevato: {gap} ms tra i tocchi.",
-    "timingMiss": "Troppo lento: {gap} ms tra i tocchi (limite {limit} ms)."
+    "timingMiss": "Troppo lento: {gap} ms tra i tocchi (limite {limit} ms).",
+    "language": "Lingua",
+    "followBrowser": "Segui la lingua del browser"
   },
   "vi": {
     "refreshPage": "Làm mới trang",
@@ -1283,7 +1345,9 @@
     "resetDone": "Đã đặt lại vị trí",
     "resetFailed": "Không thể đặt lại. Thử lại.",
     "timingOk": "Đã nhận diện chạm hai lần: cách nhau {gap} ms.",
-    "timingMiss": "Quá chậm: cách nhau {gap} ms (giới hạn {limit} ms)."
+    "timingMiss": "Quá chậm: cách nhau {gap} ms (giới hạn {limit} ms).",
+    "language": "Ngôn ngữ",
+    "followBrowser": "Theo ngôn ngữ trình duyệt"
   },
   "th": {
     "refreshPage": "รีเฟรชหน้า",
@@ -1323,7 +1387,9 @@
     "resetDone": "รีเซ็ตตำแหน่งแล้ว",
     "resetFailed": "รีเซ็ตไม่ได้ ลองอีกครั้ง",
     "timingOk": "ตรวจพบการแตะสองครั้ง: ห่างกัน {gap} ms",
-    "timingMiss": "ช้าเกินไป: ห่างกัน {gap} ms (ขีดจำกัด {limit} ms)"
+    "timingMiss": "ช้าเกินไป: ห่างกัน {gap} ms (ขีดจำกัด {limit} ms)",
+    "language": "ภาษา",
+    "followBrowser": "ใช้ภาษาของเบราว์เซอร์"
   },
   "fa": {
     "refreshPage": "تازه‌سازی صفحه",
@@ -1363,7 +1429,9 @@
     "resetDone": "موقعیت بازنشانی شد",
     "resetFailed": "بازنشانی نشد. دوباره تلاش کنید.",
     "timingOk": "دو ضربه ثبت شد: فاصله {gap} میلی‌ثانیه.",
-    "timingMiss": "بیش از حد کند: فاصله {gap} میلی‌ثانیه (حد {limit})."
+    "timingMiss": "بیش از حد کند: فاصله {gap} میلی‌ثانیه (حد {limit}).",
+    "language": "زبان",
+    "followBrowser": "پیروی از زبان مرورگر"
   },
   "brx": {
     "refreshPage": "बिलाइखौ रिफ्रेस खालाम",
@@ -1403,7 +1471,9 @@
     "resetDone": "जायगाखौ फिन सेट खालामबाय।",
     "resetFailed": "फिन सेट खालामनो हायाखै। फिन नाजा।",
     "timingOk": "खेबनै टेप रेकर्ड जाबाय: टेपनि गेजेराव {gap} ms।",
-    "timingMiss": "जोबोद लासै: टेपनि गेजेराव {gap} ms (सिमा {limit} ms)।"
+    "timingMiss": "जोबोद लासै: टेपनि गेजेराव {gap} ms (सिमा {limit} ms)।",
+    "language": "राव",
+    "followBrowser": "ब्राउजारनि राव बाहाय"
   },
   "ks-Arab": {
     "refreshPage": "صفحہ رِفرٛیش کٔرِو",
@@ -1443,7 +1513,9 @@
     "resetDone": "جایہِ ری سیٹ گٔیہِ",
     "resetFailed": "ری سیٹ ہیوک نہٕ گژھِتھ۔ دوبارٕ کوٗشِش کٔرِو۔",
     "timingOk": "زٕ ٹیپ ریکارڈ گٔیہِ: ٹیپَن درمیان {gap} ms۔",
-    "timingMiss": "واریاہ آہستہ: ٹیپَن درمیان {gap} ms (حد {limit} ms)۔"
+    "timingMiss": "واریاہ آہستہ: ٹیپَن درمیان {gap} ms (حد {limit} ms)۔",
+    "language": "زبان",
+    "followBrowser": "براؤزرُک زبان استعمال کٔرِو"
   },
   "mni-Beng": {
     "refreshPage": "পেজ রিফ্রেশ তৌ",
@@ -1483,7 +1555,9 @@
     "resetDone": "মফম রিসেট তৌরে",
     "resetFailed": "রিসেট তৌবা ঙমদে। অমুক হোৎনউ।",
     "timingOk": "অনীরক টেপ তৌবা রেকোর্ড তৌরে: মরমদা {gap} ms।",
-    "timingMiss": "য়াম্না তপ্না: মরমদা {gap} ms (মতমগী মরি {limit} ms)।"
+    "timingMiss": "য়াম্না তপ্না: মরমদা {gap} ms (মতমগী মরি {limit} ms)।",
+    "language": "লোন",
+    "followBrowser": "ব্রাউজরগী লোন শিজিন্নৌ"
   },
   "sat-Latn": {
     "refreshPage": "Page refresh me",
@@ -1523,7 +1597,9 @@
     "resetDone": "Jayga reset ena",
     "resetFailed": "Reset ban huy lena. Arho kurumutuy me.",
     "timingOk": "Bar dhao tap record ena: tap talare {gap} ms.",
-    "timingMiss": "Adi bilom: tap talare {gap} ms (sima {limit} ms)."
+    "timingMiss": "Adi bilom: tap talare {gap} ms (sima {limit} ms).",
+    "language": "Parsi",
+    "followBrowser": "Browser reak' parsi bebohar me"
   },
   "sd-Arab": {
     "refreshPage": "صفحو ريفريش ڪريو",
@@ -1563,7 +1639,9 @@
     "resetDone": "جڳهه ري سيٽ ٿي وئي",
     "resetFailed": "ري سيٽ نه ٿيو. ٻيهر ڪوشش ڪريو.",
     "timingOk": "ٻه ٽيپون درج ٿيون: وچ ۾ {gap} ms جو وقفو.",
-    "timingMiss": "تمام دير: وچ ۾ {gap} ms جو وقفو (حد {limit} ms)."
+    "timingMiss": "تمام دير: وچ ۾ {gap} ms جو وقفو (حد {limit} ms).",
+    "language": "ٻولي",
+    "followBrowser": "برائوزر جي ٻولي استعمال ڪريو"
   }
 };
   for (const catalog of Object.values(messages)) Object.freeze(catalog);

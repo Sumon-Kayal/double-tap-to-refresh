@@ -28,7 +28,7 @@
   // which also returns Promises in Manifest V3.
   const api = globalThis.browser ?? globalThis.chrome;
 
-  const STORAGE = Object.freeze({ settings: 'settings', position: 'position' });
+  const STORAGE = Object.freeze({ settings: 'settings', position: 'position', language: 'language' });
   const MESSAGE = Object.freeze({ reload: 'dtr:reload-tab', reloadFailed: 'dtr:reload-failed' }); // keep in sync with background.js
 
   const LOOKS = Object.freeze(['dark', 'light', 'glass']);
@@ -267,9 +267,13 @@
     const ring = buildRing();
     face.type = 'button';
     const locale = globalThis.DTRLocale;
-    face.setAttribute('aria-label', locale?.label('refreshPage', 'Refresh page') ?? 'Refresh page');
-    face.title = locale?.label('refreshTitle', 'Double-tap to refresh') ?? 'Double-tap to refresh';
-    if (locale) face.lang = locale.language;
+    function localizeFace() {
+      face.setAttribute('aria-label', locale?.label('refreshPage', 'Refresh page') ?? 'Refresh page');
+      face.title = locale?.label('refreshTitle', 'Double-tap to refresh') ?? 'Double-tap to refresh';
+      if (locale) face.lang = locale.language;
+    }
+    if ('language' in options) locale?.setPreference(options.language);
+    localizeFace();
     face.append(ring.svg, glyph.svg);
     root.append(face);
 
@@ -754,6 +758,7 @@
       isMounted: () => host.isConnected,
       /** next may contain `settings` and/or `position`; a missing value means "back to the default". */
       update(next = {}) {
+        if ('language' in next) { locale?.setPreference(next.language); localizeFace(); }
         let glide = false;
         if ('settings' in next) {
           const wasDocked = cfg.dock;

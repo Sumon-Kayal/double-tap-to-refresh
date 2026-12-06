@@ -7,7 +7,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const BUDGET_BYTES = 44000; // about 43 KB including compact localized floating-button labels
+const BUDGET_BYTES = 46000; // about 45 KB including compact localized floating-button labels
 const size = (name) => fs.statSync(path.join(__dirname, '..', 'src', name)).size;
 
 test('the scripts injected into every page stay within the size budget', () => {

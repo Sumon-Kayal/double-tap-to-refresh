@@ -48,7 +48,8 @@
   const stage = byId('stage');
   const statusEl = byId('status');
   const tapInfo = byId('tapinfo');
-  const TAP_HINT = tapInfo.textContent;
+  let TAP_HINT = tapInfo.textContent;
+  const languageInput = byId('language');
   const canVibrate = typeof navigator.vibrate === 'function';
 
   let positionRevision = 0;
@@ -62,6 +63,8 @@
   let saveAgain = false;
   let saveTimer = 0;
   let statusTimer = 0;
+  let languageRevision = 0;
+  let changingLanguage = false;
 
   // ---- Header and footer.
 
@@ -72,6 +75,35 @@
   }
 
   if (!canVibrate) byId('haptics-help').textContent = tr('vibrationUnavailable', 'This browser can’t vibrate.');
+
+  function applyLanguage(value) {
+    if (!locale) return;
+    languageInput.value = locale.setPreference(value);
+    locale.apply(document);
+    TAP_HINT = tapInfo.textContent;
+    if (!canVibrate) byId('haptics-help').textContent = tr('vibrationUnavailable', 'This browser can’t vibrate.');
+    statusEl.textContent = '';
+    ball?.update({ language: locale.preference });
+  }
+
+  if (locale) languageInput.addEventListener('change', async () => {
+    if (!ready || changingLanguage) return;
+    changingLanguage = true;
+    languageInput.disabled = true;
+    const revision = languageRevision;
+    const value = languageInput.value;
+    try {
+      await api.storage.local.set({ [STORAGE.language]: value });
+      if (revision === languageRevision) applyLanguage(value);
+      say(tr('saved', 'Saved'));
+    } catch (_) {
+      languageInput.value = locale.preference;
+      say(tr('saveFailed', 'Couldn’t save. Try again.'), true);
+    } finally {
+      changingLanguage = false;
+      languageInput.disabled = !ready;
+    }
+  });
 
   // ---- Status messages (the pill in the corner of the preview).
 
@@ -143,6 +175,7 @@
     for (const f of SLIDERS) f.input.disabled = !on;
     for (const s of SWITCHES) s.input.disabled = !on || (s.key === 'haptics' && !canVibrate);
     for (const r of LOOK_INPUTS) r.disabled = !on;
+    languageInput.disabled = !on || changingLanguage;
     resetDefaults.disabled = !on;
     resetPosition.disabled = !on;
   }
@@ -204,6 +237,10 @@
 
   api.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
+    if (STORAGE.language in changes) {
+      languageRevision++;
+      applyLanguage(changes[STORAGE.language].newValue);
+    }
     if (STORAGE.settings in changes) {
       storageRevision++;
       settings = sanitizeSettings({ ...sanitizeSettings(changes[STORAGE.settings].newValue), ...pending });
@@ -220,14 +257,17 @@
     const revision = storageRevision;
     let storedPosition;
     const initialPositionRevision = positionRevision;
+    const initialLanguageRevision = languageRevision;
     try {
-      const stored = await api.storage.local.get([STORAGE.settings, STORAGE.position]);
+      const stored = await api.storage.local.get([STORAGE.settings, STORAGE.position, STORAGE.language]);
       if (revision === storageRevision) settings = sanitizeSettings(stored[STORAGE.settings]);
       storedPosition = stored[STORAGE.position];
+      if (initialLanguageRevision === languageRevision) applyLanguage(stored[STORAGE.language]);
     } catch (_) {
       /* keep the defaults */
     }
     const position = initialPositionRevision === positionRevision ? storedPosition : latestPosition;
+    if (locale) languageInput.value = locale.preference;
     ball = createBall({
       placement: 'contained',
       container: stage,

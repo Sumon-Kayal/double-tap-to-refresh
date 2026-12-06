@@ -25,7 +25,7 @@
   if (globalThis.__dtrContentLoaded) return; // never add a second ball
   globalThis.__dtrContentLoaded = true;
 
-  const KEYS = [STORAGE.settings, STORAGE.position];
+  const KEYS = [STORAGE.settings, STORAGE.position, STORAGE.language];
 
   async function loadStored() {
     try {
@@ -86,10 +86,20 @@
     observer.observe(root, { childList: true });
   }
 
+  let ball;
+  let languageRevision = 0;
+  let latestLanguage;
+  api.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local' || !(STORAGE.language in changes)) return;
+    languageRevision++;
+    latestLanguage = changes[STORAGE.language].newValue;
+    ball?.update({ language: latestLanguage });
+  });
   loadStored().then((stored) => {
-    const ball = createBall({
+    ball = createBall({
       placement: 'fixed',
       settings: stored?.[STORAGE.settings],
+      language: languageRevision ? latestLanguage : stored?.[STORAGE.language],
       position: stored?.[STORAGE.position],
       onRefresh: requestReload,
       onMoveEnd: savePosition,
@@ -109,9 +119,11 @@
     // Coming back from the back/forward cache: catch up with anything changed meanwhile.
     window.addEventListener('pageshow', (event) => {
       if (!event.persisted) return;
+      const revision = languageRevision;
       loadStored().then((fresh) => {
         if (!fresh) return;
         ball.update({ settings: fresh[STORAGE.settings], position: fresh[STORAGE.position] });
+        if (revision === languageRevision && globalThis.DTRLocale) ball.update({ language: fresh[STORAGE.language] });
       });
     });
   });

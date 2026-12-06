@@ -19,7 +19,7 @@
 | Unified Release workflow | 0.1.1 build job passed; signed payload verification failed and automated publication was skipped; three packages were subsequently published manually |
 | 0.1.2-beta listed workflow and channel safeguards | Implemented with regression coverage; official Mozilla AMO approval pending (maintainer-reported, 6 December 2026); fresh hosted end-to-end result not independently verified |
 | Local debug modes and seven-asset Release | Implemented with regression checks for package isolation and reproducibility; full hosted and device verification pending |
-| 0.1.3 browser-language localization | All 39 draft catalogs contain 38 messages each; completeness and placeholder checks added. Native-speaker review, real-browser RTL/layout checks and fresh hosted regression pending |
+| 0.1.3 browser-language localization | All 39 draft catalogs contain 40 messages each; manual language override added; completeness and placeholder checks added. Native-speaker review, real-browser RTL/layout checks and fresh hosted regression pending |
 | Split release workflows | Implemented on development branch; fresh hosted verification pending |
 | Staged GitHub pre-release | Planned: verify and upload six unsigned/source assets from `0.1.2-beta`, then verify and add the Mozilla-signed XPI after approval; publication not yet confirmed |
 | Firefox Nightly Android screenshots (6 December 2026) | 0.1.2 floating refresh button on Wikipedia, extension menu, appearance, behavior and license notice visible in five original captures; visual evidence only |

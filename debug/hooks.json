@@ -104,7 +104,8 @@
     ],
     [
       "if (!canVibrate) byId('haptics-help').textContent = tr('vibrationUnavailable', 'This browser can’t vibrate.');",
-      "if (!canVibrate) {\n    globalThis.DTRDebug.record('options.vibration-unavailable');\n    byId('haptics-help').textContent = tr('vibrationUnavailable', 'This browser can’t vibrate.');\n  }"
+      "if (!canVibrate) {\n    globalThis.DTRDebug.record('options.vibration-unavailable');\n    byId('haptics-help').textContent = tr('vibrationUnavailable', 'This browser can’t vibrate.');\n  }",
+      2
     ],
     [
       "function showTiming({ gap, limit, ok }) {",
@@ -113,12 +114,12 @@
     [
       "      say(tr('saved', 'Saved'));",
       "      globalThis.DTRDebug.record('options.saved');\n      say(tr('saved', 'Saved'));",
-      2
+      3
     ],
     [
       "      say(tr('saveFailed', 'Couldn’t save. Try again.'), true);",
       "      globalThis.DTRDebug.record('options.save-failed');\n      say(tr('saveFailed', 'Couldn’t save. Try again.'), true);",
-      2
+      3
     ],
     [
       "say(tr('resetDone', 'Position reset'));",

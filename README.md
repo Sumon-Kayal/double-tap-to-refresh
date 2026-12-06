@@ -51,7 +51,7 @@ I built Double Tap to Refresh to make refreshing webpages easier, especially on 
 
 This development version adds browser-driven localization and separates release publication from Mozilla signing, without changing the refresh gestures or permissions:
 
-- Browser-language selection and draft translations across 38 languages (39 locale catalogs), including the 22 scheduled Indian languages. All 39 catalogs contain all 38 messages; native-speaker review and device tests are pending. See [language coverage](docs/USAGE.md#language).
+- Browser-language selection (default: Follow browser) with a manual language menu and draft translations across 38 languages (39 locale catalogs), including the 22 scheduled Indian languages. All 39 catalogs contain all 40 messages; native-speaker review and device tests are pending. See [language coverage](docs/USAGE.md#language).
 - Independent unsigned release and AMO signing workflows, with tagged-source and signed-payload checks.
 - Four local unsigned build variants, including separate diagnostic packages with a bounded exportable local log.
 - Seven planned GitHub release assets in two stages: six unsigned/source assets first, followed by the Mozilla-signed Firefox XPI after approval.
@@ -89,7 +89,7 @@ The [0.1.1-beta testing release](https://github.com/Sumon-Kayal/double-tap-to-re
 - **Interactive settings:** try gestures in a draggable live preview without refreshing the settings page.
 - **Optional docking and vibration:** tuck the ball against the edge and receive tactile feedback on supported devices.
 - **Keyboard access:** focus the ball with Tab and activate it with Enter or Space.
-- **Lightweight and private:** about 43 KB of script per page, no runtime libraries or network requests.
+- **Lightweight and private:** about 45 KB of script per page, no runtime libraries or network requests.
 
 See [Using it](docs/USAGE.md#using-it) for gestures and [Settings](docs/USAGE.md#settings) for configuration.
 

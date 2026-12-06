@@ -118,13 +118,13 @@ I use Manifest V3 with the WebExtensions API on both browser families.
 | Component | Responsibility |
 |---|---|
 | Manifest (two files) | `manifests/chromium.json` and `manifests/firefox.json`. They differ only in the background declaration and the browser-specific keys in 6.3. |
-| Locale module (`locale.js`) | Resolves the browser UI language and provides small localized floating-button labels. |
+| Locale module (`locale.js`) | Resolves the browser UI language or saved manual override and provides small localized floating-button labels. |
 | Settings catalog (`locales.js`) | Options-only bundled messages, per-message English fallback and right-to-left presentation. |
 | Shared module (`shared.js`) | Settings schema, position maths, and the ball itself (look and gestures). Loaded by the content script and by the options page, so the preview behaves like the real ball. |
 | Content script | Creates the ball on `http://` and `https://` pages, in the top frame only; asks the background to reload; applies setting changes. |
 | Background script | Chromium: service worker. Firefox: non-persistent event page. Reloads the requesting tab and opens the options page from the toolbar button. |
 | Options page | Preferences with a live preview, opened in a tab. |
-| Storage API | `storage.local`, keys `settings` and `position`. |
+| Storage API | `storage.local`, keys `settings`, `position` and `language`. |
 
 Both browser variants share one source: `src/` is copied next to the right manifest by `scripts/build.sh`, which also saves the complete, unchanged license as `LICENSE.txt` in each build. A local build may recover a missing license from GNU over HTTPS only if the download matches the original license SHA-256. Failed recovery and existing empty licenses must fail the build. GitHub Actions must fail on missing licenses without downloading a replacement. CI verifies the packaged license and options page against source, including the unsigned Firefox directory before signing. Unsigned payloads are byte-checked. Signed Firefox verification allows known Mozilla signature entries and equivalent JSON serialization of the manifest, while rejecting semantic changes and other payload differences. This is payload comparison, not independent cryptographic signature verification. Push Mozilla AMO must reject incompatible tagged signing helpers and enforce the selected Mozilla channel before publishing; see [release automation](RELEASES.md). Documentation screenshots and AMO listing metadata are outside `src/` and are not installed runtime assets. Test release and Release derive unsigned debug variants from an isolated source copy; Release uploads the two debug packages alongside four normal unsigned/source assets; Push Mozilla AMO adds the signed Firefox package separately. Only the normal Firefox directory enters the Mozilla signing step.
 
@@ -189,7 +189,7 @@ I follow the principle of least privilege. The user-facing [privacy policy](PRIV
 
 ## 8. Performance Requirements
 
-- Keep the content script lightweight (about 43 KB unminified, comments and license header included, no libraries).
+- Keep the content script lightweight (about 45 KB unminified, comments and license header included, no libraries).
 - Avoid unnecessary background processing: the background wakes only for a message or a toolbar click.
 - Minimize DOM manipulation: one host element and one button per page.
 - Avoid interfering with webpage scrolling and touch interactions: only touches that start on the ball are affected.
