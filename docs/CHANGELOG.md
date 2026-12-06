@@ -8,7 +8,9 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
-- Added a Language menu after the Behavior section, preserving the original preview and Appearance layout with Follow browser selected by default, all 39 locale entries in their native names, persistent local override, live settings and ball-label updates, and RTL switching. All catalogs now contain 40 message keys. The separate language preference is retained when resetting the six ball settings.
+- **6 December 2026 (IST):** Moved the Language menu directly below the live preview and timing hint, before Appearance (`a195e7b`). The existing Appearance and Behavior controls are unchanged. Source order was verified; fresh browser rendering and regression results remain pending.
+
+- Added a Language menu, initially after the Behavior section, preserving the original preview and Appearance layout with Follow browser selected by default, all 39 locale entries in their native names, persistent local override, live settings and ball-label updates, and RTL switching. All catalogs now contain 40 message keys. The separate language preference is retained when resetting the six ball settings.
 
 - Bumped the development manifests to 0.1.3 (Chromium label 0.1.3-beta). Added automatic browser UI language selection, bundled translations with English fallback, RTL settings layout and localized floating-button labels. Added 39 locale catalogs covering 38 languages including the 22 scheduled Indian languages; all 39 catalogs now have complete draft message-key coverage, including Bodo, Kashmiri, Manipuri and Santali. Translation accuracy is not established by key coverage. Native-speaker review and real-browser verification remain pending. The submitted 0.1.2 package and its release history are unchanged.
 
