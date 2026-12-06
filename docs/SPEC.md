@@ -76,7 +76,7 @@ Remember user preferences across browser sessions where technically supported:
 - Transparency level.
 - Other user-configurable settings: size (32–72 px), double-tap timing, look (dark/light/glass), haptics (on by default), and edge docking (off by default). The preview supports dragging and timing feedback.
 
-The interface language is a separate local preference: Follow browser by default, or a supported manual choice. Restore defaults leaves it unchanged; selecting Follow browser removes the manual override. All of it is kept in `storage.local` on the device.
+The interface language is a separate local preference: Follow browser by default, or a supported manual choice. The Language selector sits directly below the live preview and timing hint, before Appearance and Behavior. Restore defaults leaves it unchanged; selecting Follow browser removes the manual override. All of it is kept in `storage.local` on the device.
 
 ## 4. User Interaction
 
