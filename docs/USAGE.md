@@ -46,7 +46,7 @@ For a visual walkthrough of the floating refresh button on Wikipedia, the browse
 
 ## Language
 
-Open the extension settings and find **Language** after the Behavior section. **Follow browser** is the default and uses the browser UI language (or the browser language property if the WebExtensions API is unavailable). You can select any of the 39 locale entries by its native name, even if the browser itself does not offer that language. The selection is saved locally and updates the settings, preview and floating-button labels in open tabs. Select Follow browser to return to automatic language selection. Reopen settings and reload ordinary tabs after changing the browser's own language. Unsupported browser locales and missing messages fall back to English. Restore defaults resets the six ball settings, not the separate language preference.
+Open the extension settings and find **Language** directly below the live preview and its timing hint, before Appearance. **Follow browser** is the default and uses the browser UI language (or the browser language property if the WebExtensions API is unavailable). You can select any of the 39 locale entries by its native name, even if the browser itself does not offer that language. The selection is saved locally and updates the settings, preview and floating-button labels in open tabs. Select Follow browser to return to automatic language selection. Reopen settings and reload ordinary tabs after changing the browser's own language. Unsupported browser locales and missing messages fall back to English. Restore defaults resets the six ball settings, not the separate language preference.
 
 | Coverage | Languages |
 |---|---|
