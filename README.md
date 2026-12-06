@@ -94,14 +94,15 @@ See [Using it](docs/USAGE.md#using-it) for gestures and [Settings](docs/USAGE.md
 
 ## Screenshots
 
-I captured these on Firefox Nightly for Android on 6 December 2026, using Double Tap to Refresh 0.1.2. The screenshots are original device captures and show the installed extension menu and settings.
+I captured these five original screenshots on Firefox Nightly for Android on 6 December 2026 (17:54–18:13 IST), using Double Tap to Refresh 0.1.2. They show the floating refresh button on the Wikipedia homepage, its browser-menu entry and the settings interface, in capture order.
 
 <p align="center">
-  <a href="Screenshots/Screenshot_2026-12-06-17-25-11-969_org.mozilla.fenix.jpg"><img src="Screenshots/Screenshot_2026-12-06-17-25-11-969_org.mozilla.fenix.jpg" alt="Double Tap to Refresh in Firefox Nightly's extension menu" width="240"></a>
-  <a href="Screenshots/Screenshot_2026-12-06-17-25-18-275_org.mozilla.fenix.jpg"><img src="Screenshots/Screenshot_2026-12-06-17-25-18-275_org.mozilla.fenix.jpg" alt="Appearance settings and live preview (version 0.1.2)" width="240"></a>
+  <a href="Screenshots/Screenshot_2026-12-06-17-54-32-050_org.mozilla.fenix.jpg"><img src="Screenshots/Screenshot_2026-12-06-17-54-32-050_org.mozilla.fenix.jpg" alt="Floating Double Tap to Refresh button on the Wikipedia homepage" width="240"></a>
+  <a href="Screenshots/Screenshot_2026-12-06-17-54-44-845_org.mozilla.fenix.jpg"><img src="Screenshots/Screenshot_2026-12-06-17-54-44-845_org.mozilla.fenix.jpg" alt="Double Tap to Refresh in Firefox Nightly's extension menu" width="240"></a>
+  <a href="Screenshots/Screenshot_2026-12-06-18-13-11-669_org.mozilla.fenix.jpg"><img src="Screenshots/Screenshot_2026-12-06-18-13-11-669_org.mozilla.fenix.jpg" alt="Appearance settings and live preview (version 0.1.2)" width="240"></a>
 </p>
 
-[View all four screenshots](Screenshots/README.md), including behavior settings, reset controls and the GPLv3 license notice.
+[View all five screenshots](Screenshots/README.md), including behavior settings, reset controls and the GPLv3 license notice.
 
 ## Documentation
 
