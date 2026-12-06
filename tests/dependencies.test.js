@@ -82,7 +82,7 @@ test('cleanup preserves unrelated additions, upgraded dependencies and pre-exist
   const h=fixture(t,['git','unzip','nodejs-lts','python','coreutils','findutils','sed','tar','gzip']);
   assert.equal(h.run('scripts/build-deps.sh','install').status,0);
   assert.match(h.read('.build-deps/already-installed.tsv'),/^nodejs-lts\t1$/m);
-  fs.writeFileSync(h.db,h.read('packages.tsv').replace('zip\t1\n','zip\t2\n')+'unrelated\t1\n');
+  fs.writeFileSync(h.db,h.read('packages.tsv').replace(/^zip\t1$/m,'zip\t2')+'unrelated\t1\n');
   const result=h.run('scripts/cleanup.sh','--apply');
   assert.equal(result.status,0,result.stderr);
   assert.match(h.read('packages.tsv'),/^zip\t2$/m);
