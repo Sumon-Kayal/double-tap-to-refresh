@@ -50,7 +50,7 @@ I follow four design principles:
 - Detect double taps within a configurable or predefined time interval. The default is 350 ms, measured from the release of the first tap to the press of the second, and it can be set between 200 and 600 ms.
 - Movement up to 10 px may still count as a tap. A press that is held (see 3.3) or that moves more than 10 px is never counted as a tap, and it cancels a pending double tap.
 - Refresh the current tab without opening another tab.
-- Mouse, touch and pen all use the same rule. Keyboard activation (Enter or Space on the focused ball) and assistive-technology activation refresh immediately, because they are already deliberate.
+- Mouse, touch and pen all use the same rule. Keyboard activation (Enter or Space on the focused ball) refreshes immediately. The code also intends immediate refresh for assistive-technology activation, but screen-reader behavior remains untested; see [Support](SUPPORT.md#known-limitations).
 
 ### 3.3 Drag and Reposition
 
@@ -83,7 +83,7 @@ All of it is kept in `storage.local` on the device.
 | User Action | Expected Behaviour |
 |---|---|
 | Double tap | Refresh current webpage |
-| Single tap | Nothing |
+| Single tap | Arm the countdown ring without reloading |
 | Long press | Enter drag interaction |
 | Drag | Reposition floating control |
 | Release | Save updated position |
@@ -96,7 +96,7 @@ All of it is kept in `storage.local` on the device.
 ### Floating Button
 
 - Shape: Circular.
-- Appearance: Minimalist. Dark graphite disc, white refresh arrow, hairline light ring.
+- Appearance: Minimalist. Dark (default), Light and Glass looks, with the refresh arrow and a hairline ring. Glass uses backdrop blur where supported and a tint otherwise.
 - Icon: Refresh/reload symbol (a circular arrow).
 - Position: User-controlled. Default: right edge, 70 % down.
 - Layering: Above ordinary webpage content (highest z-index) and hidden when printing.
@@ -235,7 +235,7 @@ Changes from revision 1:
 
 - **Platform:** Chromium-only became Chromium 152+ and Firefox 160+ on desktop and Android, with Firefox for Android as a primary target.
 - **§1, §10:** state the Firefox and Android focus.
-- **§3.2:** the double-tap interval is defined (350 ms, configurable), and holds and moves are excluded; keyboard and assistive-technology activation added.
+- **§3.2:** the double-tap interval is defined (350 ms, configurable), and holds and moves are excluded; keyboard activation and the intended, not yet screen-reader-tested assistive-technology activation added.
 - **§3.3:** long-press and tolerance values defined; mouse may drag at once; clamping and re-fitting rules written out.
 - **§3.4, §3.5, §5:** transparency range and default, size and timing settings, stored-position format, default look and feedback written out.
 - **§4:** single tap, settings change and keyboard rows added.
