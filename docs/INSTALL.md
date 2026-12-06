@@ -10,8 +10,11 @@ Choose the package for your browser, then follow the matching installation instr
 |---|---|---|
 | Chromium desktop or compatible Android fork | `chromium.zip` (unsigned, normal) | [Extract and load unpacked](#chromium) |
 | Chromium debug (desktop or compatible Android fork) | `chromium-debug.zip` (unsigned, diagnostic) | [Extract separately and load unpacked](#chromium) |
-| Firefox desktop | XPI | [Extract for temporary testing, or install a signed XPI](#firefox-desktop) |
-| Firefox for Android | XPI | [Signed, temporary or fork-specific installation](#firefox-for-android) |
+| Firefox | `firefox-unsigned.xpi` (unsigned, normal build) | [Desktop testing](#firefox-desktop) / [compatible Android installations](#firefox-for-android) |
+| Firefox debug | `firefox-debug.xpi` (unsigned, diagnostic build) | [Desktop testing](#firefox-desktop) / [compatible Android installations](#firefox-for-android) |
+| Firefox signed | `firefox-signed.xpi` (normal build; pending AMO approval) | [Desktop](#firefox-desktop) / [Android](#firefox-for-android) |
+
+The complete release contains five installable packages (two Chromium and three Firefox) plus two source archives. The signed Firefox package will follow after AMO approval and verification. Both debug packages are unsigned and intended for diagnostics.
 
 Get packages from [GitHub Releases][Releases-url] when available, or use [Test release](RELEASES.md#releases-and-automation) for unsigned development builds. After the public Mozilla Add-ons listing becomes available, install from AMO directly when possible; the listed 0.1.2 release is still awaiting verified publication. Open a normal HTTP(S) webpage and double-tap the floating ball. Press and hold (about 0.4 s) to move it.
 
