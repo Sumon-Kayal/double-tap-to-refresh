@@ -54,6 +54,8 @@ cd double-tap-to-refresh
 bash scripts/build.sh
 ```
 
+For example, to clone the current development branch instead, use `git clone --branch 0.1.3-dev https://github.com/Sumon-Kayal/double-tap-to-refresh.git` in a directory without an existing checkout. In an existing clean checkout, use `git fetch origin`, `git switch 0.1.3-dev` and `git pull --ff-only` before building. Replace the branch name when the development cycle moves on.
+
 Run the scripts with `bash`: a fresh clone may not have the executable bit set, and then `./scripts/build.sh` says
 `Permission denied`. The build prints one line per browser, for example
 `Built firefox 0.1.3 (version 0.1.3): firefox/ and dist/double-tap-to-refresh-firefox-0.1.3.xpi (… bytes)`.
@@ -115,7 +117,7 @@ Run only the extraction commands for the browser you built. For Chromium, select
 ## Source archives, signing and releases
 
 `bash scripts/make-archive.sh <chromium|firefox> <development|release> <branch> <package>` packs a package together with
-the committed source, after checking every payload file with `scripts/verify-package.py`. It needs a git checkout with nothing uncommitted. The GitHub workflows build their own source archives and release bundles rather than invoking `make-archive.sh`; the separate Push Mozilla AMO workflow handles Mozilla signing. See [Releases and automation](RELEASES.md#releases-and-automation). For publishing both browsers together, use the [Release workflow](RELEASES.md#unified-release-workflow) for six unsigned/source assets, followed independently by [Push Mozilla AMO](RELEASES.md#firefox-signing) for the signed XPI. A separate Test release run is optional. Approval is controlled by Mozilla.
+the committed source, after checking every payload file with `scripts/verify-package.py`. The package is stored in `extension/` as `chromium.zip`, `firefox-unsigned.xpi` (no Mozilla signature files), or `firefox-signed.xpi` (complete recognized Mozilla signature-file set). Incomplete signature sets are rejected; the input filename is not trusted. The signed filename indicates the presence of signature files, not cryptographic authentication. Obtain signed builds from Mozilla and verify installation through Firefox. The archive needs a git checkout with nothing uncommitted. The GitHub workflows build their own source archives and release bundles rather than invoking `make-archive.sh`; the separate Push Mozilla AMO workflow handles Mozilla signing. See [Releases and automation](RELEASES.md#releases-and-automation). For publishing both browsers together, use the [Release workflow](RELEASES.md#unified-release-workflow) for six unsigned/source assets, followed independently by [Push Mozilla AMO](RELEASES.md#firefox-signing) for the signed XPI. A separate Test release run is optional. Approval is controlled by Mozilla.
 
 If the script reports uncommitted changes, commit or stash them, then run `bash scripts/build.sh` from the final clean
 checkout. Replace the old package with the rebuilt one (sign the rebuilt package again if signing is required), then

@@ -158,8 +158,10 @@ test('every script is named in documentation, and documentation shows the usage 
   for (const browser of ['chromium', 'firefox']) {
     assert.ok(RELEASES.includes(`${browser}-<branch>-<mode>-<version>.tar.gz`), `documentation should show the ${browser} archive name`);
   }
-  for (const inner of ['chromium.zip', 'firefox-signed.xpi']) {
-    assert.ok(makeArchive.includes(`packaged_as=${inner}`) && RELEASES.includes(inner), `${inner} is stored in the archive and shown in documentation`);
+  const verifier = read('scripts', 'verify-package.py');
+  assert.ok(makeArchive.includes('--archive-name'), 'archive naming must follow verified payload classification');
+  for (const inner of ['chromium.zip', 'firefox-unsigned.xpi', 'firefox-signed.xpi']) {
+    assert.ok(verifier.includes(`"${inner}"`) && RELEASES.includes(inner) && BUILDING.includes(inner), `${inner} is classified and documented`);
   }
   if (read('scripts', 'lib.sh').includes('.source-date-epoch')) {
     assert.ok(RELEASES.includes('.source-date-epoch'), 'documentation should explain .source-date-epoch');

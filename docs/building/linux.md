@@ -24,8 +24,7 @@ sudo apt update
 sudo apt install git zip unzip python3 nodejs
 ```
 
-If `sudo` is not installed, become root with `su -` and run the same lines without `sudo`. Debian's own `nodejs` is enough
-for the tests (Node 18 or newer).
+If `sudo` is not installed, become root with `su -` and run the same lines without `sudo`. Check `node --version`: Debian releases may package different Node versions. The tests require Node 18 or newer. If yours is older, follow the [Node.js installation instructions](https://nodejs.org/en/download) and check again before running tests.
 
 ## openSUSE
 
@@ -57,6 +56,8 @@ cd double-tap-to-refresh
 bash scripts/build.sh
 node --test
 ```
+
+For example, to clone the current development branch instead, use `git clone --branch 0.1.3-dev https://github.com/Sumon-Kayal/double-tap-to-refresh.git` in a directory without an existing checkout. In an existing clean checkout, use `git fetch origin`, `git switch 0.1.3-dev` and `git pull --ff-only` before building. Replace the branch name when the development cycle moves on.
 
 To build both diagnostic variants locally (Python 3 required), use `bash scripts/build.sh --debug`. To build both normal and debug variants together, use `bash scripts/build.sh --with-debug`. For one browser, for example `bash scripts/build.sh firefox --debug`. The debug packages go to `dist/debug/`; see [all local build options](../BUILDING.md#local-build-options).
 
