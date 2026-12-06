@@ -4,13 +4,21 @@
 
 ## Releases and automation
 
-I use three manual workflows in `.github/workflows/`. Open **Actions → workflow → Run workflow**. Nothing runs on a push or pull request. Each runs `node --test` and builds with Node.js 22. Only Push Mozilla AMO installs pinned `web-ext` 10.9.0 for linting and signing.
+I use four manual workflows in `.github/workflows/`. Open **Actions → workflow → Run workflow**. Nothing runs on a push or pull request. Each runs `node --test` and builds with Node.js 22. Push Mozilla AMO and AMO unlisted test install pinned `web-ext` 10.9.0 for linting and signing.
 
 | Workflow | Purpose |
 |---|---|
 | **Test release** (`test release.yml`) | Test any branch; `test-release-bundle.tar.gz` kept 3 days, containing two normal unsigned packages, two debug packages and shared `source.tar.gz` |
 | **Release** (`release.yml`) | Publish six unsigned/source assets to an existing release tag, without contacting Mozilla |
 | **Push Mozilla AMO** (`push_mozilla_AMO.yml`) | Independently submit or recover the normal Firefox build, verify it against the tag and add only the signed XPI |
+
+| **AMO unlisted test** (`amo-unlisted-test.yml`) | Sign an isolated Firefox test variant from the selected branch; signed `amo-unlisted-test.xpi` artifact kept 3 days, no release tag or publication |
+
+### AMO unlisted test
+
+For signed testing without creating a GitHub Release, open **AMO unlisted test**, select a trusted branch under *Use workflow from*, and run it without inputs, just like Test release. I use a separate Gecko ID (`double-tap-to-refresh-amo-test@sumon-kayal`) and append the workflow run number to the three-part Firefox version (for example, `0.1.3.42`). Native extension names receive an `[AMO Test]` suffix. Only the temporary derived source is changed; the production and debug IDs, version, runtime, and public listing are untouched. The derived normal Firefox package is linted, submitted only to the unlisted channel, and checked against that derived source. The existing Mozilla API credentials are required; this is a real unlisted submission, not a simulated signing operation.
+
+Download `amo-unlisted-test.xpi` from the successful run's Artifacts section within 3 days. Disable the production and debug variants before testing to avoid overlapping balls. If approval is pending, re-run the **same** workflow run to recover the same test version; a new run allocates a new version. No tags, GitHub Release assets or public listing are created. GitHub requires a manually dispatched workflow to exist on the default branch before it can be launched in the Actions UI.
 
 ### Debug variants for browser testing
 
@@ -53,7 +61,7 @@ The workflow supplies the text metadata and source archive; it does not upload t
 Every action is pinned to a commit SHA. The workflow isolates Mozilla credentials in the signing step and repository write access in the release job. The typed tag goes through an environment
 variable and is validated first. A source archive comes from `git archive`, so it holds exactly the committed files of that
 revision. Before any archive is made, the scripts stop if a committed file's name looks like a key, a token, a credentials
-file or an environment file (the list is `secret_like_files` in `scripts/lib.sh`); this is a filename heuristic, not a content-based secret scan. All three workflows check normal package payloads against committed source using `scripts/verify-package.py`; the debug builder verifies unsigned diagnostic payloads against the isolated instrumented tree derived from that same committed source. Only known Mozilla signature entries are permitted as additional files in signed Firefox packages. Signed Firefox archives may differ in JSON formatting, not manifest content; all other payload files and all unsigned payloads remain byte-checked; this is not cryptographic signature verification.
+file or an environment file (the list is `secret_like_files` in `scripts/lib.sh`); this is a filename heuristic, not a content-based secret scan. The three release workflows check normal package payloads against committed source using `scripts/verify-package.py`; the debug builder verifies unsigned diagnostic payloads against the isolated instrumented tree derived from that same committed source. Only known Mozilla signature entries are permitted as additional files in signed Firefox packages. Signed Firefox archives may differ in JSON formatting, not manifest content; all other payload files and all unsigned payloads remain byte-checked; this is not cryptographic signature verification.
 `node --test` checks these rules (`tests/workflows.test.js`, `tests/build.test.js`).
 
 **Reproducible builds:** the same source, build epoch and toolchain give byte-identical unsigned packages because files are sorted and use fixed permissions and timestamps. Reproducing an archive also requires an identical input package; Mozilla signatures are not controlled by the local build.

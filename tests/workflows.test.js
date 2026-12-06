@@ -11,7 +11,8 @@ const { execFileSync, spawnSync } = require('node:child_process');
 
 const DIR = path.join(__dirname, '..', '.github', 'workflows');
 const AMO = 'push_mozilla_AMO.yml';
-const NAMES = ['test release.yml', 'release.yml', AMO];
+const UNLISTED = 'amo-unlisted-test.yml';
+const NAMES = ['test release.yml', 'release.yml', AMO, UNLISTED];
 const text = (name) => fs.readFileSync(path.join(DIR, name), 'utf8');
 const logicalLines = (name) => text(name).split('\n').filter((line) => !/^\s*#/.test(line)); // comment lines left out
 
@@ -34,7 +35,7 @@ function runScripts(name) {
   return scripts;
 }
 
-test('the three workflows exist and nothing else is in the folder', () => {
+test('the four workflows exist and nothing else is in the folder', () => {
   assert.deepEqual(fs.readdirSync(DIR).sort(), [...NAMES].sort());
 });
 
@@ -64,7 +65,7 @@ test('permissions: read-only by default, and write access only in the publish jo
   for (const name of NAMES) {
     assert.match(text(name), /^permissions:\n  contents: read\n/m, `${name}: top-level permissions`);
     const writes = logicalLines(name).filter((l) => /contents:\s*write/.test(l));
-    if (name === 'test release.yml') {
+    if (name === 'test release.yml' || name === UNLISTED) {
       assert.equal(writes.length, 0, `${name}: never writes`);
       continue;
     }
@@ -79,7 +80,7 @@ test('permissions: read-only by default, and write access only in the publish jo
 test('Mozilla credentials exist only in the Firefox signing step', () => {
   for (const name of NAMES) {
     const secrets = logicalLines(name).filter((l) => l.includes('secrets.'));
-    if (name !== AMO) {
+    if (name !== AMO && name !== UNLISTED) {
       assert.deepEqual(secrets, [], `${name}: must not touch secrets`);
       assert.doesNotMatch(text(name), /WEB_EXT_|web-ext (sign|lint|build)|npm install/, `${name}: no web-ext, no Mozilla variables`);
       continue;
@@ -101,6 +102,12 @@ test('Mozilla credentials exist only in the Firefox signing step', () => {
     const guard = sign.indexOf('[ "$status" -eq 3 ] || exit "$status"');
     const submit = sign.indexOf('web-ext sign');
     assert.ok(guard >= 0 && submit >= 0 && guard < submit);
+    if (name === UNLISTED) {
+      assert.match(sign, /FIREFOX_CHANNEL: unlisted/);
+      assert.doesNotMatch(sign, /--amo-metadata|--upload-source-code/);
+      assert.match(text(name), /concurrency:\n  group: double-tap-to-refresh-amo\n  cancel-in-progress: false/);
+      continue;
+    }
     assert.match(sign, /if \[ "\$FIREFOX_CHANNEL" = listed \]; then/);
     assert.match(sign, /--amo-metadata amo-metadata\.json --upload-source-code dist\/firefox-source\.tar\.gz/);
     assert.match(text(name), /default: listed/);
@@ -319,3 +326,23 @@ test('unsigned Release and AMO publish disjoint assets from the selected tag', (
   assert.ok(publishAMO.includes('cmp -s "$existing/firefox-signed.xpi" release/firefox-signed.xpi'));
 });
 
+
+test('unlisted AMO test uses the same manual trigger, isolated identity and artifact-only publication', () => {
+  const workflow = text(UNLISTED);
+  const trigger = value => /^on:\n  workflow_dispatch:\n/m.exec(value)?.[0];
+  assert.equal(trigger(workflow), trigger(text('test release.yml')));
+  assert.doesNotMatch(workflow, /inputs\.|gh release|contents: write|refs\/tags|--amo-metadata|--upload-source-code/);
+  assert.match(workflow, /stage_source "\$stage" "\$epoch"/);
+  assert.match(workflow, /double-tap-to-refresh-amo-test@sumon-kayal/);
+  assert.match(workflow, /GITHUB_RUN_NUMBER/);
+  assert.match(workflow, /manifest\["version"\] = f"\{version\}\.\{run\}"/);
+  assert.match(workflow, /\[AMO Test\]/);
+  assert.match(workflow, /bash scripts\/build\.sh firefox/);
+  assert.ok(workflow.indexOf('python3 scripts/verify-package.py firefox . firefox --unsigned') < workflow.indexOf('Sign with Mozilla'));
+  assert.match(workflow, /web-ext lint --source-dir firefox --warnings-as-errors --no-config-discovery/);
+  assert.match(workflow, /FIREFOX_CHANNEL: unlisted/);
+  assert.match(workflow, /verify-package\.py firefox \. dist\/firefox-signed\.xpi --archive-name/);
+  assert.match(workflow, /test "\$name" = firefox-signed\.xpi/);
+  assert.match(workflow, /path: dist\/amo-unlisted-test\.xpi\n          archive: false\n          retention-days: 3/);
+  assert.equal((workflow.match(/actions\/upload-artifact@/g) || []).length, 1);
+});
