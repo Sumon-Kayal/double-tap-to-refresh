@@ -105,10 +105,11 @@ test('localization updates text and accessibility attributes without changing th
 });
 
 
-test('the language selector follows the original appearance and behavior controls', () => {
+test('the language selector precedes the unchanged appearance and behavior controls', () => {
   const html = read('options.html');
   const groups = [...html.matchAll(/<section class="group" aria-labelledby="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(groups, ['appearance-title', 'behavior-title', 'language-title']);
+  assert.deepEqual(groups, ['language-title', 'appearance-title', 'behavior-title']);
+  assert.ok(html.indexOf('class="preview"') < html.indexOf('aria-labelledby="language-title"'));
   const appearance = html.match(/<section class="group" aria-labelledby="appearance-title">[\s\S]*?<\/section>/)[0];
   const controls = [...appearance.matchAll(/<input\b[^>]*\bid="([^"]+)"/g)].map(m => m[1]);
   assert.deepEqual(controls, ['look-dark', 'look-light', 'look-glass', 'size', 'transparency']);
