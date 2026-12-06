@@ -11,6 +11,7 @@
 | Documentation and source consistency | 226 local links and anchors checked, zero broken; exact 71-file Git tree audited; all eleven production runtime files unchanged from `main` |
 | Hosted Test release #15 | Passed on the earlier `updateg` commit `1b3cece`; predates native title localization and the new defaults |
 | Local `updateg` regression (6 December 2026, `ebbeeb8`) | 100/101 Node tests passed. One existing build-test assertion looks for `[Debug]` directly in the manifest rather than in the native locale catalog. |
+| [Hosted Test release #16](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47676830281) | 100/101 tests passed at `9101cc3`; the same stale debug-name assertion failed. The regression assertion has been corrected to check both manifests and every packaged native catalog against the normal build. A fresh run is required to confirm the fix. |
 | Chromium and Firefox unsigned packages | Built and payload-verified |
 | Shared source archive and test bundle | Earlier hosted upload succeeded; latest local bundle reproduced and five members verified |
 | Android browser testing | Maintainer reported 10 of 10 tested Android browsers working on 5 December 2026; Opera excluded |

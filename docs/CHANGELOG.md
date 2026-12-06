@@ -8,6 +8,8 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+- **6 December 2026 (IST):** Corrected the stale debug-name assertion identified by the failed [hosted Test release](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47676830281) (100/101 tests passed at `9101cc3`). The test now checks the localized manifest references and verifies each debug catalog contains the original name plus `[Debug]`, while normal packages preserve the original catalog. No runtime, build-script or workflow changes. Fresh CI verification pending.
+
 - **6 December 2026 (IST):** Changed the default ball configuration to Glass, 32 px and 85% background transparency. Kept the 350 ms double-tap timing, vibration enabled, docking disabled and default position unchanged. Existing saved settings are preserved; fresh installations and Restore defaults use the new configuration. Updated documentation and regression expectations. A later local run at `ebbeeb8` passed 100 of 101 Node tests; see [testing status](TESTING.md#testing-status) for the existing debug-name assertion failure. Fresh hosted and device verification remain pending for this revision.
 
 - **6 December 2026 (IST):** Added localized settings headings and tab titles for all 39 locale catalogs (41 message keys each). Added 26 native WebExtensions locale directories for browser-managed extension and action names, with English fallback and unchanged IDs and permissions. The manual language preference applies inside the extension; browser-managed names follow browser UI locale. Debug packages retain the `[Debug]` name suffix. Native-speaker review and browser/package verification remain pending.

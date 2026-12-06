@@ -571,7 +571,24 @@ test('test release workflow makes one source archive and both packages rebuild b
   for (const [browser, ext] of [['chromium', 'zip'], ['firefox', 'xpi']]) {
     const pkg = 'dist/debug/double-tap-to-refresh-' + browser + '-debug.' + ext;
     assert.notEqual(run('python3', ['scripts/verify-package.py', browser, '.', pkg, '--unsigned'], dir).status, 0);
-    assert.match(run('unzip', ['-p', pkg, 'manifest.json'], dir).stdout, /\[Debug\]/);
+    const manifest = JSON.parse(run('unzip', ['-p', pkg, 'manifest.json'], dir).stdout);
+    assert.equal(manifest.name, '__MSG_extensionName__');
+    assert.equal(manifest.action.default_title, manifest.name);
+    assert.equal(manifest.default_locale, 'en');
+    const localeDir = path.join(dir, 'src', '_locales');
+    const localeFiles = fs.readdirSync(localeDir).map(tag => '_locales/' + tag + '/messages.json').sort();
+    assert.ok(localeFiles.includes('_locales/en/messages.json'));
+    assert.deepEqual(zipList(path.join(dir, pkg)).filter(name => name.startsWith('_locales/')), localeFiles);
+    const normal = 'dist/double-tap-to-refresh-' + browser + '-' + label(json(path.join(dir, 'manifests', browser + '.json'))) + '.' + ext;
+    for (const name of localeFiles) {
+      const original = json(path.join(dir, 'src', name));
+      const normalCatalog = JSON.parse(run('unzip', ['-p', normal, name], dir).stdout);
+      const debugCatalog = JSON.parse(run('unzip', ['-p', pkg, name], dir).stdout);
+      assert.deepEqual(normalCatalog, original, browser + ': ' + name + ' normal');
+      assert.deepEqual(debugCatalog, {
+        ...original, extensionName: { ...original.extensionName, message: original.extensionName.message + ' [Debug]' },
+      }, browser + ': ' + name + ' debug');
+    }
   }
   const first = sha(bundle);
   assert.equal(spawnSync('bash', ['-c', script], { cwd: dir, encoding: 'utf8', env: {
