@@ -306,3 +306,81 @@ test('opening the static license notice does not fetch data', async () => {
   details.open = false; details.emit('toggle'); await flush();
   assert.deepEqual(fetched, []);
 });
+
+
+test('language menu saves a local override, updates the preview and returns to browser language', async () => {
+  const h = harness();
+  const writes = [];
+  let stored = { language: 'bn', settings: { size: 60 } };
+  let changed, failWrite = false;
+  h.context.chrome.i18n = { getUILanguage: () => 'en-US' };
+  h.context.chrome.storage = {
+    local: {
+      async get() { return { ...stored }; },
+      async set(value) {
+        if (failWrite) throw Error('storage unavailable');
+        writes.push(value);
+        stored = { ...stored, ...value };
+        if ('language' in value) changed({ language: { newValue: value.language } }, 'local');
+      },
+    },
+    onChanged: { addListener(fn) { changed = fn; } },
+  };
+  vm.runInContext(source('locale'), h.context);
+  vm.runInContext(source('locales'), h.context);
+  const hint = h.document.getElementById('tapinfo');
+  hint.dataset.i18n = 'tapHint';
+  h.document.querySelectorAll = selector => selector === '[data-i18n]' ? [hint] : [];
+  vm.runInContext(source('options'), h.context);
+  await flush();
+  const menu = h.elements.language;
+  const face = h.elements.stage.children[0].shadow.children[0];
+  assert.equal(menu.value, 'bn');
+  assert.equal(menu.disabled, false);
+  assert.equal(h.document.documentElement.lang, 'bn');
+  assert.equal(face.title, h.context.DTRMessages.bn.refreshTitle);
+  menu.value = 'ar'; menu.emit('change');
+  await flush();
+  assert.equal(writes.at(-1).language, 'ar');
+  assert.equal(stored.settings.size, 60);
+  assert.equal(h.document.documentElement.dir, 'rtl');
+  assert.equal(face.title, h.context.DTRMessages.ar.refreshTitle);
+  failWrite = true;
+  menu.value = 'hi'; menu.emit('change'); await flush();
+  assert.equal(menu.value, 'ar');
+  assert.equal(h.document.documentElement.lang, 'ar');
+  failWrite = false;
+  menu.value = 'auto'; menu.emit('change'); await flush();
+  assert.equal(menu.value, 'auto');
+  assert.equal(h.document.documentElement.lang, 'en');
+  assert.equal(h.document.documentElement.dir, 'ltr');
+  changed({ language: { newValue: 'bn' } }, 'local');
+  assert.equal(menu.value, 'bn');
+  assert.equal(h.document.documentElement.lang, 'bn');
+});
+
+test('content ball uses stored language, handles changes and does not change webpage language', async () => {
+  const h = harness();
+  const listeners = [];
+  let resolveRead;
+  h.document.documentElement.lang = 'fr';
+  h.context.chrome.i18n = { getUILanguage: () => 'en-US' };
+  h.context.chrome.storage = {
+    local: { get: () => new Promise(resolve => { resolveRead = resolve; }) },
+    onChanged: { addListener(fn) { listeners.push(fn); } },
+  };
+  h.context.chrome.runtime = { onMessage: { addListener() {} } };
+  h.context.MutationObserver = class { observe() {} disconnect() {} };
+  vm.runInContext(source('locale'), h.context);
+  vm.runInContext(source('locales'), h.context);
+  vm.runInContext(source('content'), h.context);
+  for (const listener of listeners) listener({ language: { newValue: 'ar' } }, 'local');
+  resolveRead({ language: 'bn' });
+  await flush();
+  const face = h.document.documentElement.children[0].shadow.children[0];
+  assert.equal(face.title, h.context.DTRMessages.ar.refreshTitle);
+  assert.equal(h.document.documentElement.lang, 'fr');
+  for (const listener of listeners) listener({ language: { newValue: 'auto' } }, 'local');
+  assert.equal(face.title, h.context.DTRMessages.en.refreshTitle);
+  assert.equal(h.document.documentElement.lang, 'fr');
+});
