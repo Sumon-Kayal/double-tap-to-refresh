@@ -12,10 +12,16 @@ const chromium = read('manifests/chromium.json');
 const firefox = read('manifests/firefox.json');
 
 test('both manifests share the same identity and behaviour', () => {
-  for (const key of ['manifest_version', 'name', 'version', 'description', 'icons', 'permissions', 'content_scripts', 'action', 'options_ui']) {
+  for (const key of ['manifest_version', 'name', 'default_locale', 'version', 'description', 'icons', 'permissions', 'content_scripts', 'action', 'options_ui']) {
     assert.deepEqual(firefox[key], chromium[key], key);
   }
   assert.equal(chromium.manifest_version, 3);
+  for (const m of [chromium, firefox]) {
+    assert.equal(m.default_locale, 'en');
+    assert.equal(m.name, '__MSG_extensionName__');
+    assert.equal(m.action.default_title, m.name);
+    assert.equal(read('src/_locales/en/messages.json').extensionName.message, 'Double Tap to Refresh');
+  }
   assert.match(chromium.version, /^\d+(\.\d+){0,3}$/);
 });
 

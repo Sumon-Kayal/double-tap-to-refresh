@@ -76,7 +76,7 @@ Remember user preferences across browser sessions where technically supported:
 - Transparency level.
 - Other user-configurable settings: size (32–72 px), double-tap timing, look (dark/light/glass), haptics (on by default), and edge docking (off by default). The preview supports dragging and timing feedback.
 
-The interface language is a separate local preference: Follow browser by default, or a supported manual choice. The Language selector sits directly below the live preview and timing hint, before Appearance and Behavior. Restore defaults leaves it unchanged; selecting Follow browser removes the manual override. All of it is kept in `storage.local` on the device.
+The interface language is a separate local preference: Follow browser by default, or a supported manual choice. The Language selector sits directly below the live preview and timing hint, before Appearance and Behavior. The settings heading and tab title follow the selected locale; the manifest name and action title use native browser localization independently, with English fallback. Restore defaults leaves it unchanged; selecting Follow browser removes the manual override. All of it is kept in `storage.local` on the device.
 
 ## 4. User Interaction
 
@@ -119,7 +119,8 @@ I use Manifest V3 with the WebExtensions API on both browser families.
 |---|---|
 | Manifest (two files) | `manifests/chromium.json` and `manifests/firefox.json`. They differ only in the background declaration and the browser-specific keys in 6.3. |
 | Locale module (`locale.js`) | Resolves the browser UI language or saved manual override and provides small localized floating-button labels. |
-| Settings catalog (`locales.js`) | Options-only bundled messages, per-message English fallback and right-to-left presentation. |
+| Settings catalog (`locales.js`) | Options-only bundled messages, localized heading and tab title, per-message English fallback and right-to-left presentation. |
+| Native locale catalogs | Browser-managed extension and action names for supported UI locales; English default. |
 | Shared module (`shared.js`) | Settings schema, position maths, and the ball itself (look and gestures). Loaded by the content script and by the options page, so the preview behaves like the real ball. |
 | Content script | Creates the ball on `http://` and `https://` pages, in the top frame only; asks the background to reload; applies setting changes. |
 | Background script | Chromium: service worker. Firefox: non-persistent event page. Reloads the requesting tab and opens the options page from the toolbar button. |

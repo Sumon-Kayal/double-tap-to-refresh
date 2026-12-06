@@ -8,6 +8,8 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+- **6 December 2026 (IST):** Added localized settings headings and tab titles for all 39 locale catalogs (41 message keys each). Added 26 native WebExtensions locale directories for browser-managed extension and action names, with English fallback and unchanged IDs and permissions. The manual language preference applies inside the extension; browser-managed names follow browser UI locale. Debug packages retain the `[Debug]` name suffix. Native-speaker review and browser/package verification remain pending.
+
 - **6 December 2026 (IST):** Moved the Language menu directly below the live preview and timing hint, before Appearance (`a195e7b`). The existing Appearance and Behavior controls are unchanged. Source order was verified; fresh browser rendering and regression results remain pending.
 
 - Added a Language menu, initially after the Behavior section, preserving the original preview and Appearance layout with Follow browser selected by default, all 39 locale entries in their native names, persistent local override, live settings and ball-label updates, and RTL switching. All catalogs now contain 40 message keys. The separate language preference is retained when resetting the six ball settings.

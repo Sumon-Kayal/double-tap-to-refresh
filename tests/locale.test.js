@@ -41,7 +41,7 @@ test('all 22 Indian languages and international catalogs resolve from browser UI
 test('every catalog has all messages and preserves placeholders', () => {
   const { DTRMessages: messages, DTRLocale: locale } = load('sat-IN');
   const baseline = Object.keys(messages.en).sort();
-  assert.equal(baseline.length, 40);
+  assert.equal(baseline.length, 41);
   const placeholders = value => [...value.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort();
   for (const [tag, catalog] of Object.entries(messages)) {
     assert.ok(catalog.refreshPage && catalog.refreshTitle, tag);
@@ -85,16 +85,30 @@ test('manual language override and browser default are reversible, validated and
 test('localization updates text and accessibility attributes without changing the legal text', () => {
   const { DTRLocale: locale, DTRMessages: messages } = load('ar-EG');
   const element = { dataset: { i18n: 'appearance' }, textContent: 'Appearance' };
+  const heading = { dataset: { i18n: 'extensionName' }, textContent: 'Double Tap to Refresh' };
+  const title = { dataset: { i18n: 'extensionName' }, textContent: 'Double Tap to Refresh' };
   const label = { dataset: { i18nAria: 'previewLabel' }, getAttribute: () => 'Preview', setAttribute(key, value) { this[key] = value; } };
   const notice = { textContent: 'English GPL legal text' };
   const doc = {
-    documentElement: {}, querySelectorAll: selector => selector === '[data-i18n]' ? [element] : [label],
+    documentElement: {}, querySelectorAll: selector => selector === '[data-i18n]' ? [element, heading, title] : [label],
     getElementById: () => notice, querySelector: () => null
   };
   locale.apply(doc);
   assert.equal(doc.documentElement.lang, 'ar');
   assert.equal(doc.documentElement.dir, 'rtl');
   assert.equal(element.textContent, messages.ar.appearance);
+  assert.equal(heading.textContent, messages.ar.extensionName);
+  assert.equal(title.textContent, messages.ar.extensionName);
+  locale.setPreference('bn');
+  locale.apply(doc);
+  assert.equal(heading.textContent, messages.bn.extensionName);
+  assert.equal(title.textContent, messages.bn.extensionName);
+  locale.setPreference('en');
+  locale.apply(doc);
+  assert.equal(heading.textContent, 'Double Tap to Refresh');
+  assert.equal(title.textContent, 'Double Tap to Refresh');
+  locale.setPreference('ar');
+  locale.apply(doc);
   assert.equal(label['aria-label'], messages.ar.previewLabel);
   assert.equal(notice.lang, 'en');
   assert.equal(notice.dir, 'ltr');
@@ -114,4 +128,18 @@ test('the language selector precedes the unchanged appearance and behavior contr
   const controls = [...appearance.matchAll(/<input\b[^>]*\bid="([^"]+)"/g)].map(m => m[1]);
   assert.deepEqual(controls, ['look-dark', 'look-light', 'look-glass', 'size', 'transparency']);
   assert.doesNotMatch(appearance, /<select/);
+});
+
+
+test('native extension names agree with the custom catalog for supported browser locales', () => {
+  const { DTRMessages: messages } = load('en');
+  const native = {"ar":"ar","bn":"bn","de":"de","en":"en","es":"es","fa":"fa","fr":"fr","gu":"gu","hi":"hi","id":"id","it":"it","ja":"ja","kn":"kn","ko":"ko","ml":"ml","mr":"mr","pt_BR":"pt","pt_PT":"pt","ru":"ru","ta":"ta","te":"te","th":"th","tr":"tr","vi":"vi","zh_CN":"zh-Hans","zh_TW":"zh-Hant"};
+  const directory = path.join(__dirname, '..', 'src', '_locales');
+  assert.deepEqual(fs.readdirSync(directory).sort(), Object.keys(native).sort());
+  for (const [tag, source] of Object.entries(native)) {
+    const value = JSON.parse(read('_locales/' + tag + '/messages.json'));
+    assert.equal(value.extensionName.message, messages[source].extensionName, tag);
+  }
+  assert.match(read('options.html'), /<title data-i18n="extensionName">/);
+  assert.match(read('options.html'), /<h1 data-i18n="extensionName">/);
 });

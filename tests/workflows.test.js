@@ -210,7 +210,9 @@ test('listed submissions use tracked metadata and the tagged source archive', ()
   const root = path.join(DIR, '..', '..');
   const metadata = JSON.parse(fs.readFileSync(path.join(root, 'amo-metadata.json'), 'utf8'));
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifests', 'firefox.json'), 'utf8'));
-  assert.equal(metadata.name['en-US'], manifest.name);
+  const defaultMessages = JSON.parse(fs.readFileSync(path.join(root, 'src', '_locales', manifest.default_locale, 'messages.json'), 'utf8'));
+  assert.equal(manifest.name, '__MSG_extensionName__');
+  assert.equal(metadata.name['en-US'], defaultMessages.extensionName.message);
   assert.ok(metadata.summary['en-US']);
   assert.ok(metadata.description['en-US']);
   assert.deepEqual(metadata.categories, ['other']);
