@@ -8,6 +8,8 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+- **7 December 2026 (IST):** Removed the obsolete Slint experiment workflow after deleting its target branch. Registered manual AMO unlisted test and Push Mozilla AMO dispatch entry points; the default-branch placeholders fail closed, and the full implementations remain on development branches pending integration. Updated workflow inventory tests and docs. No production source, manifest or existing release workflow changes.
+
 - **6 December 2026 — AMO status:** I am awaiting official Mozilla Add-ons approval for Firefox `0.1.2` (`0.1.2-beta`). I plan to create the `0.1.2-beta` GitHub pre-release and publish six verified unsigned/source assets first, followed by the Mozilla-signed Firefox XPI on the same tag after AMO approval and payload verification. These are planned stages, not a claim that the assets have already been uploaded.
 
 - Reconcile the release and development guides with the unprefixed `0.1.2-beta` tag convention and non-draft release requirement; clarify local archive tooling, privacy, preview position persistence, accessibility verification and license-header scope. No runtime, manifest or workflow changes.

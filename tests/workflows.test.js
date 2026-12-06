@@ -11,6 +11,7 @@ const { execFileSync, spawnSync } = require('node:child_process');
 
 const DIR = path.join(__dirname, '..', '.github', 'workflows');
 const NAMES = ['test release.yml', 'release.yml'];
+const REGISTRATIONS = ['amo-unlisted-test.yml', 'push_mozilla_AMO.yml'];
 const text = (name) => fs.readFileSync(path.join(DIR, name), 'utf8');
 const logicalLines = (name) => text(name).split('\n').filter((line) => !/^\s*#/.test(line)); // comment lines left out
 
@@ -33,8 +34,18 @@ function runScripts(name) {
   return scripts;
 }
 
-test('the two workflows exist and nothing else is in the folder', () => {
-  assert.deepEqual(fs.readdirSync(DIR).sort(), [...NAMES].sort());
+test('the two full workflows and two dispatch registrations exist', () => {
+  assert.deepEqual(fs.readdirSync(DIR).sort(), [...NAMES, ...REGISTRATIONS].sort());
+});
+
+test('default-branch registrations are manual, read-only and fail closed without signing', () => {
+  for (const name of REGISTRATIONS) {
+    const workflow = text(name);
+    assert.match(workflow, /^on:\n  workflow_dispatch:/m);
+    assert.match(workflow, /^permissions:\n  contents: read$/m);
+    assert.match(workflow, /exit 1/);
+    assert.doesNotMatch(workflow, /secrets\.|contents: write|uses:|web-ext|gh release|^ {2}(push|pull_request|schedule):/m);
+  }
 });
 
 test('every workflow is started by hand only', () => {

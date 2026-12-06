@@ -1,0 +1,30 @@
+# Register manual dispatch on the default branch; use the full development workflow.
+name: Push Mozilla AMO
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (must already have a GitHub Release)
+        required: true
+        type: string
+      firefox_channel:
+        description: Firefox distribution (listed submits to AMO; unlisted is self-distribution)
+        required: true
+        type: choice
+        default: listed
+        options:
+          - listed
+          - unlisted
+
+permissions:
+  contents: read
+
+jobs:
+  registration:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Select the development workflow
+        run: |
+          echo "::error::Select a branch containing the full Push Mozilla AMO workflow (currently 0.1.3-dev). This default-branch registration does not build or sign."
+          exit 1

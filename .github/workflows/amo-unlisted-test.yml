@@ -1,0 +1,17 @@
+# Register manual dispatch on the default branch; use the full development workflow.
+name: AMO unlisted test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  registration:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Select the development workflow
+        run: |
+          echo "::error::Select a branch containing the full AMO unlisted test workflow (currently 0.1.3-dev). This default-branch registration does not build or sign."
+          exit 1

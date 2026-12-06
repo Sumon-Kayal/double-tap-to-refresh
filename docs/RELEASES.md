@@ -4,12 +4,16 @@
 
 ## Releases and automation
 
-I use two manual workflows in `.github/workflows/`. Open **Actions → workflow → Run workflow** to start one. Nothing runs on a push or pull request. Each runs `node --test` and builds with `scripts/build.sh` on Node.js 22, using `actions/setup-node` v7.2.0. Release pins `web-ext` 10.9.0 in both its build/lint and signing jobs.
+I use two full manual workflows and two development workflow registration placeholders in `.github/workflows/`. Open **Actions → workflow → Run workflow** to start one. Nothing runs on a push or pull request. Each full workflow runs `node --test` and builds with `scripts/build.sh` on Node.js 22, using `actions/setup-node` v7.2.0. Release pins `web-ext` 10.9.0 in both its build/lint and signing jobs.
 
 | Workflow | Use it for | Result |
 |---|---|---|
 | **Test release** (`test release.yml`) | A quick test of any branch | One download on the run page, kept 3 days: `test-release-bundle.tar.gz` with the Chromium `.zip`, the **unsigned** Firefox `.xpi` and one shared source archive (`source.tar.gz`), plus two isolated unsigned packages in `debug/` |
 | **Release** (`release.yml`) | Publish both variants together for an existing release tag | Seven release assets; see below |
+| **AMO unlisted test** (`amo-unlisted-test.yml`) | Register development branch dispatch | Select `0.1.3-dev` or another branch with the full workflow |
+| **Push Mozilla AMO** (`push_mozilla_AMO.yml`) | Register development branch dispatch | Select a branch with the full split signing workflow and compatible tag |
+
+The two registration placeholders on `main` deliberately fail closed without building or using signing credentials. Select the development branch containing the full workflow under *Use workflow from*; the branch's workflow definition is used. The default branch retains its existing combined Release workflow until integration.
 
 The branch always comes from *Use workflow from*. Select `main` for integrated source or the branch you want to test. The status badges track `main`; open the workflow run history for other branches. Test release needs no tag and never publishes a GitHub Release. Use it for development and unsigned testing.
 

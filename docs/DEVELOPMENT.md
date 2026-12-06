@@ -33,7 +33,7 @@ manifests/          chromium.json and firefox.json (browser-specific manifest co
 scripts/            build.sh, make-archive.sh, lib.sh (shared helpers), verify-package.py, package_integrity.py, resume-firefox-signing.py, make-icons.py
 tests/              node --test (needs no npm packages, python3 for packaging and signing tests)
                     tests/e2e/run.js is the optional browser test (needs Playwright)
-.github/workflows/  test release.yml, release.yml (manual runs only)
+.github/workflows/  test release.yml, release.yml (full manual workflows); amo-unlisted-test.yml, push_mozilla_AMO.yml (dispatch registrations)
 .github/ISSUE_TEMPLATE/  bug and feature request templates
 .github/pull_request_template.md  contribution review checklist
 README.md           project homepage and quick links
