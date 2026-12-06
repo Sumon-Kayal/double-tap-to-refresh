@@ -103,3 +103,14 @@ test('localization updates text and accessibility attributes without changing th
   assert.match(read('shared.js'), /locale\?\.label\('refreshPage'/);
   assert.doesNotMatch(read('locales.js') + read('locale.js'), /\bfetch\(|\bXMLHttpRequest\b|innerHTML/);
 });
+
+
+test('the language selector follows the original appearance and behavior controls', () => {
+  const html = read('options.html');
+  const groups = [...html.matchAll(/<section class="group" aria-labelledby="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(groups, ['appearance-title', 'behavior-title', 'language-title']);
+  const appearance = html.match(/<section class="group" aria-labelledby="appearance-title">[\s\S]*?<\/section>/)[0];
+  const controls = [...appearance.matchAll(/<input\b[^>]*\bid="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(controls, ['look-dark', 'look-light', 'look-glass', 'size', 'transparency']);
+  assert.doesNotMatch(appearance, /<select/);
+});
