@@ -167,8 +167,9 @@
     const tag = String(language || '').replace(/_/g, '-').toLowerCase();
     const parts = tag.split('-');
     if (parts[0] === 'zh') return parts.includes('hant') || (!parts.includes('hans') && parts.some(part => ['tw', 'hk', 'mo'].includes(part))) ? 'zh-Hant' : 'zh-Hans';
+    const alias = Object.hasOwn(aliases, parts[0]) ? aliases[parts[0]] : '';
     return available.get(tag) || available.get(parts.slice(0, 2).join('-')) ||
-      available.get(aliases[parts[0]]?.toLowerCase()) || available.get(parts[0]) || 'en';
+      available.get(alias.toLowerCase()) || available.get(parts[0]) || 'en';
   }
   function browserLocale() {
     try {
@@ -184,9 +185,12 @@
     const index = key === 'refreshPage' ? 0 : key === 'refreshTitle' ? 1 : -1;
     return labels[language]?.[index] || fallback;
   }
+  function lookup(catalog, key) {
+    return catalog && Object.hasOwn(catalog, key) ? catalog[key] : undefined;
+  }
   function translate(key, fallback, values = {}) {
     const catalogs = globalThis.DTRMessages;
-    const message = catalogs?.[language]?.[key] ?? catalogs?.en?.[key] ?? fallback;
+    const message = lookup(catalogs?.[language], key) ?? lookup(catalogs?.en, key) ?? fallback;
     return String(message).replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(values, name) ? String(values[name]) : match);
   }
   function apply(doc) {
@@ -194,7 +198,7 @@
     doc.documentElement.dir = direction;
     for (const el of doc.querySelectorAll('[data-i18n]')) {
       const key = el.dataset.i18n;
-      const translated = globalThis.DTRMessages?.[language]?.[key];
+      const translated = lookup(globalThis.DTRMessages?.[language], key);
       el.textContent = translate(key, el.textContent);
       if (!translated && language !== 'en') { el.lang = 'en'; el.dir = 'ltr'; }
     }

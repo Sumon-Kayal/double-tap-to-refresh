@@ -28,7 +28,7 @@ test('all 22 Indian languages and international catalogs resolve from browser UI
     ['en-US', 'en'], ['pt-BR', 'pt'], ['ZH_hant_TW', 'zh-Hant'], ['zh-CN', 'zh-Hans'],
     ['zh-HK', 'zh-Hant'], ['zh-Hans-TW', 'zh-Hans'], ['pa-IN', 'pa-Guru'],
     ['ks-IN', 'ks-Arab'], ['sd-PK', 'sd-Arab'], ['mni-IN', 'mni-Beng'],
-    ['sat-IN', 'sat-Latn'], ['xx-ZZ', 'en'], ['__proto__', 'en'], ['', 'en'],
+    ['sat-IN', 'sat-Latn'], ['xx-ZZ', 'en'], ['__proto__', 'en'], ['constructor', 'en'], ['', 'en'],
   ]) assert.equal(locale.resolve(input), expected, input);
   assert.equal(load(undefined, 'fr-CA', false).DTRLocale.language, 'fr');
   assert.equal(load('xx-ZZ', 'hi-IN').DTRLocale.language, 'en');
@@ -55,12 +55,13 @@ test('catalogs have valid messages, placeholders and documented partial coverage
     }
   }
   assert.equal(locale.translate('appearance', 'Appearance'), 'Appearance');
+  assert.equal(locale.translate('constructor', 'Unknown'), 'Unknown');
   assert.equal(locale.translate('timingMiss', '', { gap: 500, limit: 350 }), 'Too slow: 500 ms between taps (limit 350 ms).');
   assert.match(load('bn').DTRLocale.translate('timingOk', '', { gap: 200 }), /200/);
   for (const match of read('options.html').matchAll(/data-i18n(?:-aria)?="([^"]+)"/g)) assert.ok(baseline.includes(match[1]), match[1]);
 });
 
-test('localization updates text and accessibility attributes without changing legal text or the page language', () => {
+test('localization updates text and accessibility attributes without changing the legal text', () => {
   const { DTRLocale: locale, DTRMessages: messages } = load('ar-EG');
   const element = { dataset: { i18n: 'appearance' }, textContent: 'Appearance' };
   const label = { dataset: { i18nAria: 'previewLabel' }, getAttribute: () => 'Preview', setAttribute(key, value) { this[key] = value; } };
