@@ -266,8 +266,10 @@
     const glyph = buildIcon();
     const ring = buildRing();
     face.type = 'button';
-    face.setAttribute('aria-label', 'Refresh page');
-    face.title = 'Double-tap to refresh';
+    const locale = globalThis.DTRLocale;
+    face.setAttribute('aria-label', locale?.label('refreshPage', 'Refresh page') ?? 'Refresh page');
+    face.title = locale?.label('refreshTitle', 'Double-tap to refresh') ?? 'Double-tap to refresh';
+    if (locale) face.lang = locale.language;
     face.append(ring.svg, glyph.svg);
     root.append(face);
 

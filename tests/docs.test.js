@@ -110,11 +110,11 @@ test('README, installation and development guides and SPEC match the manifests',
 });
 
 test('the size of the per-page script in README and SPEC matches the files', () => {
-  const bytes = ['shared.js', 'content.js'].reduce((sum, f) => sum + fs.statSync(path.join(ROOT, 'src', f)).size, 0);
+  const bytes = ['locale.js', 'shared.js', 'content.js'].reduce((sum, f) => sum + fs.statSync(path.join(ROOT, 'src', f)).size, 0);
   for (const [name, text] of [['README', README], ['SPEC', SPEC]]) {
     const claimed = Number(/about (\d+) KB/.exec(text)?.[1]);
     assert.ok(claimed > 0, `${name} should state the size`);
-    assert.ok(Math.abs(claimed * 1000 - bytes) <= 1000, `${name} says about ${claimed} KB, but shared.js + content.js are ${bytes} bytes`);
+    assert.ok(Math.abs(claimed * 1000 - bytes) <= 1000, `${name} says about ${claimed} KB, but locale.js + shared.js + content.js are ${bytes} bytes`);
   }
 });
 

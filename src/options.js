@@ -17,6 +17,9 @@
 
   const { api, STORAGE, LIMITS, sanitizeSettings, createBall } = globalThis.DTR;
   const byId = (id) => document.getElementById(id);
+  const locale = globalThis.DTRLocale;
+  const tr = (key, fallback, values) => locale?.translate(key, fallback, values) ?? fallback;
+  locale?.apply(document);
 
   // One slider per setting; its input and output elements share the setting's key as id.
   // `scale` converts the stored value to the slider's units.
@@ -68,7 +71,7 @@
     byId('version-line').hidden = true;
   }
 
-  if (!canVibrate) byId('haptics-help').textContent = 'This browser can’t vibrate.';
+  if (!canVibrate) byId('haptics-help').textContent = tr('vibrationUnavailable', 'This browser can’t vibrate.');
 
   // ---- Status messages (the pill in the corner of the preview).
 
@@ -82,8 +85,8 @@
   // What the ball just measured, shown under the preview.
   function showTiming({ gap, limit, ok }) {
     tapInfo.textContent = ok
-      ? `Double-tap registered: ${gap} ms between taps.`
-      : `Too slow: ${gap} ms between taps (limit ${limit} ms).`;
+      ? tr('timingOk', `Double-tap registered: ${gap} ms between taps.`, { gap })
+      : tr('timingMiss', `Too slow: ${gap} ms between taps (limit ${limit} ms).`, { gap, limit });
   }
 
   // ---- Saving.
@@ -100,9 +103,9 @@
       for (const key of Object.keys(edits)) {
         if (pending[key] === edits[key]) delete pending[key];
       }
-      say('Saved');
+      say(tr('saved', 'Saved'));
     } catch (_) {
-      say('Couldn’t save. Try again.', true);
+      say(tr('saveFailed', 'Couldn’t save. Try again.'), true);
     } finally {
       saving = false;
       if (saveAgain) { saveAgain = false; save(); }
@@ -117,9 +120,9 @@
   async function savePosition(position) {
     try {
       await api.storage.local.set({ [STORAGE.position]: position });
-      say('Saved');
+      say(tr('saved', 'Saved'));
     } catch (_) {
-      say('Couldn’t save. Try again.', true);
+      say(tr('saveFailed', 'Couldn’t save. Try again.'), true);
     }
   }
 
@@ -179,9 +182,9 @@
     if (!ready) return;
     try {
       await api.storage.local.remove(STORAGE.position); // the preview ball glides back via onChanged
-      say('Position reset');
+      say(tr('resetDone', 'Position reset'));
     } catch (_) {
-      say('Couldn’t reset. Try again.', true);
+      say(tr('resetFailed', 'Couldn’t reset. Try again.'), true);
     }
   });
 

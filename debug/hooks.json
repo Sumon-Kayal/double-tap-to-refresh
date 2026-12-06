@@ -103,26 +103,26 @@
       "const byId = (id) => document.getElementById(id);\n  globalThis.DTRDebug.record('options.started');"
     ],
     [
-      "if (!canVibrate) byId('haptics-help').textContent = 'This browser can’t vibrate.';",
-      "if (!canVibrate) {\n    globalThis.DTRDebug.record('options.vibration-unavailable');\n    byId('haptics-help').textContent = 'This browser can’t vibrate.';\n  }"
+      "if (!canVibrate) byId('haptics-help').textContent = tr('vibrationUnavailable', 'This browser can’t vibrate.');",
+      "if (!canVibrate) {\n    globalThis.DTRDebug.record('options.vibration-unavailable');\n    byId('haptics-help').textContent = tr('vibrationUnavailable', 'This browser can’t vibrate.');\n  }"
     ],
     [
       "function showTiming({ gap, limit, ok }) {",
       "function showTiming({ gap, limit, ok }) {\n    globalThis.DTRDebug.record(ok ? 'options.timing-ok' : 'options.timing-missed');"
     ],
     [
-      "      say('Saved');",
-      "      globalThis.DTRDebug.record('options.saved');\n      say('Saved');",
+      "      say(tr('saved', 'Saved'));",
+      "      globalThis.DTRDebug.record('options.saved');\n      say(tr('saved', 'Saved'));",
       2
     ],
     [
-      "      say('Couldn’t save. Try again.', true);",
-      "      globalThis.DTRDebug.record('options.save-failed');\n      say('Couldn’t save. Try again.', true);",
+      "      say(tr('saveFailed', 'Couldn’t save. Try again.'), true);",
+      "      globalThis.DTRDebug.record('options.save-failed');\n      say(tr('saveFailed', 'Couldn’t save. Try again.'), true);",
       2
     ],
     [
-      "say('Position reset');",
-      "globalThis.DTRDebug.record('options.position-reset');\n      say('Position reset');"
+      "say(tr('resetDone', 'Position reset'));",
+      "globalThis.DTRDebug.record('options.position-reset');\n      say(tr('resetDone', 'Position reset'));"
     ],
     [
       "settings = sanitizeSettings();\n    pending = { ...settings };",

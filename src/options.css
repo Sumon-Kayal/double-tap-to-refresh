@@ -357,6 +357,15 @@ input[role="switch"]:checked::after {
   translate: 20px 0;
 }
 
+/* Mirror the switch thumb for right-to-left settings pages. */
+[dir="rtl"] input[role="switch"]::after {
+  left: auto;
+  right: 3px;
+}
+[dir="rtl"] input[role="switch"]:checked::after {
+  translate: -20px 0;
+}
+
 input[role="switch"]:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 3px;

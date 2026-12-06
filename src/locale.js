@@ -161,7 +161,7 @@
     "ريفريش ڪرڻ لاءِ ٻه ڀيرا ٽيپ ڪريو"
   ]
 };
-  const aliases = Object.freeze({ iw: 'he', in: 'id', od: 'or', pa: 'pa-Guru', ks: 'ks-Arab', sd: 'sd-Arab', mni: 'mni-Beng', sat: 'sat-Latn' });
+  const aliases = Object.freeze({ in: 'id', od: 'or', pa: 'pa-Guru', ks: 'ks-Arab', sd: 'sd-Arab', mni: 'mni-Beng', sat: 'sat-Latn' });
   const available = new Map(Object.keys(labels).map(tag => [tag.toLowerCase(), tag]));
   function resolve(language) {
     const tag = String(language || '').replace(/_/g, '-').toLowerCase();

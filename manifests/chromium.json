@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Double Tap to Refresh",
-  "version": "0.1.2",
-  "version_name": "0.1.2-beta",
+  "version": "0.1.3",
+  "version_name": "0.1.3-beta",
   "description": "A floating, draggable refresh button. Double-tap it to reload the page.",
   "minimum_chrome_version": "152",
   "icons": {
@@ -17,7 +17,7 @@
   "content_scripts": [
     {
       "matches": ["http://*/*", "https://*/*"],
-      "js": ["shared.js", "content.js"],
+      "js": ["locale.js", "shared.js", "content.js"],
       "run_at": "document_idle"
     }
   ],
