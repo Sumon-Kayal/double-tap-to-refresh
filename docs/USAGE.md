@@ -25,10 +25,10 @@ For a visual walkthrough of the floating refresh button on Wikipedia, the browse
 
 | Setting | Range | Default |
 |---|---|---|
-| Transparency (of the ball's background; the arrow stays solid) | 0–85 % | 35 % |
-| Size | 32–72 px | 44 px |
+| Transparency (of the ball's background; the arrow stays solid) | 0–85 % | 85 % |
+| Size | 32–72 px | 32 px |
 | Double-tap timing (time allowed between the first tap's release and the second tap's press) | 200–600 ms | 350 ms |
-| Look | Dark / Light / Glass | Dark |
+| Look | Dark / Light / Glass | Glass |
 | Vibration | On / Off (when supported) | On |
 | Dock to the edge | On / Off | Off |
 
@@ -42,7 +42,7 @@ For a visual walkthrough of the floating refresh button on Wikipedia, the browse
 **Reset controls**
 
 - *Reset position* returns the ball to its starting spot (right edge, 70 % down).
-- *Restore defaults* resets all six settings without clearing the saved position.
+- *Restore defaults* resets all six settings without clearing the saved position. Existing saved settings remain in effect until you change or reset them.
 
 ## Language
 

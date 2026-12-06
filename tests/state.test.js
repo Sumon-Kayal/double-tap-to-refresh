@@ -79,7 +79,7 @@ test('a swipe on a non-draggable ball applies deferred position and layout witho
   h.window.visualViewport.emit('resize');
   assert.equal(h.face.style.translate, initial);
   h.pointer('pointermove', { clientX: 300, timeStamp: 1450 });
-  const p = h.context.DTR.toPixels(position, 200, 400, 44);
+  const p = h.context.DTR.toPixels(position, 200, 400, h.context.DTR.DEFAULTS.size);
   assert.equal(h.face.style.translate, `${100 + p.left}px ${200 + p.top}px`);
   assert.equal(h.moves.length, 0);
 });
@@ -91,7 +91,8 @@ test('latest deferred position, including a reset, applies after a stationary ho
   h.ball.update({ position: { x: 0.5, y: 0.5 } });
   h.ball.update({ position: undefined });
   h.pointer('pointerup', { timeStamp: 1500 });
-  assert.equal(h.face.style.translate, '340px 557.5999999999999px');
+  const p = h.context.DTR.toPixels(h.context.DTR.DEFAULT_POSITION, h.window.visualViewport.width, h.window.visualViewport.height, h.context.DTR.DEFAULTS.size);
+  assert.equal(h.face.style.translate, `${p.left}px ${p.top}px`);
   assert.equal(h.moves.length, 0);
 });
 
@@ -101,7 +102,7 @@ test('visual viewport pan/resize deferred during a hold applies on cancellation'
   Object.assign(h.window.visualViewport, { width: 200, height: 400, offsetLeft: 100, offsetTop: 200 });
   h.window.visualViewport.emit('resize');
   h.pointer('pointercancel');
-  const p = h.context.DTR.toPixels(h.context.DTR.DEFAULT_POSITION, 200, 400, 44);
+  const p = h.context.DTR.toPixels(h.context.DTR.DEFAULT_POSITION, 200, 400, h.context.DTR.DEFAULTS.size);
   assert.equal(h.face.style.translate, `${100 + p.left}px ${200 + p.top}px`);
   assert.equal(h.moves.length, 0);
 });
@@ -209,7 +210,7 @@ test('a moved drag overrides deferred positions and stores visual viewport ratio
   h.ball.update({ position: undefined });
   const [left, top] = h.face.style.translate.match(/[\d.]+/g).map(Number);
   h.pointer('pointerup', { pointerType: 'mouse', timeStamp: 1500 });
-  const expected = h.context.DTR.toRatios(left - 100, top - 200, 200, 400, 44);
+  const expected = h.context.DTR.toRatios(left - 100, top - 200, 200, 400, h.context.DTR.DEFAULTS.size);
   assert.equal(h.moves.length, 1);
   assert.equal(h.moves[0].x, expected.x); assert.equal(h.moves[0].y, expected.y);
 });
@@ -279,14 +280,14 @@ function optionsFixture(initial = {}, { vibrate = true } = {}) {
 test('options save the look and the two switches without losing the other stored settings', async () => {
   const o = optionsFixture({ size: 60, extra: true });
   await o.load();
-  assert.equal(o.looks.find((r) => r.checked).value, 'dark'); // the defaults are shown
+  assert.equal(o.looks.find((r) => r.checked).value, 'glass'); // the defaults are shown
   assert.equal(o.elements.haptics.checked, true);
   assert.equal(o.elements.dock.checked, false);
 
-  o.looks[2].checked = true; o.looks[2].emit('change'); await flush();
-  assert.deepEqual(o.writes.at(-1), { size: 60, extra: true, look: 'glass' });
+  o.looks[0].checked = true; o.looks[0].emit('change'); await flush();
+  assert.deepEqual(o.writes.at(-1), { size: 60, extra: true, look: 'dark' });
   o.elements.dock.checked = true; o.elements.dock.emit('change'); await flush();
-  assert.deepEqual(o.writes.at(-1), { size: 60, extra: true, look: 'glass', dock: true });
+  assert.deepEqual(o.writes.at(-1), { size: 60, extra: true, look: 'dark', dock: true });
 });
 
 test('options turn the vibration switch off and say why when the browser cannot vibrate', async () => {
@@ -352,7 +353,7 @@ test('language menu saves a local override, updates the preview and returns to b
   failWrite = false;
   // Restoring ball defaults must not make the interface unreadable by changing its language.
   h.elements['reset-defaults'].emit('click'); await flush();
-  assert.equal(stored.settings.size, 44);
+  assert.deepEqual(JSON.parse(JSON.stringify(stored.settings)), { transparency: 0.85, size: 32, doubleTapMs: 350, look: 'glass', haptics: true, dock: false });
   assert.equal(stored.language, 'ar');
   assert.equal(menu.value, 'ar');
   assert.equal(h.document.documentElement.dir, 'rtl');

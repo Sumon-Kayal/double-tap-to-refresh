@@ -39,7 +39,7 @@ I follow four design principles:
 
 - Display a floating refresh button above webpage content.
 - Keep it accessible while navigating the webpage.
-- Use a compact, circular design (44 px by default).
+- Use a compact, circular design (32 px by default).
 - Provide a recognizable refresh icon.
 - Maintain appropriate visual contrast against different webpage backgrounds: the icon is white with a soft dark halo, and the ball has a hairline light ring and a shadow, so it stays visible on light and dark pages and at high transparency.
 
@@ -65,7 +65,7 @@ I follow four design principles:
 
 - Provide a transparency adjustment setting.
 - Allow users to make the floating control less intrusive.
-- Apply transparency consistently to the control's background (0–85 %, default 35 %). The upper limit keeps the control findable.
+- Apply transparency consistently to the control's background (0–85 %, default 85 %). The upper limit keeps the control findable.
 - Preserve icon visibility and usability: the icon is never made transparent.
 
 ### 3.5 Persistent Preferences
@@ -96,7 +96,7 @@ The interface language is a separate local preference: Follow browser by default
 ### Floating Button
 
 - Shape: Circular.
-- Appearance: Minimalist. Dark (default), Light and Glass looks, with the refresh arrow and a hairline ring. Glass uses backdrop blur where supported and a tint otherwise.
+- Appearance: Minimalist. Dark, Light and Glass (default) looks, with the refresh arrow and a hairline ring. Glass uses backdrop blur where supported and a tint otherwise.
 - Icon: Refresh/reload symbol (a circular arrow).
 - Position: User-controlled. Default: right edge, 70 % down.
 - Layering: Above ordinary webpage content (highest z-index) and hidden when printing.
@@ -224,9 +224,12 @@ Its central idea is simple:
 
 | Setting | Default | Range |
 |---|---|---|
-| Transparency | 35 % | 0–85 % |
-| Size | 44 px | 32–72 px |
+| Transparency | 85 % | 0–85 % |
+| Size | 32 px | 32–72 px |
 | Double-tap timing | 350 ms | 200–600 ms |
+| Look | Glass | Dark / Light / Glass |
+| Vibration | On | On / Off (when supported) |
+| Edge docking | Off | On / Off |
 | Hold before drag | 380 ms | fixed |
 | Movement tolerance | 10 px | fixed |
 | Gap to viewport edge | 6 px | fixed |

@@ -143,7 +143,7 @@ here once I've confirmed them on a device:
 - [ ] Verify transparency, size, double-tap timing and Dark/Light/Glass appearance settings.
 - [ ] Verify the interactive settings preview and optional vibration where supported.
 - [ ] Verify edge docking, auto-hide and waking the ball.
-- [ ] Verify settings persistence and restore defaults.
+- [ ] Verify settings persistence and restore defaults (Glass, 32 px, 85% transparency, 350 ms, vibration on, docking off); confirm that existing saved preferences and the separate position/language remain intact until explicitly changed.
 - [ ] Confirm the browser menu shows `Double Tap to Refresh` without the settings suffix, and opens the options page.
 - [ ] Expand the short license notice and open the complete bundled GPLv3 license offline.
 

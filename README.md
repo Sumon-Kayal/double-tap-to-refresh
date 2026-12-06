@@ -85,7 +85,7 @@ The [0.1.1-beta testing release](https://github.com/Sumon-Kayal/double-tap-to-re
 
 - **Quick refresh:** double-tap with a finger, pen or mouse; a single pointer tap only shows a countdown ring.
 - **Movable control:** drag the ball to a convenient position, which is remembered across reloads, rotation and window resizing.
-- **Personalized appearance:** adjust size, transparency and Dark, Light or Glass styling.
+- **Personalized appearance:** adjust size, transparency and Dark, Light or Glass styling. The 0.1.3 defaults are Glass, 32 px and 85% transparency, with 350 ms double-tap timing.
 - **Interactive settings:** try gestures in a draggable live preview without refreshing the settings page.
 - **Optional docking and vibration:** tuck the ball against the edge and receive tactile feedback on supported devices.
 - **Keyboard access:** focus the ball with Tab and activate it with Enter or Space.

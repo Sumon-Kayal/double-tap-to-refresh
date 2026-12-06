@@ -104,7 +104,7 @@ function check(name, ok, detail = '') {
 
   const isBallAt = (x, y) => page.evaluate(([px, py]) => document.elementFromPoint(px, py) === document.documentElement.lastElementChild
     && document.documentElement.lastElementChild.tagName === 'DIV', [x, y]);
-  const centerOf = (pos, vw = VW, vh = VH, size = 44) => {
+  const centerOf = (pos, vw = VW, vh = VH, size = DTR.DEFAULTS.size) => {
     const p = DTR.toPixels(pos, vw, vh, size);
     return { x: p.left + size / 2, y: p.top + size / 2 };
   };
@@ -222,7 +222,7 @@ function check(name, ok, detail = '') {
   // ---- settings applied live from storage (what the options page does)
   await storageClear();
   await load('/page');
-  const probeX = home.x - 28; // 28 px left of centre: outside a 44 px ball (r = 22), inside a 64 px ball (r = 32)
+  const probeX = home.x - 28; // 28 px left of centre: outside a 32 px ball (r = 16), inside a 64 px ball (r = 32)
   check('default size: a point 28 px from the centre is not on the ball', !(await isBallAt(probeX, home.y)));
   await storageSet({ settings: { transparency: 0.8, size: 64, doubleTapMs: 500 } });
   await sleep(400);
@@ -282,7 +282,7 @@ function check(name, ok, detail = '') {
   await opts.goto(`chrome-extension://${extId}/options.html`);
   await sleep(500);
   const labels = await opts.evaluate(() => ['transparency-out', 'size-out', 'doubleTapMs-out'].map((id) => document.getElementById(id).textContent));
-  check('options: sliders show the defaults', JSON.stringify(labels) === JSON.stringify(['35%', '44 px', '350 ms']), labels.join(' | '));
+  check('options: sliders show the defaults', JSON.stringify(labels) === JSON.stringify(['85%', '32 px', '350 ms']), labels.join(' | '));
   const previewHasBall = await opts.evaluate(() => document.getElementById('stage').children.length === 2);
   check('options: preview ball is mounted', previewHasBall);
   await opts.screenshot({ path: path.join(SHOTS, 'options-light.png'), fullPage: true });
@@ -312,11 +312,11 @@ function check(name, ok, detail = '') {
   await opts.click('#reset-defaults');
   await sleep(500);
   const restored = (await storageGet()).settings;
-  check('options: "Restore defaults" writes the default settings', restored && restored.transparency === 0.35 && restored.size === 44 && restored.doubleTapMs === 350, JSON.stringify(restored));
+  check('options: "Restore defaults" writes the default settings', restored && restored.transparency === 0.85 && restored.size === 32 && restored.doubleTapMs === 350 && restored.look === 'glass' && restored.haptics === true && restored.dock === false, JSON.stringify(restored));
 
   // preview double-tap: the preview ball responds without leaving the page
   await opts.evaluate(() => { globalThis.__previewDocument = true; });
-  const box = await opts.evaluate(() => { const stage = document.getElementById('stage'); const r = stage.getBoundingClientRect(); const p = DTR.toPixels(DTR.DEFAULT_POSITION, stage.clientWidth, stage.clientHeight, 44); return { x: r.x + stage.clientLeft + p.left + 22, y: r.y + stage.clientTop + p.top + 22 }; });
+  const box = await opts.evaluate(() => { const stage = document.getElementById('stage'); const r = stage.getBoundingClientRect(); const size = DTR.DEFAULTS.size; const p = DTR.toPixels(DTR.DEFAULT_POSITION, stage.clientWidth, stage.clientHeight, size); return { x: r.x + stage.clientLeft + p.left + size / 2, y: r.y + stage.clientTop + p.top + size / 2 }; });
   const optsCdp = await context.newCDPSession(opts);
   const t2 = (type, x, y) => optsCdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
   await t2('touchStart', box.x, box.y); await sleep(40); await t2('touchEnd'); await sleep(90);
