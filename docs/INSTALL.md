@@ -8,7 +8,8 @@ Choose the package for your browser, then follow the matching installation instr
 
 | Browser | Package | Installation |
 |---|---|---|
-| Chromium desktop or compatible Android fork | ZIP | [Extract and load unpacked](#chromium) |
+| Chromium desktop or compatible Android fork | `chromium.zip` (unsigned, normal) | [Extract and load unpacked](#chromium) |
+| Chromium debug (desktop or compatible Android fork) | `chromium-debug.zip` (unsigned, diagnostic) | [Extract separately and load unpacked](#chromium) |
 | Firefox desktop | XPI | [Extract for temporary testing, or install a signed XPI](#firefox-desktop) |
 | Firefox for Android | XPI | [Signed, temporary or fork-specific installation](#firefox-for-android) |
 
@@ -65,6 +66,8 @@ These are development builds, not store releases. The downloads badge counts Git
 Chromium packages are unsigned ZIPs intended to be extracted and loaded unpacked. Firefox Release and Beta require a Mozilla-signed XPI; some Android forks permit unsigned local installation.
 
 ### Chromium
+
+Choose `chromium.zip` for normal use or `chromium-debug.zip` for diagnostic testing. Both are unsigned ZIPs: extract the selected package into its own directory and load it unpacked. Disable or remove the normal installation before testing the debug variant to avoid duplicate refresh controls. See [Debug builds](../debug/README.md) for diagnostic features and limitations.
 
 Open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick the `chromium/` folder
 (or the folder you get by unzipping the `.zip` from `dist/`).
