@@ -37,7 +37,7 @@
 I built Double Tap to Refresh to make refreshing webpages easier, especially on Android. Inspired by MIUI Quick Ball, it puts a movable refresh control within easy reach.
 
 > [!NOTE]
-> **Development snapshot: 0.1.2-beta (Firefox 0.1.2).** I am preparing the first public Mozilla Add-ons (AMO) listing. The automated listed-release pipeline is implemented, but public approval and a successful end-to-end release of this revision are not yet recorded. See [testing results](docs/TESTING.md) and [release automation](docs/RELEASES.md).
+> **Current version: 0.1.2-beta (Firefox 0.1.2) — pending official Mozilla Add-ons (AMO) approval.** I am awaiting Mozilla's review of the first public listing. The add-on is not yet confirmed as approved or publicly available on AMO; GitHub release asset publication is tracked separately. See [testing results](docs/TESTING.md) and [release automation](docs/RELEASES.md).
 
 | Property | Value |
 |---|---|
@@ -49,7 +49,7 @@ I built Double Tap to Refresh to make refreshing webpages easier, especially on 
 
 ## 0.1.2-beta highlights
 
-This planned release improves distribution and testing without changing the production refresh behavior or permissions:
+This release improves distribution and testing without changing the production refresh behavior or permissions:
 
 - Automatic listed AMO submission and recovery, with stricter signed-package integrity checks.
 - Four local unsigned build variants, including separate diagnostic packages with a bounded exportable local log.
@@ -76,7 +76,7 @@ For browser compatibility testing, Test release includes separate unsigned debug
 
 On 5 December 2026 (IST), I reported successful functionality tests on ten Android browsers using their latest installed versions: Waterfox, Cromite, Fennec F-Droid, Iceraven, Vivaldi, Titanium, Firefox, Edge Canary, Lemur Browser and Firefox Nightly. Opera was excluded. See the [compatibility matrix and test scope](docs/TESTING.md#android-browser-testing). The current development revision and debug variants still require package-specific verification.
 
-The [0.1.1-beta testing release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.1-beta) is available with three manually uploaded packages, including the Mozilla-signed unlisted XPI. The seven-asset 0.1.2-beta release remains planned.
+The [0.1.1-beta testing release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.1-beta) is available with three manually uploaded packages, including the Mozilla-signed unlisted XPI. The current 0.1.2-beta version is pending official Mozilla AMO approval; completion of the seven-asset GitHub release is tracked separately.
 
 ## Features
 
