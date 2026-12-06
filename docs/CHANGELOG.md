@@ -8,6 +8,8 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+- **7 December 2026 (IST):** Hardened release workflows to reject drafts at build and publication, require recognized signature files before publishing signed Firefox, and reject incompatible tagged verification helpers. Clarified signed test installation, specification, workflow summaries and credential prompts. Added static regression checks; full hosted testing and live signing remain pending.
+
 - **7 December 2026 (IST):** Added the manual AMO unlisted test workflow for Firefox. It derives a separate test identity and run-specific version without modifying the production source, checks and lints the package, signs or resumes an unlisted Mozilla submission, and retains the signed XPI as an Actions artifact for three days. No release tag or GitHub Release upload is required. Updated workflow regression coverage and documentation; live signing is unverified.
 
 - **7 December 2026 (IST):** On `0.1.3-dev`, fixed startup and back/forward-cache storage races by preserving newer per-key changes and ignoring superseded reads (`2428872`). Added a regression test, synchronized debug hooks and reduced injected JavaScript to 44,751 bytes. Four mocked scenarios passed; the full suite and browser/package verification remain pending. Verified all 26 native extension names against the custom catalog. Corrected local archive naming, added a signature-file classification regression test, and clarified platform build, checkout and export instructions; fresh package verification remains pending.

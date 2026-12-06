@@ -157,6 +157,7 @@ test('AMO rejects tags with missing or different signing helpers before building
   fs.mkdirSync(path.join(root, 'scripts'));
   const helper = path.join(root, 'scripts/resume-firefox-signing.py');
   const integrity = path.join(root, 'scripts/package_integrity.py');
+  const verifier = path.join(root, 'scripts/verify-package.py');
   const commit = (tag) => {
     git('add', '.');
     git('commit', '-qm', tag);
@@ -169,12 +170,16 @@ test('AMO rejects tags with missing or different signing helpers before building
   fs.writeFileSync(integrity, 'old integrity helper');
   commit('different-integrity');
   fs.writeFileSync(integrity, 'current integrity helper');
+  commit('missing-verifier');
+  fs.writeFileSync(verifier, 'legacy verifier');
+  commit('different-verifier');
+  fs.writeFileSync(verifier, 'current verifier with archive-name');
   commit('compatible');
   fs.writeFileSync(path.join(root, 'README.md'), 'unrelated change');
   commit('current');
   const sha = git('rev-parse', 'HEAD');
   const out = path.join(root, 'output');
-  for (const [tag, allowed] of [['legacy', false], ['missing-integrity', false], ['different-integrity', false], ['compatible', true], ['current', true]]) {
+  for (const [tag, allowed] of [['legacy', false], ['missing-integrity', false], ['different-integrity', false], ['missing-verifier', false], ['different-verifier', false], ['compatible', true], ['current', true]]) {
     git('checkout', '-q', '--detach', tag);
     fs.writeFileSync(out, '');
     const result = spawnSync('bash', ['-c', script], {
@@ -288,7 +293,9 @@ test('Firefox checks the downloaded unsigned payload before using signing secret
   assert.ok(sign.indexOf(verify) > sign.indexOf('Download the built extension directory'));
   assert.ok(sign.indexOf(verify) < sign.indexOf('Sign with Mozilla'));
   for (const name of NAMES) {
-    assert.match(text(name), /Verified extension payloads, including the bundled full GPLv3 license, against committed source\./);
+    assert.match(text(name), name === UNLISTED
+      ? /Verified extension payloads, including the bundled full GPLv3 license, against the isolated source derived from the committed revision\./
+      : /Verified extension payloads, including the bundled full GPLv3 license, against committed source\./);
   }
 });
 
@@ -317,7 +324,8 @@ test('unsigned Release and AMO publish disjoint assets from the selected tag', (
   assert.ok(unsigned.includes('cp dist/debug/double-tap-to-refresh-firefox-debug.xpi dist/firefox-debug.xpi'));
   assert.ok(amo.includes('bash scripts/build.sh firefox'));
   assert.ok(amo.includes('python3 scripts/verify-package.py firefox . firefox --unsigned'));
-  assert.ok(amo.includes('python3 scripts/verify-package.py firefox . dist/firefox-signed.xpi'));
+  assert.ok(amo.includes('python3 scripts/verify-package.py firefox . dist/firefox-signed.xpi --archive-name'));
+  assert.ok(amo.includes('test "$name" = firefox-signed.xpi'));
   assert.doesNotMatch(amo, /debug\/build\.py|dist\/debug|chromium-debug\.zip|firefox-debug\.xpi|Release-Unsigned-Files/);
   const publishAMO = amo.split(/^  publish:$/m)[1];
   assert.match(publishAMO, /needs:\n      - build\n      - sign/);
@@ -345,4 +353,16 @@ test('unlisted AMO test uses the same manual trigger, isolated identity and arti
   assert.match(workflow, /test "\$name" = firefox-signed\.xpi/);
   assert.match(workflow, /path: dist\/amo-unlisted-test\.xpi\n          archive: false\n          retention-days: 3/);
   assert.equal((workflow.match(/actions\/upload-artifact@/g) || []).length, 1);
+});
+
+test('release workflows reject drafts before building and before publication', () => {
+  for (const name of ['release.yml', AMO]) {
+    const workflow = text(name);
+    const guard = 'if ! draft=$(gh release view "$TAG" --repo "$REPO" --json isDraft --jq .isDraft) || [ "$draft" != false ]; then';
+    const [build, publish] = workflow.split(/^  publish:$/m);
+    assert.equal(build.split(guard).length - 1, 1);
+    assert.equal(publish.split(guard).length - 1, 1);
+    assert.ok(build.indexOf(guard) < build.indexOf('Set up Node.js'));
+    assert.ok(publish.indexOf(guard) < publish.indexOf('gh release upload'));
+  }
 });

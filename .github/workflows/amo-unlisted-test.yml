@@ -65,7 +65,7 @@ jobs:
           python3 scripts/verify-package.py firefox . firefox --unsigned
           {
             echo '### AMO unlisted test'
-            echo 'Verified extension payloads, including the bundled full GPLv3 license, against committed source.'
+            echo 'Verified extension payloads, including the bundled full GPLv3 license, against the isolated source derived from the committed revision.'
             echo 'Only the isolated manifest identity, version and native extension name were derived for testing.'
             echo "Source commit: $GITHUB_SHA"
             python3 -c 'import json; m=json.load(open("firefox/manifest.json")); print("Test ID:", m["browser_specific_settings"]["gecko"]["id"]); print("Test version:", m["version"])'

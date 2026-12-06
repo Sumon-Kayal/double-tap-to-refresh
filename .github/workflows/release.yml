@@ -44,8 +44,8 @@ jobs:
             echo "::error::Enter a valid release tag."
             exit 1
           fi
-          if ! gh release view "$TAG" --repo "$REPO" > /dev/null 2>&1; then
-            echo "::error::Create the GitHub Release for this tag first."
+          if ! draft=$(gh release view "$TAG" --repo "$REPO" --json isDraft --jq .isDraft) || [ "$draft" != false ]; then
+            echo "::error::Create a published, non-draft GitHub Release for this tag first."
             exit 1
           fi
           { echo "tag=$TAG"; echo "ref=refs/tags/$TAG"; } >> "$GITHUB_OUTPUT"
@@ -165,7 +165,10 @@ jobs:
           for file in "${files[@]}"; do
             test -s "$file"
           done
-          gh release view "$TAG" --repo "$REPO" > /dev/null
+          if ! draft=$(gh release view "$TAG" --repo "$REPO" --json isDraft --jq .isDraft) || [ "$draft" != false ]; then
+            echo "::error::The release is missing or is now a draft. Refusing to upload."
+            exit 1
+          fi
           gh release upload "$TAG" "${files[@]}" --repo "$REPO" --clobber
           {
             echo '### Published release assets'
