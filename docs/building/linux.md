@@ -6,6 +6,8 @@ installation commands on a fresh install of each distribution, so tell me if a p
 Pick your distribution, install the tools, then go to [Build and test](#build-and-test). `bash`, GNU `tar`, `gzip`, `find`,
 `sed` and the other basics are already installed on all of them.
 
+For Ubuntu, Debian and Linux Mint, the optional [tracked dependency installation and cleanup](../BUILDING.md#tracked-dependency-installation-and-cleanup) mode records missing packages installed by the build and supports safe cleanup. The following manual installation commands remain available.
+
 ## Ubuntu
 
 ```sh

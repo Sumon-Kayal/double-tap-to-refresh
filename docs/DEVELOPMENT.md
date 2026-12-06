@@ -31,7 +31,7 @@ including platform-specific setup, source archives, signing and troubleshooting.
 src/                the extension's code, shared by both browsers (edit here; locale.js and locales.js for translations)
                     _locales/ holds native browser name catalogs; keep names aligned with locales.js
 manifests/          chromium.json and firefox.json (browser-specific manifest configuration)
-scripts/            build.sh, make-archive.sh, lib.sh (shared helpers), verify-package.py, package_integrity.py, resume-firefox-signing.py, make-icons.py
+scripts/            build.sh, build-deps.sh, cleanup.sh, make-archive.sh, lib.sh (shared helpers), verify-package.py, package_integrity.py, resume-firefox-signing.py, make-icons.py
 tests/              node --test (needs no npm packages, python3 for packaging and signing tests)
                     tests/e2e/run.js is the optional browser test (needs Playwright)
 .github/workflows/  test release.yml, release.yml, push_mozilla_AMO.yml, amo-unlisted-test.yml (manual runs only)

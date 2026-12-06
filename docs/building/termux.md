@@ -6,6 +6,8 @@ Termux has the GNU `touch`, `tar` and `bash` the scripts want, so no extra setup
 
 ## 1. Install the tools
 
+To track packages installed specifically for this project, install only Git first if needed to clone, then use the optional [tracked dependency installation and cleanup](../BUILDING.md#tracked-dependency-installation-and-cleanup) mode instead of the manual package-install command below. Packages installed before the tracked build are preserved.
+
 Use the Termux build from F-Droid or GitHub, and run:
 
 ```sh

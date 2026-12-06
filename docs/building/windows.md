@@ -19,6 +19,8 @@ Restart if Windows asks, then open **Ubuntu** from the Start menu and create a u
 
 ## 2. Install the tools and build
 
+For optional package tracking and cleanup inside Ubuntu WSL, see [tracked dependency installation and cleanup](../BUILDING.md#tracked-dependency-installation-and-cleanup).
+
 Inside the Ubuntu window, follow the [Ubuntu section of the Linux guide](linux.md#ubuntu) and then
 [Build and test](linux.md#build-and-test). In short:
 

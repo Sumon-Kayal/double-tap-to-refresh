@@ -8,6 +8,8 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+- **7 December 2026 (IST):** Added opt-in APT build dependency tracking for Termux and Debian-based systems, with an installed-package snapshot, actual new-package ledger and explicit preview/apply cleanup. Ordinary and CI builds remain unchanged; no autoremove or purge. Mocked regression coverage added; real package-manager execution remains unverified.
+
 - **7 December 2026 (IST):** Hardened release workflows to reject drafts at build and publication, require recognized signature files before publishing signed Firefox, and reject incompatible tagged verification helpers. Clarified signed test installation, specification, workflow summaries and credential prompts. Added static regression checks; full hosted testing and live signing remain pending.
 
 - **7 December 2026 (IST):** Added the manual AMO unlisted test workflow for Firefox. It derives a separate test identity and run-specific version without modifying the production source, checks and lints the package, signs or resumes an unlisted Mozilla submission, and retains the signed XPI as an Actions artifact for three days. No release tag or GitHub Release upload is required. Updated workflow regression coverage and documentation; live signing is unverified.

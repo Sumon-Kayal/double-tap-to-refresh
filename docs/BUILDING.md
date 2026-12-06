@@ -61,6 +61,22 @@ Run the scripts with `bash`: a fresh clone may not have the executable bit set, 
 `Built firefox 0.1.3 (version 0.1.3): firefox/ and dist/double-tap-to-refresh-firefox-0.1.3.xpi (… bytes)`.
 Build one browser with `bash scripts/build.sh chromium` or `bash scripts/build.sh firefox`.
 
+## Tracked dependency installation and cleanup
+
+The default build never installs or removes system packages. On Termux and Debian-based Linux (including Ubuntu, Debian, Linux Mint and Ubuntu under WSL), I optionally use APT to install missing build and test tools while preserving a local package ledger. Run this before installing build tools manually if you want the new packages tracked. Bash, APT, dpkg-query and the basic system utilities must already work; Git is needed to clone the repository.
+
+```sh
+bash scripts/build.sh all --with-debug --install-deps
+node --test
+bash scripts/cleanup.sh
+# Review the preview and then explicitly request removal:
+bash scripts/cleanup.sh --apply
+```
+
+Append `--install-deps` after the browser/mode arguments. It installs missing Git, zip, unzip, Node.js, Python and standard GNU build utilities using APT, with its normal interactive confirmation. Update package indexes beforehand if necessary; it never runs a system upgrade. The private, Git-ignored `.build-deps/` directory records the full pre-build installed-package snapshot, already-installed required packages, the simulated installation plan and the actual new packages and versions (including dependencies). A later ordinary build leaves that ledger intact. An active ledger must be cleaned before starting another tracked installation; completed ledgers are retained in ignored history directories when starting the next session.
+
+Cleanup previews by default. It only considers packages installed during the recorded transaction, still at the recorded versions, and absent from the original package snapshot. It refuses a removal plan that changes any additional package, and uses neither autoremove nor purge. APT still asks for confirmation. If every build dependency was newly installed and nothing else needs it, all recorded new packages can be removed. Pre-existing packages, changed-version packages and unrelated packages are kept. Generated extension files are not deleted. Do not install/remove packages in another terminal during the tracked transaction or cleanup. An interrupted installation without a completed ledger requires manual review; cleanup refuses to guess. Keep the ledger on the same device and user account. macOS, Fedora, Arch and openSUSE retain their manual installation instructions; CI never uses this mode.
+
 ## Local build options
 
 | Command | Output |
