@@ -66,10 +66,11 @@ Download a package from [GitHub Releases][Releases-url] or [development builds][
 |---|---|---|
 | Chromium | `chromium.zip` (unsigned, normal build) | [Extract and load unpacked](docs/INSTALL.md#chromium) |
 | Chromium debug | `chromium-debug.zip` (unsigned, diagnostic build) | [Extract separately and load unpacked](docs/INSTALL.md#chromium) |
-| Firefox desktop | `firefox-signed.xpi` (preferred) or `firefox-unsigned.xpi` (development) | [Temporary or signed installation](docs/INSTALL.md#firefox-desktop) |
-| Firefox for Android | `firefox-signed.xpi` (preferred) or `firefox-unsigned.xpi` (compatible development installations) | [Android installation](docs/INSTALL.md#firefox-for-android) |
+| Firefox | `firefox-unsigned.xpi` (unsigned, normal build) | [Desktop testing](docs/INSTALL.md#firefox-desktop) / [compatible Android installations](docs/INSTALL.md#firefox-for-android) |
+| Firefox debug | `firefox-debug.xpi` (unsigned, diagnostic build) | [Desktop testing](docs/INSTALL.md#firefox-desktop) / [compatible Android installations](docs/INSTALL.md#firefox-for-android) |
+| Firefox signed | `firefox-signed.xpi` (normal build; pending AMO approval) | [Desktop](docs/INSTALL.md#firefox-desktop) / [Android](docs/INSTALL.md#firefox-for-android) |
 
-These are the unified Release workflow's asset names; earlier releases and test bundles may use different filenames. Official Firefox Release and Beta require a signed XPI for permanent installation. The two source archives are buildable source, not installable extensions. See the [installation guide](docs/INSTALL.md) for details.
+There are five installable packages in total (two Chromium and three Firefox), plus two source archives. Four unsigned packages are planned for initial publication; the signed Firefox package will follow after AMO approval and verification. These are the unified Release workflow's asset names; earlier releases and test bundles may use different filenames. Official Firefox Release and Beta require a signed XPI for permanent installation. The two source archives are buildable source, not installable extensions. See the [installation guide](docs/INSTALL.md) for details.
 
 For browser compatibility testing, Test release includes separate unsigned debug packages with a local exportable event log. The unified Release workflow is configured to publish seven assets: the five normal extension/source assets plus `chromium-debug.zip` and `firefox-debug.xpi` (both unsigned). Build them locally with `bash scripts/build.sh --debug`, or build normal and debug variants together with `bash scripts/build.sh --with-debug`. See [local build options](docs/BUILDING.md#local-build-options) and [Debug builds](debug/README.md). Normal release packages do not include the logger.
 
