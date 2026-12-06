@@ -17,7 +17,7 @@
 | Chromium browser end-to-end suite | Earlier development run; latest revision not rerun |
 | Mozilla lint and signing | 0.1.1 Release retry: lint and unlisted signing succeeded; subsequent signed-payload verification failed |
 | Unified Release workflow | 0.1.1 build job passed; signed payload verification failed and automated publication was skipped; three packages were subsequently published manually |
-| 0.1.2-beta listed workflow and channel safeguards | Implemented with regression coverage; fresh hosted end-to-end result and AMO approval not recorded |
+| 0.1.2-beta listed workflow and channel safeguards | Implemented with regression coverage; official Mozilla AMO approval pending (maintainer-reported, 6 December 2026); fresh hosted end-to-end result not independently verified |
 | Local debug modes and seven-asset Release | Implemented with regression checks for package isolation and reproducibility; full hosted and device verification pending |
 | Iceraven Android screenshots | 0.1.1 menu, settings and license notice visible; one edited version label for documentation only |
 
