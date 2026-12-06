@@ -9,7 +9,8 @@
 | Local regression audit (5 December 2026, `c4823ec`) | 93/93 Node tests passed, 0 failed, 0 skipped; 14/14 Python signing tests passed separately (Python wrapper included in Node count) |
 | Local package integrity and reproducibility | Four unsigned variants reproduced byte-for-byte; 44/44 direct tampering checks passed; five-member Test release bundle reproduced |
 | Documentation and source consistency | 226 local links and anchors checked, zero broken; exact 71-file Git tree audited; all eleven production runtime files unchanged from `main` |
-| Hosted Test release #10 | 85 passed, 0 failed, 0 skipped |
+| Hosted Test release #15 | Passed on the earlier `updateg` commit `1b3cece`; predates native title localization and the new defaults |
+| Local `updateg` regression (6 December 2026, `ebbeeb8`) | 100/101 Node tests passed. One existing build-test assertion looks for `[Debug]` directly in the manifest rather than in the native locale catalog. |
 | Chromium and Firefox unsigned packages | Built and payload-verified |
 | Shared source archive and test bundle | Earlier hosted upload succeeded; latest local bundle reproduced and five members verified |
 | Android browser testing | Maintainer reported 10 of 10 tested Android browsers working on 5 December 2026; Opera excluded |
@@ -24,7 +25,9 @@
 | Staged GitHub pre-release | Planned: verify and upload six unsigned/source assets from `0.1.2-beta`, then verify and add the Mozilla-signed XPI after approval; publication not yet confirmed |
 | Firefox Nightly Android screenshots (6 December 2026) | 0.1.2 floating refresh button on Wikipedia, extension menu, appearance, behavior and license notice visible in five original captures; visual evidence only |
 
-[Hosted CI run #10](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47215362580) tested commit `9732391` on `updated` on 4 December 2026 (IST; 3 December UTC). The 85 tests include the Python signing-test wrapper; do not count its tests again as independent coverage. Both unsigned packages built and the test-release bundle was uploaded. This run predates the documentation reorganization at `616ab0a`; the reorganized documentation and its updated regression tests have not yet been verified by a fresh hosted run. [Run #9](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47205591651) remains recorded in the changelog as an earlier successful run.
+[Hosted Test release #15](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47675002118) passed on `updateg` at `1b3cece`. It covers the Language menu order, but not the later localized browser names or the changed defaults. [Test release #12](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47461911900) passed at the `0.1.2-beta` tagged commit `f2a4a33`; it did not sign or publish packages.
+
+[Hosted CI run #10](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47215362580) tested commit `9732391` on `updated` on 4 December 2026 (IST; 3 December UTC). The 85 tests include the Python signing-test wrapper; do not count its tests again as independent coverage. Both unsigned packages built and the test-release bundle was uploaded. This run predates the documentation reorganization at `616ab0a`; it is retained as historical evidence. [Run #9](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47205591651) remains recorded in the changelog as an earlier successful run.
 
 I used Chrome for Testing 153 with touch emulation in an earlier development run covering single, slow and double taps, hold-and-drag, position persistence, rotation, live settings, strict CSP, keyboard activation, options controls and both reload fallbacks. I haven't rerun the current suite (38 browser checks) against the current development revision.
 
@@ -71,7 +74,7 @@ I downloaded the Mozilla-signed XPI from the unlisted Developer Hub submission a
 
 The release tag points to `7a6e7ae`, the `main` commit at publication. All three uploaded assets and their GitHub-recorded SHA-256 digests were confirmed; independent payload verification of the signed XPI is still outstanding. The GitHub pre-release flag was not set at inspection, although the version is named beta. This manual publication does not establish successful automated signing verification or publication of 0.1.2.
 
-For 0.1.2-beta, I added regression checks for formatting-only manifest differences, semantic changes, malformed/duplicate keys, matching AMO channels and incompatible legacy tag helpers. The updated workflow defaults to listed submission and recovery. [PR #8](https://github.com/Sumon-Kayal/double-tap-to-refresh/pull/8) records the implementation and reported targeted test results; a fresh hosted run, actual signed-payload verification and public approval are still required. The separate local audit above records its exact tested revision; hosted and live signing verification remain pending.
+For 0.1.2-beta, I added regression checks for formatting-only manifest differences, semantic changes, malformed/duplicate keys, matching AMO channels and incompatible legacy tag helpers. The updated workflow defaults to listed submission and recovery. [PR #8](https://github.com/Sumon-Kayal/double-tap-to-refresh/pull/8) records the implementation and reported targeted test results. Test release #12 verified the tagged unsigned build. The later [Release #3](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47462442083) passed build, tests and lint but timed out waiting for Mozilla approval, so signed-payload verification and automated asset publication did not complete. Current approval and GitHub asset publication remain unconfirmed.
 
 ### Android browser testing
 
@@ -143,8 +146,8 @@ here once I've confirmed them on a device:
 - [ ] Verify transparency, size, double-tap timing and Dark/Light/Glass appearance settings.
 - [ ] Verify the interactive settings preview and optional vibration where supported.
 - [ ] Verify edge docking, auto-hide and waking the ball.
-- [ ] Verify settings persistence and restore defaults (Glass, 32 px, 85% transparency, 350 ms, vibration on, docking off); confirm that existing saved preferences and the separate position/language remain intact until explicitly changed.
-- [ ] Confirm the browser menu shows `Double Tap to Refresh` without the settings suffix, and opens the options page.
+- [ ] Confirm the fresh-install defaults (Glass, 32 px, 85% background transparency, 350 ms, vibration on, docking off; Follow browser). Verify an update preserves saved preferences, then use Restore defaults and confirm the six ball settings reset without resetting position or language.
+- [ ] Confirm the browser menu shows the localized name (English: `Double Tap to Refresh`) without a settings suffix and opens the options page.
 - [ ] Expand the short license notice and open the complete bundled GPLv3 license offline.
 
 These checks complement the automated tests; they do not imply coverage of every Android version or browser fork.

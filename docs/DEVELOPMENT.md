@@ -102,6 +102,8 @@ Never edit the generated browser folders by hand; the next build overwrites them
 
 ### Version numbers
 
+Both manifests resolve the extension name and action title through `__MSG_extensionName__`. Keep `src/_locales/*/messages.json` aligned with the in-page names in `src/locales.js`; the browser selects its catalog independently of the settings preference. Debug builds append `[Debug]` in these native catalogs rather than in the manifest placeholder.
+
 Both manifests carry `"version": "0.1.3"`, the number the browsers compare. It must be one to four numbers separated by dots:
 addons.mozilla.org accepts nothing else, and Chromium wants plain numbers too. A suffix such as `-beta` therefore can't go in `version`.
 

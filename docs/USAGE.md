@@ -13,7 +13,7 @@
 
 Where the settings are:
 
-- **Firefox for Android:** browser menu → Extensions (or Add-ons) → Double Tap to Refresh. The action title is just the extension name; the settings page still opens, and the browser-provided gear icon is unchanged.
+- **Firefox for Android:** browser menu → Extensions (or Add-ons) → Double Tap to Refresh. In a supported browser language, look for the localized extension name. The action opens settings, and the browser-provided gear icon is unchanged.
 - **Firefox desktop:** the toolbar button, or Add-ons → Double Tap to Refresh → Preferences.
 - **Chromium:** the toolbar button, or `chrome://extensions` → Details → Extension options.
 
@@ -42,7 +42,7 @@ For a visual walkthrough of the floating refresh button on Wikipedia, the browse
 **Reset controls**
 
 - *Reset position* returns the ball to its starting spot (right edge, 70 % down).
-- *Restore defaults* resets all six settings without clearing the saved position. Existing saved settings remain in effect until you change or reset them.
+- *Restore defaults* resets the six settings in the table to their fresh-install values without clearing the saved position or language. Existing saved settings remain in effect until you change or reset them.
 
 ## Language
 

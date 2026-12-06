@@ -52,6 +52,7 @@ I built Double Tap to Refresh to make refreshing webpages easier, especially on 
 This development version adds browser-driven localization and separates release publication from Mozilla signing, without changing the refresh gestures or permissions:
 
 - Browser-language selection (default: Follow browser) with a manual language menu directly below the live preview and before Appearance, and draft translations across 38 languages (39 locale catalogs), including the 22 scheduled Indian languages. All 39 catalogs contain all 41 messages; the settings title follows the selected language and the browser-managed name follows supported browser UI locales; native-speaker review and device tests are pending. See [language coverage](docs/USAGE.md#language).
+- Fresh installs and **Restore defaults** use Glass, 32 px, 85% background transparency, 350 ms timing, vibration on and docking off. Saved preferences are not migrated; the language and position have separate controls.
 - Independent unsigned release and AMO signing workflows, with tagged-source and signed-payload checks.
 - Four local unsigned build variants, including separate diagnostic packages with a bounded exportable local log.
 - Seven planned GitHub release assets in two stages: six unsigned/source assets first, followed by the Mozilla-signed Firefox XPI after approval.
