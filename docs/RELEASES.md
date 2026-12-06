@@ -39,6 +39,8 @@ Intermediate artifacts `Unified-Unsigned-Files`, `Unified-Firefox-Unsigned-Dir` 
 
 ### Release checklist (0.1.2-beta)
 
+**Current status (6 December 2026):** I am awaiting official Mozilla Add-ons (AMO) approval for Firefox version `0.1.2` (project release `0.1.2-beta`). Public listing availability and completion of the seven-asset GitHub release must be verified separately. Do not submit the same numeric version to the unlisted channel while review is pending.
+
 1. Confirm both manifests use `0.1.2` and Chromium's `version_name` is `0.1.2-beta`. Review [AMO metadata](../amo-metadata.json), including the release notes and reviewer instructions.
 2. Use the existing `0.1.2-beta` tag at the reviewed release revision and its published, non-draft GitHub pre-release. For future versions, create the unprefixed tag and corresponding non-draft release after integration. Do not create a duplicate `v`-prefixed tag or move an existing tag.
 3. Run **Release** from `main` (or the compatible branch containing the tag), enter the tag and choose **listed**. No separate Test release or manual XPI/source upload is required for the normal automated path.
