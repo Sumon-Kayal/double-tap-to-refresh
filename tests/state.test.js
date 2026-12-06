@@ -350,6 +350,12 @@ test('language menu saves a local override, updates the preview and returns to b
   assert.equal(menu.value, 'ar');
   assert.equal(h.document.documentElement.lang, 'ar');
   failWrite = false;
+  // Restoring ball defaults must not make the interface unreadable by changing its language.
+  h.elements['reset-defaults'].emit('click'); await flush();
+  assert.equal(stored.settings.size, 44);
+  assert.equal(stored.language, 'ar');
+  assert.equal(menu.value, 'ar');
+  assert.equal(h.document.documentElement.dir, 'rtl');
   menu.value = 'auto'; menu.emit('change'); await flush();
   assert.equal(menu.value, 'auto');
   assert.equal(h.document.documentElement.lang, 'en');
