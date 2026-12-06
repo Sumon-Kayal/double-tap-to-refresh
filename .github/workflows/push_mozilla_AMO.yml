@@ -217,7 +217,7 @@ jobs:
             else
               status=$?
               if [ "$status" -eq 3 ]; then
-                echo "::error::Submitted version not visible yet. Retry Release to recover it; do not change channels."
+                echo "::error::Submitted version not visible yet. Retry Push Mozilla AMO to recover it; do not change channels."
               fi
               exit "$status"
             fi
@@ -279,7 +279,8 @@ jobs:
             test -s "$file"
           done
           gh release view "$TAG" --repo "$REPO" > /dev/null
-          if gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name' | grep -Fxq firefox-signed.xpi; then
+          asset_names=$(gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name')
+          if grep -Fxq firefox-signed.xpi <<< "$asset_names"; then
             existing=$(mktemp -d)
             trap 'rm -rf "$existing"' EXIT
             gh release download "$TAG" --repo "$REPO" --pattern firefox-signed.xpi --dir "$existing"

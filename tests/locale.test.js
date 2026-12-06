@@ -42,7 +42,7 @@ test('catalogs have valid messages, placeholders and documented partial coverage
   const { DTRMessages: messages, DTRLocale: locale } = load('sat-IN');
   const baseline = Object.keys(messages.en).sort();
   assert.equal(baseline.length, 38);
-  const partial = ['brx', 'ks-Arab', 'mni-Beng', 'sat-Latn', 'sd-Arab'];
+  const partial = ['brx', 'ks-Arab', 'mni-Beng', 'sat-Latn'];
   const placeholders = value => [...value.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort();
   for (const [tag, catalog] of Object.entries(messages)) {
     assert.ok(catalog.refreshPage && catalog.refreshTitle, tag);
