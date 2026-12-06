@@ -19,6 +19,7 @@
 | Unified Release workflow | 0.1.1 build job passed; signed payload verification failed and automated publication was skipped; three packages were subsequently published manually |
 | 0.1.2-beta listed workflow and channel safeguards | Implemented with regression coverage; official Mozilla AMO approval pending (maintainer-reported, 6 December 2026); fresh hosted end-to-end result not independently verified |
 | Local debug modes and seven-asset Release | Implemented with regression checks for package isolation and reproducibility; full hosted and device verification pending |
+| Split release workflows | Implemented on development branch; fresh hosted verification pending |
 | Staged GitHub pre-release | Planned: verify and upload six unsigned/source assets from `0.1.2-beta`, then verify and add the Mozilla-signed XPI after approval; publication not yet confirmed |
 | Firefox Nightly Android screenshots (6 December 2026) | 0.1.2 floating refresh button on Wikipedia, extension menu, appearance, behavior and license notice visible in five original captures; visual evidence only |
 
@@ -126,7 +127,7 @@ The [screenshot gallery](../Screenshots/README.md) contains five original Firefo
 
 ### Debug builds for the browser fleet
 
-Use the optional debug package from Test release or the unified GitHub Release to diagnose installation and behavior differences across Android browsers. The debug settings page provides a local event log and JSON export. Record browser and engine version, extension version, installation method, failed check and reproduction steps; review the export before sharing. For local testing use `bash scripts/build.sh firefox --debug` or `bash scripts/build.sh chromium --debug`; use `--with-debug` to compare the selected browser's normal and diagnostic variants. See [debug instructions](../debug/README.md). This is not a claim of new device-test results.
+Use the optional debug package from Test release or the GitHub Release to diagnose installation and behavior differences across Android browsers. The debug settings page provides a local event log and JSON export. Record browser and engine version, extension version, installation method, failed check and reproduction steps; review the export before sharing. For local testing use `bash scripts/build.sh firefox --debug` or `bash scripts/build.sh chromium --debug`; use `--with-debug` to compare the selected browser's normal and diagnostic variants. See [debug instructions](../debug/README.md). This is not a claim of new device-test results.
 
 #### Manual regression checklist
 

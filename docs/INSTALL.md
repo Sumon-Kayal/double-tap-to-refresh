@@ -132,7 +132,7 @@ Only if you need to sign your own independent build, follow steps 1 and 2 first:
    ```
 
    Replace the placeholders with keys from your own addons.mozilla.org developer account. This writes a signed `.xpi` to `web-ext-artifacts/`.
-   The maintainer's [Release workflow](RELEASES.md#unified-release-workflow) instead defaults to automated **listed** submission, with an explicit **unlisted** option and signing keys stored as GitHub secrets.
+   The maintainer's [Push Mozilla AMO workflow](RELEASES.md#firefox-signing) instead defaults to automated **listed** submission, with an explicit **unlisted** option and signing keys stored as GitHub secrets.
 3. On the phone: *Settings → About Firefox*, tap the Firefox logo five times to enable the debug menu, then go back to
    Settings, copy or download the XPI from your computer to your phone, and choose **Install extension from file**. (Mozilla's bug tracker says that option needs Android 10 or newer.)
 

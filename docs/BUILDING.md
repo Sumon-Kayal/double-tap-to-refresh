@@ -39,7 +39,7 @@ byte-identical unsigned packages with the same build epoch and toolchain, becaus
 | `curl` or `wget`, and `sha256sum` or `shasum` | optional local license recovery only |
 | `unzip` | the build tests |
 | `git` | `scripts/make-archive.sh` and the build tests |
-| `node` 18 or newer | the tests (checked on Node 18, 20, 22 and 24; the GitHub workflows use 22); `web-ext` needs Node 20 or newer; Release uses `web-ext` 10.9.0 |
+| `node` 18 or newer | the tests (checked on Node 18, 20, 22 and 24; the GitHub workflows use 22); `web-ext` needs Node 20 or newer; Push Mozilla AMO uses `web-ext` 10.9.0 |
 | `python3` | debug builds, package payload verification and the signing-script tests; with Pillow, `scripts/make-icons.py` |
 
 To build only normal packages, `bash`, GNU `touch`, `find`, `sed`, `sort` and `zip` are enough. Debug builds also require `python3`. The rest is for the tests, source archives and signing. For recovery of a missing license, the optional downloader and checksum tools listed above are required.
@@ -115,17 +115,17 @@ Run only the extraction commands for the browser you built. For Chromium, select
 ## Source archives, signing and releases
 
 `bash scripts/make-archive.sh <chromium|firefox> <development|release> <branch> <package>` packs a package together with
-the committed source, after checking every payload file with `scripts/verify-package.py`. It needs a git checkout with nothing uncommitted. The GitHub workflows build their own source archives and release bundles rather than invoking `make-archive.sh`; the Release workflow also handles Mozilla signing. See [Releases and automation](RELEASES.md#releases-and-automation). For publishing both browsers together, use the [unified Release workflow](RELEASES.md#unified-release-workflow): it submits a new listed Firefox version with the tagged source archive and listing metadata by default, or recovers an existing matching submission. A separate Test release run is optional. Approval is controlled by Mozilla.
+the committed source, after checking every payload file with `scripts/verify-package.py`. It needs a git checkout with nothing uncommitted. The GitHub workflows build their own source archives and release bundles rather than invoking `make-archive.sh`; the separate Push Mozilla AMO workflow handles Mozilla signing. See [Releases and automation](RELEASES.md#releases-and-automation). For publishing both browsers together, use the [Release workflow](RELEASES.md#unified-release-workflow) for six unsigned/source assets, followed independently by [Push Mozilla AMO](RELEASES.md#firefox-signing) for the signed XPI. A separate Test release run is optional. Approval is controlled by Mozilla.
 
 If the script reports uncommitted changes, commit or stash them, then run `bash scripts/build.sh` from the final clean
 checkout. Replace the old package with the rebuilt one (sign the rebuilt package again if signing is required), then
-rerun `make-archive.sh` with the replacement package. Each successful build records its exact epoch in `dist/.build-epoch-<browser>`. The archive script reads that record unless an explicit `SOURCE_DATE_EPOCH` is supplied; when packaging a package from another build, provide its original epoch explicitly. Both workflows use a shared build epoch for their unsigned packages and source archives.
+rerun `make-archive.sh` with the replacement package. Each successful build records its exact epoch in `dist/.build-epoch-<browser>`. The archive script reads that record unless an explicit `SOURCE_DATE_EPOCH` is supplied; when packaging a package from another build, provide its original epoch explicitly. Each workflow uses a consistent build epoch for their unsigned packages and source archives.
 
-The manual **Test release** workflow produces `test-release-bundle.tar.gz` with the Chromium ZIP, unsigned Firefox XPI, one shared `source.tar.gz`, and two separate unsigned debug packages under `debug/`. Download it from the successful run's Artifacts section before its three-day retention expires; see [Install](INSTALL.md#install). All source archives retain `.source-date-epoch` for unsigned rebuilds with the same toolchain. The verifier rejects missing, extra, duplicate or changed payload files; it permits known Mozilla signature files and equivalent manifest JSON formatting only for signed Firefox archives. Before the Firefox signing job uses Mozilla credentials, it also verifies the downloaded unsigned directory against the checked-out source. It does not validate signatures cryptographically. Both workflow summaries report successful payload verification, including the full license. The filename check for committed secrets is a heuristic, not a content scan.
+The manual **Test release** workflow produces `test-release-bundle.tar.gz` with the Chromium ZIP, unsigned Firefox XPI, one shared `source.tar.gz`, and two separate unsigned debug packages under `debug/`. Download it from the successful run's Artifacts section before its three-day retention expires; see [Install](INSTALL.md#install). All source archives retain `.source-date-epoch` for unsigned rebuilds with the same toolchain. The verifier rejects missing, extra, duplicate or changed payload files; it permits known Mozilla signature files and equivalent manifest JSON formatting only for signed Firefox archives. Before the Firefox signing job uses Mozilla credentials, it also verifies the downloaded unsigned directory against the checked-out source. It does not validate signatures cryptographically. Workflow summaries report successful payload verification, including the full license. The filename check for committed secrets is a heuristic, not a content scan.
 
 ### Unified Release outputs
 
-For a tagged GitHub Release, the workflow builds and verifies the following seven assets before publication:
+For a tagged GitHub Release, Release builds and publishes six unsigned/source assets; Push Mozilla AMO separately verifies and adds the seventh, `firefox-signed.xpi`, after approval:
 
 | Asset | Purpose |
 |---|---|

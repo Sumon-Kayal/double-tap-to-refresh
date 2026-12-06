@@ -179,8 +179,8 @@ test('RELEASES describes the workflows as they are: names, jobs, secrets, artifa
     assert.ok(RELEASES.includes(`**${name}**`), `RELEASES should call ${file} **${name}**`);
   }
 
-  const jobs = [...workflow('release.yml').matchAll(/^ {2}[\w-]+:\n {4}name: (.+)$/gm)].map((m) => m[1]);
-  assert.equal(jobs.length, 3, 'the Release workflow has three jobs');
+  const jobs = ['release.yml', 'push_mozilla_AMO.yml'].flatMap(file => [...workflow(file).matchAll(/^ {2}[\w-]+:\n {4}name: (.+)$/gm)].map(m => m[1]));
+  assert.equal(jobs.length, 5, 'the release workflows have five jobs in total');
   for (const job of jobs) assert.ok(RELEASES.includes(`*${job}*`), `RELEASES should name the job *${job}*`);
 
   const secrets = new Set(WORKFLOWS.flatMap((f) => [...workflow(f).matchAll(/secrets\.(\w+)/g)].map((m) => m[1])));
@@ -188,8 +188,8 @@ test('RELEASES describes the workflows as they are: names, jobs, secrets, artifa
   for (const secret of secrets) assert.ok(RELEASES.includes(`\`${secret}\``), `RELEASES should name the secret ${secret}`);
 
   const release = workflow('release.yml');
-  const uploads = release.split(/^ {6}- name: /m).filter((step) => step.includes('uses: actions/upload-artifact@'));
-  for (const artifact of ['Unified-Unsigned-Files', 'Unified-Firefox-Unsigned-Dir', 'Unified-Firefox-Signed']) {
+  const uploads = ['release.yml', 'push_mozilla_AMO.yml'].flatMap(file => workflow(file).split(/^ {6}- name: /m).filter(step => step.includes('uses: actions/upload-artifact@')));
+  for (const artifact of ['Release-Unsigned-Files', 'AMO-Firefox-Source', 'AMO-Firefox-Unsigned-Dir', 'AMO-Firefox-Signed']) {
     const upload = uploads.find((step) => step.includes('name: ' + artifact + '\n'));
     assert.ok(upload && /retention-days: 1/.test(upload), artifact);
     assert.ok(RELEASES.includes(artifact), `RELEASES should name ${artifact}`);
