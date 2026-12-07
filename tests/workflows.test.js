@@ -137,7 +137,7 @@ test('release validates its tag and existing release before building', () => {
   assert.doesNotMatch(t, /gh release create|gh release edit|gh release delete/);
 });
 
-test('AMO rejects tags with missing or different signing helpers before building', (t) => {
+test('AMO rejects incompatible helpers except the exact frozen listed recovery verifier', (t) => {
   const workflow = text(AMO);
   const step = workflow.split(/^ {6}- name: /m).find((s) => s.startsWith('Confirm the tag belongs to the selected branch'));
   assert.ok(step);
@@ -145,8 +145,10 @@ test('AMO rejects tags with missing or different signing helpers before building
   const output = step.indexOf('echo "sha=$expected"');
   assert.ok(guard >= 0 && output > guard);
   assert.ok(workflow.indexOf('Confirm the tag belongs to the selected branch') < workflow.indexOf('Set up Node.js'));
-  const script = step.split('        run: |\n')[1];
+  let script = step.split('        run: |\n')[1];
   assert.ok(script);
+  assert.ok(script.includes('373c818e06bbe8c99dc5590862c1b73d3c9200d6'));
+  assert.ok(script.includes('0fe5ac72a4fc971873be822621f95a74518a53f0'));
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dtr-channel-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
@@ -173,20 +175,26 @@ test('AMO rejects tags with missing or different signing helpers before building
   commit('missing-verifier');
   fs.writeFileSync(verifier, 'legacy verifier');
   commit('different-verifier');
+  fs.mkdirSync(path.join(root, 'manifests'));
+  fs.writeFileSync(path.join(root, 'manifests/firefox.json'), '{"version":"0.1.2"}');
+  commit('0.1.2-beta');
+  // Substitute synthetic fixture blob IDs in the extracted guard only.
+  script = script.replace('373c818e06bbe8c99dc5590862c1b73d3c9200d6', git('rev-parse', 'HEAD:scripts/verify-package.py'))
+    .replace('0fe5ac72a4fc971873be822621f95a74518a53f0', git('rev-parse', 'HEAD:manifests/firefox.json'));
   fs.writeFileSync(verifier, 'current verifier with archive-name');
   commit('compatible');
   fs.writeFileSync(path.join(root, 'README.md'), 'unrelated change');
   commit('current');
   const sha = git('rev-parse', 'HEAD');
   const out = path.join(root, 'output');
-  for (const [tag, allowed] of [['legacy', false], ['missing-integrity', false], ['different-integrity', false], ['missing-verifier', false], ['different-verifier', false], ['compatible', true], ['current', true]]) {
+  for (const [tag, allowed, channel = 'listed', legacy = false] of [['legacy', false], ['missing-integrity', false], ['different-integrity', false], ['missing-verifier', false], ['different-verifier', false], ['0.1.2-beta', true, 'listed', true], ['0.1.2-beta', false, 'unlisted'], ['compatible', true], ['current', true]]) {
     git('checkout', '-q', '--detach', tag);
     fs.writeFileSync(out, '');
     const result = spawnSync('bash', ['-c', script], {
-      cwd: root, encoding: 'utf8', env: { ...process.env, TAG: tag, GITHUB_SHA: sha, GITHUB_OUTPUT: out },
+      cwd: root, encoding: 'utf8', env: { ...process.env, TAG: tag, FIREFOX_CHANNEL: channel, GITHUB_SHA: sha, GITHUB_OUTPUT: out },
     });
     assert.equal(result.status, allowed ? 0 : 1, `${tag}: ${result.stdout} ${result.stderr}`);
-    if (allowed) assert.equal(fs.readFileSync(out, 'utf8').trim(), `sha=${git('rev-parse', 'HEAD')}`);
+    if (allowed) assert.equal(fs.readFileSync(out, 'utf8').trim(), `legacy_recovery=${legacy}\nsha=${git('rev-parse', 'HEAD')}`);
     else {
       assert.match(result.stdout, /different Firefox signing helpers/);
       assert.equal(fs.readFileSync(out, 'utf8'), '');
@@ -340,7 +348,14 @@ test('unsigned Release and AMO publish disjoint assets from the selected tag', (
   assert.ok(unsigned.includes('cp dist/debug/double-tap-to-refresh-firefox-debug.xpi dist/firefox-debug.xpi'));
   assert.ok(amo.includes('bash scripts/build.sh firefox'));
   assert.ok(amo.includes('python3 scripts/verify-package.py firefox . firefox --unsigned'));
-  assert.ok(amo.includes('python3 scripts/verify-package.py firefox . dist/firefox-signed.xpi --archive-name'));
+  assert.ok(amo.includes('python3 "$verifier_dir/verify-package.py" firefox . dist/firefox-signed.xpi --archive-name'));
+  assert.ok(amo.includes('git show "$GITHUB_SHA:scripts/verify-package.py"'));
+  assert.ok(amo.includes('git show "$GITHUB_SHA:scripts/package_integrity.py"'));
+  assert.ok(amo.includes('legacy_recovery: ${{ steps.revision.outputs.legacy_recovery }}'));
+  const signStep = amo.split(/^ {6}- name: /m).find(step => step.startsWith('Sign with Mozilla'));
+  assert.ok(signStep.includes('LEGACY_RECOVERY: ${{ needs.build.outputs.legacy_recovery }}'));
+  assert.ok(signStep.indexOf('if [ "$LEGACY_RECOVERY" = true ]; then') < signStep.indexOf('web-ext sign'));
+  assert.match(signStep, /if \[ "\$LEGACY_RECOVERY" = true \]; then[\s\S]*?exit 1\n\s+fi/);
   assert.ok(amo.includes('test "$name" = firefox-signed.xpi'));
   assert.doesNotMatch(amo, /debug\/build\.py|dist\/debug|chromium-debug\.zip|firefox-debug\.xpi|Release-Unsigned-Files/);
   const publishAMO = amo.split(/^  publish:$/m)[1];

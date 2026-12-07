@@ -8,6 +8,8 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+- **7 December 2026 (IST):** Corrected AMO metadata for Liquid Glass, clarified theme-specific arrow contrast and temporary docking/reduced-motion opacity, and recorded the three successful pre-Liquid-Glass hosted Test release runs as historical evidence. Added a narrowly scoped listed recovery-only exception for the frozen 0.1.2 verifier and manifest while retaining matching recovery/integrity checks and using the current workflow's verifier for final signature-file classification. Other incompatible tags remain blocked. No tag, release or AMO submission created; `main` remains frozen. Added workflow regression coverage; fresh hosted verification pending.
+
 - **7 December 2026 (IST):** Synchronized the development documentation with `updateh` after PR #13 integration, replacing obsolete `updateg` checkout and archive examples and clarifying the split manual workflows, Liquid Glass rendering and current targeted verification. The frozen `main` source tree was restored by `d976d52` and remains unchanged pending AMO approval. Documentation-only update; no runtime, manifests, workflows, release assets or AMO submission changes.
 
 - **7 December 2026 (IST):** Replaced the Glass appearance with Liquid Glass on the development branch: a lighter neutral tint, directional edge highlights, stronger arrow halo and gentler slider-dependent blur and saturation. The stored `glass` key, transparency range, defaults, manifests and other looks are unchanged. The theme name is consistent across all 39 locale catalogs; documentation and regression coverage updated. Device rendering and full regression verification remain pending.

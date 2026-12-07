@@ -35,6 +35,7 @@ jobs:
     outputs:
       tag: ${{ steps.source.outputs.tag }}
       sha: ${{ steps.revision.outputs.sha }}
+      legacy_recovery: ${{ steps.revision.outputs.legacy_recovery }}
     steps:
       - name: Validate the selected tag
         id: source
@@ -70,6 +71,7 @@ jobs:
         id: revision
         env:
           TAG: ${{ steps.source.outputs.tag }}
+          FIREFOX_CHANNEL: ${{ inputs.firefox_channel }}
         run: |
           set -euo pipefail
           expected=$(git rev-parse "refs/tags/$TAG^{commit}")
@@ -77,12 +79,22 @@ jobs:
             echo "::error::The tag must identify the checked-out commit and be reachable from the selected branch."
             exit 1
           fi
-          # Older tags may silently ignore --channel. Require the reviewed recovery code.
+          # Require matching recovery/integrity code. The one frozen 0.1.2 verifier
+          # predates --archive-name; permit only its exact reviewed blob for listed recovery.
+          legacy_recovery=false
           if ! git diff --quiet --no-ext-diff --no-textconv "$expected" "$GITHUB_SHA" -- \
             scripts/resume-firefox-signing.py scripts/package_integrity.py scripts/verify-package.py; then
-            echo "::error::The tag uses different Firefox signing helpers. Select a compatible tag and workflow branch."
-            exit 1
+            if [ "$TAG" = 0.1.2-beta ] && [ "$FIREFOX_CHANNEL" = listed ] \
+              && git diff --quiet --no-ext-diff --no-textconv "$expected" "$GITHUB_SHA" -- scripts/resume-firefox-signing.py scripts/package_integrity.py \
+              && [ "$(git rev-parse "$expected:scripts/verify-package.py")" = 373c818e06bbe8c99dc5590862c1b73d3c9200d6 ] \
+              && [ "$(git rev-parse "$expected:manifests/firefox.json")" = 0fe5ac72a4fc971873be822621f95a74518a53f0 ]; then
+              legacy_recovery=true
+            else
+              echo "::error::The tag uses different Firefox signing helpers. Select a compatible tag and workflow branch."
+              exit 1
+            fi
           fi
+          echo "legacy_recovery=$legacy_recovery" >> "$GITHUB_OUTPUT"
           echo "sha=$expected" >> "$GITHUB_OUTPUT"
           git log -1 --format='Building %h (%cI)'
 
@@ -146,6 +158,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ needs.build.outputs.sha }}
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Confirm the checked-out revision
@@ -186,6 +199,7 @@ jobs:
       - name: Sign with Mozilla or resume the matching submission
         env:
           FIREFOX_CHANNEL: ${{ inputs.firefox_channel }}
+          LEGACY_RECOVERY: ${{ needs.build.outputs.legacy_recovery }}
           WEB_EXT_API_KEY: ${{ secrets.WEB_EXT_API_KEY }}
           WEB_EXT_API_SECRET: ${{ secrets.WEB_EXT_API_SECRET }}
         run: |
@@ -200,6 +214,10 @@ jobs:
           else
             status=$?
             [ "$status" -eq 3 ] || exit "$status"
+            if [ "$LEGACY_RECOVERY" = true ]; then
+              echo "::error::Frozen 0.1.2 submission not found. Verify the existing listed submission in Developer Hub; this path never submits a replacement."
+              exit 1
+            fi
             metadata_args=()
             if [ "$FIREFOX_CHANNEL" = listed ]; then
               test -s dist/firefox-source.tar.gz
@@ -226,7 +244,12 @@ jobs:
       - name: Verify signed Firefox package
         run: |
           set -euo pipefail
-          name=$(python3 scripts/verify-package.py firefox . dist/firefox-signed.xpi --archive-name)
+          # Use the selected workflow revision's verifier, without modifying tagged source.
+          verifier_dir=$(mktemp -d)
+          trap 'rm -rf "$verifier_dir"' EXIT
+          git show "$GITHUB_SHA:scripts/verify-package.py" > "$verifier_dir/verify-package.py"
+          git show "$GITHUB_SHA:scripts/package_integrity.py" > "$verifier_dir/package_integrity.py"
+          name=$(python3 "$verifier_dir/verify-package.py" firefox . dist/firefox-signed.xpi --archive-name)
           test "$name" = firefox-signed.xpi
           sha256sum dist/firefox-signed.xpi >> "$GITHUB_STEP_SUMMARY"
 

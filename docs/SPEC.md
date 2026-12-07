@@ -41,7 +41,7 @@ I follow four design principles:
 - Keep it accessible while navigating the webpage.
 - Use a compact, circular design (32 px by default).
 - Provide a recognizable refresh icon.
-- Maintain appropriate visual contrast against different webpage backgrounds: the icon is white with a soft dark halo, and the ball has a hairline light ring and a shadow, so it stays visible on light and dark pages and at high transparency.
+- Maintain appropriate visual contrast against different webpage backgrounds: Dark and Liquid Glass use a white icon with a dark halo; Light uses a dark icon with a light halo. Theme-specific rims and shadows help keep the control visible on light and dark pages and at high transparency.
 
 ### 3.2 Double-Tap Refresh
 
@@ -66,7 +66,7 @@ I follow four design principles:
 - Provide a transparency adjustment setting.
 - Allow users to make the floating control less intrusive.
 - Apply transparency consistently to the control's background (0–85 %, default 85 %). The upper limit keeps the control findable.
-- Preserve icon visibility and usability: the icon is never made transparent.
+- Preserve icon visibility and usability: the transparency slider changes only the background tint, not the icon. Edge docking dims the entire button to 60% opacity while tucked; reduced-motion refresh feedback briefly dims it to 55% before returning to normal.
 
 ### 3.5 Persistent Preferences
 
