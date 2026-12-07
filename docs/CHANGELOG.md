@@ -8,6 +8,8 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+- **7 December 2026 (IST):** Addressed PR #13 review findings: unsupported Punjabi scripts now fall back to English rather than Gurmukhi, and both AMO signing jobs reference the `amo-signing` environment using the existing secret names. Added regression coverage and documented the required administrator-side branch restrictions and environment-only secret migration. Targeted locale and static signing-job checks passed; hosted tests and actual environment protection remain unverified.
+
 - **7 December 2026 (IST):** The `updateh` integration branch removed the obsolete Slint experiment workflow and registered fail-closed manual dispatch placeholders for AMO unlisted test and Push Mozilla AMO (`1a93955`). When reconciling the branches, I retained the full development workflows and their regression checks; the placeholders are superseded where the full implementations are present. No runtime or manifest changes were needed for this reconciliation.
 
 - **7 December 2026 (IST):** Added opt-in APT build dependency tracking for Termux and Debian-based systems, with an installed-package snapshot, actual new-package ledger and explicit preview/apply cleanup. Ordinary and CI builds remain unchanged; no autoremove or purge. Mocked regression coverage added; real package-manager execution remains unverified.

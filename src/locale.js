@@ -167,6 +167,8 @@
     const tag = String(language || '').replace(/_/g, '-').toLowerCase();
     const parts = tag.split('-');
     if (parts[0] === 'zh') return parts.includes('hant') || (!parts.includes('hans') && parts.some(part => ['tw', 'hk', 'mo'].includes(part))) ? 'zh-Hant' : 'zh-Hans';
+    // Punjabi has only a Gurmukhi catalog; do not substitute it for Shahmukhi.
+    if (parts[0] === 'pa' && (/^[a-z]{4}$/.test(parts[1] || '') ? parts[1] !== 'guru' : parts[1] === 'pk')) return 'en';
     const alias = Object.hasOwn(aliases, parts[0]) ? aliases[parts[0]] : '';
     return available.get(tag) || available.get(parts.slice(0, 2).join('-')) ||
       available.get(alias.toLowerCase()) || available.get(parts[0]) || 'en';

@@ -38,6 +38,22 @@ test('all 22 Indian languages and international catalogs resolve from browser UI
   assert.equal(load('bn-IN').DTRLocale.direction, 'ltr');
 });
 
+test('Punjabi automatic locale selection respects the requested script', () => {
+  for (const tag of ['pa-PK', 'pa-Arab', 'pa-Arab-PK', 'pa-Arab-IN', 'PA_arab_PK', 'pa-Latn', 'pa-PK-u-nu-arab']) {
+    const { DTRLocale: locale, DTRMessages: messages } = load(tag);
+    assert.equal(locale.language, 'en', tag);
+    assert.equal(locale.direction, 'ltr', tag);
+    assert.equal(locale.label('refreshPage', ''), messages.en.refreshPage, tag);
+    assert.equal(locale.translate('appearance', ''), messages.en.appearance, tag);
+    assert.equal(locale.setPreference('pa-Guru'), 'pa-Guru', tag);
+    assert.equal(locale.setPreference('auto'), 'auto', tag);
+    assert.equal(locale.language, 'en', tag);
+  }
+  for (const tag of ['pa', 'pa-IN', 'pa-Guru', 'pa-Guru-IN', 'pa-Guru-PK']) {
+    assert.equal(load(tag).DTRLocale.language, 'pa-Guru', tag);
+  }
+});
+
 test('every catalog has all messages and preserves placeholders', () => {
   const { DTRMessages: messages, DTRLocale: locale } = load('sat-IN');
   const baseline = Object.keys(messages.en).sort();

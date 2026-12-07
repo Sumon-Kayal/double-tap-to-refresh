@@ -137,6 +137,8 @@ jobs:
   sign:
     name: Sign and verify Firefox
     needs: build
+    # Restrict this environment to reviewed branches; keep AMO secrets there only.
+    environment: amo-signing
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
@@ -191,7 +193,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "$WEB_EXT_API_KEY" ] || [ -z "$WEB_EXT_API_SECRET" ]; then
-            echo "::error::Add the repository secrets WEB_EXT_API_KEY and WEB_EXT_API_SECRET first."
+            echo "::error::Configure WEB_EXT_API_KEY and WEB_EXT_API_SECRET in the protected amo-signing environment first."
             exit 1
           fi
           mkdir -p dist

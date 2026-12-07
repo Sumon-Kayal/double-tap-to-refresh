@@ -188,6 +188,7 @@ test('RELEASES describes the workflows as they are: names, jobs, secrets, artifa
   const secrets = new Set(WORKFLOWS.flatMap((f) => [...workflow(f).matchAll(/secrets\.(\w+)/g)].map((m) => m[1])));
   assert.deepEqual([...secrets].sort(), ['WEB_EXT_API_KEY', 'WEB_EXT_API_SECRET']);
   for (const secret of secrets) assert.ok(RELEASES.includes(`\`${secret}\``), `RELEASES should name the secret ${secret}`);
+  assert.ok(RELEASES.includes('`amo-signing`') && RELEASES.includes('Remove repository/organization-level copies'), 'document the required environment and credential migration');
 
   const release = workflow('release.yml');
   const uploads = ['release.yml', 'push_mozilla_AMO.yml'].flatMap(file => workflow(file).split(/^ {6}- name: /m).filter(step => step.includes('uses: actions/upload-artifact@')));
