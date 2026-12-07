@@ -7,7 +7,7 @@ const path = require('node:path');
 const source = (name) => fs.readFileSync(path.join(__dirname, '../src', name + '.js'), 'utf8');
 const flush = async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); };
 
-function harness() {
+function harness(blurSupported = false) {
   const timers = new Map();
   let timer = 0;
   function node() {
@@ -40,6 +40,7 @@ function harness() {
     getElementById: (id) => elements[id] ||= node(), querySelectorAll: () => [],
   });
   const context = vm.createContext({ window, document, navigator, chrome: {},
+    CSS: { supports: (property, value) => blurSupported && property === 'backdrop-filter' && value === 'blur(1px)' },
     setTimeout(fn) { timers.set(++timer, fn); return timer; }, clearTimeout(id) { timers.delete(id); },
     requestAnimationFrame(fn) { fn(); return 0; }, cancelAnimationFrame() {},
   });
@@ -47,8 +48,8 @@ function harness() {
   const tick = () => { const work = [...timers.values()]; timers.clear(); work.forEach((fn) => fn()); };
   return { context, window, document, elements, tick, timers, node, navigator, vibrations };
 }
-function ballFixture(extra = {}) {
-  const h = harness();
+function ballFixture(extra = {}, blurSupported = false) {
+  const h = harness(blurSupported);
   const moves = []; const timings = []; let refreshes = 0;
   const ball = h.context.DTR.createBall({
     onMoveEnd: (p) => moves.push(p), onRefresh: () => refreshes++, onTiming: (t) => timings.push({ ...t }), ...extra,
@@ -58,6 +59,22 @@ function ballFixture(extra = {}) {
   const pointer = (kind, extra) => face.emit(kind, { pointerId: 1, pointerType: 'touch', isPrimary: true, clientX: 350, clientY: 570, timeStamp: 1000, ...extra });
   return { ...h, ball, face, pointer, moves, timings, refreshes: () => refreshes };
 }
+
+test('all looks respect background transparency and Glass blur follows the slider', () => {
+  for (const blurSupported of [false, true]) {
+    const h = ballFixture({}, blurSupported);
+    const fills = { dark: '22, 24, 29', light: '250, 251, 253', glass: '26, 30, 40' };
+    for (const look of Object.keys(fills)) {
+      for (const [transparency, alpha, blur] of [[0, '1.000', '10.0'], [0.5, '0.500', '5.0'], [0.85, '0.150', '1.5']]) {
+        h.ball.update({ settings: { look, transparency, dock: false } });
+        assert.equal(h.face.style.backgroundColor, `rgba(${fills[look]}, ${alpha})`);
+        assert.equal(h.face.style.backdropFilter, look === 'glass' && blurSupported
+          ? `blur(${blur}px) saturate(1.5)` : 'none');
+        assert.equal(h.face.style.opacity, '1');
+      }
+    }
+  }
+});
 
 test('late pre-hold touch movement cancels a timer-started drag without saving or refreshing', () => {
   const h = ballFixture();
