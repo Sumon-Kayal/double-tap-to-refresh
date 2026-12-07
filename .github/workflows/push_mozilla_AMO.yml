@@ -1,4 +1,4 @@
-# Register manual dispatch on the default branch; use the full development workflow.
+# Independent Mozilla submission, recovery and signed-XPI publication.
 name: Push Mozilla AMO
 
 on:
@@ -17,14 +17,285 @@ on:
           - listed
           - unlisted
 
+# One release at a time: avoid concurrent submissions of the same AMO version.
+concurrency:
+  group: double-tap-to-refresh-amo
+  cancel-in-progress: false
+
 permissions:
   contents: read
 
 jobs:
-  registration:
+  build:
+    name: Test, build and lint Firefox
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.source.outputs.tag }}
+      sha: ${{ steps.revision.outputs.sha }}
     steps:
-      - name: Select the development workflow
+      - name: Validate the selected tag
+        id: source
+        env:
+          TAG: ${{ inputs.tag }}
+          REF_TYPE: ${{ github.ref_type }}
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          echo "::error::Select a branch containing the full Push Mozilla AMO workflow (currently 0.1.3-dev). This default-branch registration does not build or sign."
-          exit 1
+          set -euo pipefail
+          if [ "$REF_TYPE" != branch ]; then
+            echo "::error::Choose a branch under 'Use workflow from'. Enter the release tag in the tag field."
+            exit 1
+          fi
+          if ! [[ "$TAG" =~ ^[A-Za-z0-9][A-Za-z0-9._/+-]{0,99}$ ]] || ! git check-ref-format "refs/tags/$TAG"; then
+            echo "::error::Enter a valid release tag."
+            exit 1
+          fi
+          if ! draft=$(gh release view "$TAG" --repo "$REPO" --json isDraft --jq .isDraft) || [ "$draft" != false ]; then
+            echo "::error::Create a published, non-draft GitHub Release for this tag first."
+            exit 1
+          fi
+          { echo "tag=$TAG"; echo "ref=refs/tags/$TAG"; } >> "$GITHUB_OUTPUT"
+
+      - name: Check out the tagged source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ steps.source.outputs.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Confirm the tag belongs to the selected branch
+        id: revision
+        env:
+          TAG: ${{ steps.source.outputs.tag }}
+        run: |
+          set -euo pipefail
+          expected=$(git rev-parse "refs/tags/$TAG^{commit}")
+          if [ "$(git rev-parse HEAD)" != "$expected" ] || ! git merge-base --is-ancestor "$expected" "$GITHUB_SHA"; then
+            echo "::error::The tag must identify the checked-out commit and be reachable from the selected branch."
+            exit 1
+          fi
+          # Older tags may silently ignore --channel. Require the reviewed recovery code.
+          if ! git diff --quiet --no-ext-diff --no-textconv "$expected" "$GITHUB_SHA" -- \
+            scripts/resume-firefox-signing.py scripts/package_integrity.py scripts/verify-package.py; then
+            echo "::error::The tag uses different Firefox signing helpers. Select a compatible tag and workflow branch."
+            exit 1
+          fi
+          echo "sha=$expected" >> "$GITHUB_OUTPUT"
+          git log -1 --format='Building %h (%cI)'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Run the tests
+        run: node --test
+
+      - name: Install web-ext
+        run: npm install --global --ignore-scripts --no-audit --no-fund web-ext@10.9.0
+
+      - name: Build and verify Firefox and its tagged source
+        run: |
+          set -euo pipefail
+          . scripts/lib.sh
+          epoch=$(source_epoch)
+          export SOURCE_DATE_EPOCH="$epoch"
+          stage=$(mktemp -d)
+          trap 'rm -rf "$stage"' EXIT
+          stage_source "$stage/source" "$epoch"
+          bash scripts/build.sh firefox
+          python3 scripts/verify-package.py firefox "$stage/source" firefox --unsigned
+          chmod -R u=rwX,go=rX "$stage/source"
+          LC_ALL=C tar --sort=name --mtime="@$epoch" --owner=0 --group=0 --numeric-owner \
+            -C "$stage/source" -cf - . | gzip -n -9 > dist/firefox-source.tar.gz
+          echo 'Verified extension payloads, including the bundled full GPLv3 license, against committed source.' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Lint Firefox
+        run: web-ext lint --source-dir firefox --warnings-as-errors --no-config-discovery
+
+      - name: Hand over tagged Firefox source
+        if: inputs.firefox_channel == 'listed'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: AMO-Firefox-Source
+          path: dist/firefox-source.tar.gz
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Hand over built Firefox directory
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: AMO-Firefox-Unsigned-Dir
+          path: firefox/
+          retention-days: 1
+          if-no-files-found: error
+
+  sign:
+    name: Sign and verify Firefox
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the verified source commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.build.outputs.sha }}
+          persist-credentials: false
+
+      - name: Confirm the checked-out revision
+        env:
+          EXPECTED_SHA: ${{ needs.build.outputs.sha }}
+        run: |
+          set -euo pipefail
+          if [ "$(git rev-parse HEAD)" != "$EXPECTED_SHA" ]; then
+            echo "::error::Signing checkout differs from the built revision."
+            exit 1
+          fi
+
+      - name: Download the built extension directory
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: AMO-Firefox-Unsigned-Dir
+          path: firefox
+
+      - name: Verify unsigned directory against the checked-out source
+        run: python3 scripts/verify-package.py firefox . firefox --unsigned
+
+      - name: Download the tagged source archive for listed submission
+        if: inputs.firefox_channel == 'listed'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: AMO-Firefox-Source
+          path: dist
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Install web-ext
+        run: npm install --global --ignore-scripts --no-audit --no-fund web-ext@10.9.0
+
+      - name: Sign with Mozilla or resume the matching submission
+        env:
+          FIREFOX_CHANNEL: ${{ inputs.firefox_channel }}
+          WEB_EXT_API_KEY: ${{ secrets.WEB_EXT_API_KEY }}
+          WEB_EXT_API_SECRET: ${{ secrets.WEB_EXT_API_SECRET }}
+        run: |
+          set -euo pipefail
+          if [ -z "$WEB_EXT_API_KEY" ] || [ -z "$WEB_EXT_API_SECRET" ]; then
+            echo "::error::Add the repository secrets WEB_EXT_API_KEY and WEB_EXT_API_SECRET first."
+            exit 1
+          fi
+          mkdir -p dist
+          if python3 scripts/resume-firefox-signing.py --channel "$FIREFOX_CHANNEL"; then
+            echo "Reused the matching Mozilla submission."
+          else
+            status=$?
+            [ "$status" -eq 3 ] || exit "$status"
+            metadata_args=()
+            if [ "$FIREFOX_CHANNEL" = listed ]; then
+              test -s dist/firefox-source.tar.gz
+              metadata_args=(--amo-metadata amo-metadata.json --upload-source-code dist/firefox-source.tar.gz)
+            fi
+            # web-ext writes upload state into its source directory; keep the verified payload pristine.
+            submit_dir=$(mktemp -d)
+            trap 'rm -rf "$submit_dir"' EXIT
+            cp -a firefox/. "$submit_dir/"
+            # Submit once; the recovery script handles approval and the signed download for either channel.
+            web-ext sign --source-dir "$submit_dir" --artifacts-dir web-ext-artifacts \
+              --channel "$FIREFOX_CHANNEL" --approval-timeout 0 --no-config-discovery "${metadata_args[@]}"
+            if python3 scripts/resume-firefox-signing.py --channel "$FIREFOX_CHANNEL"; then
+              echo "Retrieved the approved Mozilla submission."
+            else
+              status=$?
+              if [ "$status" -eq 3 ]; then
+                echo "::error::Submitted version not visible yet. Retry Push Mozilla AMO to recover it; do not change channels."
+              fi
+              exit "$status"
+            fi
+          fi
+
+      - name: Verify signed Firefox package
+        run: |
+          set -euo pipefail
+          name=$(python3 scripts/verify-package.py firefox . dist/firefox-signed.xpi --archive-name)
+          test "$name" = firefox-signed.xpi
+          sha256sum dist/firefox-signed.xpi >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Hand over signed release file
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: AMO-Firefox-Signed
+          path: dist/firefox-signed.xpi
+          retention-days: 1
+          if-no-files-found: error
+
+  publish:
+    name: Publish signed Firefox asset
+    needs:
+      - build
+      - sign
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Download signed Firefox package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: AMO-Firefox-Signed
+          path: release
+
+      - name: Upload to the existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ needs.build.outputs.tag }}
+          EXPECTED_SHA: ${{ needs.build.outputs.sha }}
+        run: |
+          set -euo pipefail
+          # Resolve lightweight and annotated tags again just before publishing.
+          object=$(gh api "repos/$REPO/git/ref/tags/$TAG" --jq '.object')
+          kind=$(jq -r '.type' <<< "$object")
+          sha=$(jq -r '.sha' <<< "$object")
+          while [ "$kind" = tag ]; do
+            object=$(gh api "repos/$REPO/git/tags/$sha" --jq '.object')
+            kind=$(jq -r '.type' <<< "$object")
+            sha=$(jq -r '.sha' <<< "$object")
+          done
+          if [ "$kind" != commit ] || [ "$sha" != "$EXPECTED_SHA" ]; then
+            echo "::error::The release tag moved after the build. Refusing to upload."
+            exit 1
+          fi
+          files=(release/firefox-signed.xpi)
+          for file in "${files[@]}"; do
+            test -s "$file"
+          done
+          if ! draft=$(gh release view "$TAG" --repo "$REPO" --json isDraft --jq .isDraft) || [ "$draft" != false ]; then
+            echo "::error::The release is missing or is now a draft. Refusing to upload."
+            exit 1
+          fi
+          asset_names=$(gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name')
+          if grep -Fxq firefox-signed.xpi <<< "$asset_names"; then
+            existing=$(mktemp -d)
+            trap 'rm -rf "$existing"' EXIT
+            gh release download "$TAG" --repo "$REPO" --pattern firefox-signed.xpi --dir "$existing"
+            cmp -s "$existing/firefox-signed.xpi" release/firefox-signed.xpi || {
+              echo "::error::Existing signed asset differs; review it before replacing manually."
+              exit 1
+            }
+          else
+            gh release upload "$TAG" "${files[@]}" --repo "$REPO"
+          fi
+          {
+            echo '### Published release assets'
+            sha256sum "${files[@]}"
+          } >> "$GITHUB_STEP_SUMMARY"

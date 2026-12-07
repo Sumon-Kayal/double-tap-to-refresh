@@ -253,18 +253,49 @@ test('make-archive.sh packs extension/ and source/ under <browser>-<branch>-<mod
 
   const archive = path.join(dir, made.stdout.trim());
   const listed = tarList(archive);
-  for (const entry of ['extension/firefox-signed.xpi', 'source/manifests/firefox.json', 'source/manifests/chromium.json',
+  for (const entry of ['extension/firefox-unsigned.xpi', 'source/manifests/firefox.json', 'source/manifests/chromium.json',
     'source/scripts/build.sh', 'source/LICENSE.md', 'source/src/shared.js', 'source/.gitignore', 'source/source-date-epoch']) {
     assert.ok(listed.includes(entry), `${entry} is missing`);
   }
   assert.ok(listed.every((e) => /^(extension|source)(\/|$)/.test(e)), 'only extension/ and source/ at the top');
   assert.ok(!listed.some((e) => /^source\/(chromium|firefox|dist)\//.test(e)), 'build output is not source');
-  const inside = spawnSync('tar', ['-xzOf', archive, 'extension/firefox-signed.xpi']).stdout;
+  assert.ok(!listed.includes('extension/firefox-signed.xpi'), 'an unsigned XPI is never labeled signed, even when its input name says so');
+  const inside = spawnSync('tar', ['-xzOf', archive, 'extension/firefox-unsigned.xpi']).stdout;
   assert.deepEqual(inside, read(path.join(dir, 'dist', 'firefox-signed.xpi')), 'the package is stored unchanged');
 
   const again = run('bash', ['scripts/make-archive.sh', 'firefox', 'development', 'feature/x y', 'dist/firefox-signed.xpi'], dir);
   assert.equal(sha(path.join(dir, again.stdout.trim())), sha(archive), 'the same input gives the same archive');
 });
+
+test('local Firefox archive names follow signature entries, not the input filename', { skip: SKIP }, (t) => {
+  const dir = scratch(t, { git: true });
+  assert.equal(build(dir, 'firefox').status, 0);
+  const pkg = fs.readdirSync(path.join(dir, 'dist')).find((n) => n.endsWith('.xpi'));
+  const input = 'dist/firefox-unsigned.xpi';
+  fs.copyFileSync(path.join(dir, 'dist', pkg), path.join(dir, input));
+  const pack = () => run('bash', ['scripts/make-archive.sh', 'firefox', 'development', 'main', input], dir);
+  const add = (...names) => {
+    const result = run('python3', ['-c',
+      'import sys, zipfile\nwith zipfile.ZipFile(sys.argv[1], "a") as z:\n for name in sys.argv[2:]: z.writestr(name, b"fixture, not an authenticated signature")',
+      input, ...names], dir);
+    assert.equal(result.status, 0, result.stderr);
+  };
+  add('META-INF/mozilla.rsa');
+  const partial = pack();
+  assert.notEqual(partial.status, 0);
+  assert.match(partial.stderr, /incomplete Mozilla signature files/);
+  add('META-INF/manifest.mf', 'META-INF/mozilla.sf');
+  const signed = pack();
+  assert.equal(signed.status, 0, signed.stderr);
+  const archive = path.join(dir, signed.stdout.trim());
+  assert.ok(tarList(archive).includes('extension/firefox-signed.xpi'));
+  assert.ok(!tarList(archive).includes('extension/firefox-unsigned.xpi'));
+  assert.deepEqual(spawnSync('tar', ['-xzOf', archive, 'extension/firefox-signed.xpi']).stdout,
+    read(path.join(dir, input)));
+  add('META-INF/cose.sig');
+  assert.match(pack().stderr, /incomplete Mozilla signature files/);
+});
+
 
 test('make-archive.sh names Chromium archives and release builds correctly', { skip: SKIP }, (t) => {
   const dir = scratch(t, { git: true });
@@ -378,7 +409,7 @@ test('archive preserves separate command-scoped build epochs for both browsers',
   }
   for (const [browser, epoch, ext, renamed] of [
     ['chromium', '1800000001', '.zip', 'chromium.zip'],
-    ['firefox', '1800000103', '.xpi', 'firefox-signed.xpi'],
+    ['firefox', '1800000103', '.xpi', 'firefox-unsigned.xpi'],
   ]) {
     const pkg = fs.readdirSync(path.join(dir, 'dist')).find((name) => name.startsWith(`double-tap-to-refresh-${browser}-`) && name.endsWith(ext));
     fs.copyFileSync(path.join(dir, 'dist', pkg), path.join(dir, 'dist', renamed));
@@ -401,7 +432,7 @@ test('archive preserves separate command-scoped build epochs for both browsers',
 function packer(dir, browser = 'chromium') {
   assert.equal(build(dir, browser).status, 0);
   const extension = browser === 'chromium' ? '.zip' : '.xpi';
-  const packaged = browser === 'chromium' ? 'chromium.zip' : 'firefox-signed.xpi';
+  const packaged = browser === 'chromium' ? 'chromium.zip' : 'firefox-unsigned.xpi';
   const pkg = fs.readdirSync(path.join(dir, 'dist'))
     .find((n) => n.startsWith(`double-tap-to-refresh-${browser}-`) && n.endsWith(extension));
   fs.copyFileSync(path.join(dir, 'dist', pkg), path.join(dir, 'dist', packaged));
@@ -540,7 +571,7 @@ test('the unsigned Firefox signing directory must contain the unchanged license 
   assert.match(verify().stderr, /empty license in source/);
 });
 
-test('test release workflow makes one source archive and both packages rebuild byte-identically', { skip: SKIP }, (t) => {
+test('test release workflow exports five payloads with debug packages in debug/ with individual checksums and reproducible packages', { skip: SKIP || (spawnSync('sha256sum', ['--version'], { stdio: 'ignore' }).status !== 0 ? 'needs sha256sum' : false) }, (t) => {
   const dir = scratch(t, { git: true });
   const workflow = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'test release.yml'), 'utf8');
   const body = workflow.split('id: build\n        run: |\n')[1].split('\n      # archive:')[0];
@@ -552,9 +583,39 @@ test('test release workflow makes one source archive and both packages rebuild b
   assert.equal(result.status, 0, result.stderr);
   const bundle = path.join(dir, 'dist', 'test-release-bundle.tar.gz');
   const names = tarList(bundle);
-  assert.equal(names.length, 5);
-  assert.ok(names.includes('source.tar.gz'));
-  for (const name of ['debug/double-tap-to-refresh-chromium-debug.zip', 'debug/double-tap-to-refresh-firefox-debug.xpi']) assert.ok(names.includes(name), name);
+  const chromeName = 'double-tap-to-refresh-chromium-' + label(json(path.join(dir, 'manifests', 'chromium.json'))) + '.zip';
+  const firefoxName = 'double-tap-to-refresh-firefox-' + label(json(path.join(dir, 'manifests', 'firefox.json'))) + '.xpi';
+  const exports = new Map([
+    [chromeName.replace(/\.zip$/, '-unsigned.zip'), chromeName],
+    [firefoxName.replace(/\.xpi$/, '-unsigned.xpi'), firefoxName],
+    ['debug/double-tap-to-refresh-chromium-debug-unsigned.zip', 'debug/double-tap-to-refresh-chromium-debug.zip'],
+    ['debug/double-tap-to-refresh-firefox-debug-unsigned.xpi', 'debug/double-tap-to-refresh-firefox-debug.xpi'],
+    ['source.tar.gz', 'source.tar.gz'],
+  ]);
+  assert.deepEqual(names.sort(), [...exports.keys(), 'SHA256SUMS'].sort());
+  const extracted = path.join(dir, 'dist', 'bundle-extracted');
+  fs.mkdirSync(extracted);
+  assert.equal(run('tar', ['-xzf', bundle, '-C', extracted], dir).status, 0);
+  const checksums = read(path.join(extracted, 'SHA256SUMS')).toString('utf8').trim().split('\n');
+  assert.equal(checksums.length, 5);
+  const expected = [...exports].map(([name, local]) => {
+    const digest = sha(path.join(extracted, name));
+    assert.equal(digest, sha(path.join(dir, 'dist', local)), name + ' matches local payload');
+    return digest + '  ' + name;
+  });
+  assert.deepEqual(checksums.sort(), expected.sort());
+  assert.equal(run('sha256sum', ['--check', '--strict', 'SHA256SUMS'], extracted).status, 0);
+  const summary = read(path.join(dir, 'dist', 'summary')).toString('utf8');
+  for (const line of checksums) assert.ok(summary.includes(line), line);
+  assert.ok(summary.includes(sha(bundle) + '  dist/test-release-bundle.tar.gz'));
+  for (const name of exports.keys()) {
+    const file = path.join(extracted, name);
+    const original = read(file);
+    fs.appendFileSync(file, 'tampered');
+    assert.notEqual(run('sha256sum', ['--check', '--strict', 'SHA256SUMS'], extracted).status, 0, name);
+    fs.writeFileSync(file, original);
+  }
+  assert.equal(run('sha256sum', ['--check', '--strict', 'SHA256SUMS'], extracted).status, 0);
   const source = path.join(dir, 'dist', 'extracted');
   fs.mkdirSync(source);
   assert.equal(run('tar', ['-xzf', path.join(dir, 'dist', 'source.tar.gz'), '-C', source], dir).status, 0);
@@ -565,13 +626,31 @@ test('test release workflow makes one source archive and both packages rebuild b
   assert.equal(rebuilt.status, 0, rebuilt.stderr);
   const debug = run('python3', ['debug/build.py', '.', 'dist/debug'], source, env);
   assert.equal(debug.status, 0, debug.stderr);
-  for (const name of names.filter(n => n !== 'source.tar.gz')) {
-    assert.equal(sha(path.join(source, 'dist', name)), sha(path.join(dir, 'dist', name)), name);
+  for (const [name, local] of exports) {
+    if (name === 'source.tar.gz') continue;
+    assert.equal(sha(path.join(source, 'dist', local)), sha(path.join(extracted, name)), name);
   }
   for (const [browser, ext] of [['chromium', 'zip'], ['firefox', 'xpi']]) {
     const pkg = 'dist/debug/double-tap-to-refresh-' + browser + '-debug.' + ext;
     assert.notEqual(run('python3', ['scripts/verify-package.py', browser, '.', pkg, '--unsigned'], dir).status, 0);
-    assert.match(run('unzip', ['-p', pkg, 'manifest.json'], dir).stdout, /\[Debug\]/);
+    const manifest = JSON.parse(run('unzip', ['-p', pkg, 'manifest.json'], dir).stdout);
+    assert.equal(manifest.name, '__MSG_extensionName__');
+    assert.equal(manifest.action.default_title, manifest.name);
+    assert.equal(manifest.default_locale, 'en');
+    const localeDir = path.join(dir, 'src', '_locales');
+    const localeFiles = fs.readdirSync(localeDir).map(tag => '_locales/' + tag + '/messages.json').sort();
+    assert.ok(localeFiles.includes('_locales/en/messages.json'));
+    assert.deepEqual(zipList(path.join(dir, pkg)).filter(name => name.startsWith('_locales/')), localeFiles);
+    const normal = 'dist/double-tap-to-refresh-' + browser + '-' + label(json(path.join(dir, 'manifests', browser + '.json'))) + '.' + ext;
+    for (const name of localeFiles) {
+      const original = json(path.join(dir, 'src', name));
+      const normalCatalog = JSON.parse(run('unzip', ['-p', normal, name], dir).stdout);
+      const debugCatalog = JSON.parse(run('unzip', ['-p', pkg, name], dir).stdout);
+      assert.deepEqual(normalCatalog, original, browser + ': ' + name + ' normal');
+      assert.deepEqual(debugCatalog, {
+        ...original, extensionName: { ...original.extensionName, message: original.extensionName.message + ' [Debug]' },
+      }, browser + ': ' + name + ' debug');
+    }
   }
   const first = sha(bundle);
   assert.equal(spawnSync('bash', ['-c', script], { cwd: dir, encoding: 'utf8', env: {
@@ -580,7 +659,7 @@ test('test release workflow makes one source archive and both packages rebuild b
   assert.equal(sha(bundle), first, 'test bundle is also reproducible');
 });
 
-test('Release builds six unsigned handoff files with reproducible isolated debug packages', { skip: SKIP }, (t) => {
+test('Release builds six unsigned payloads and a verified checksum manifest with reproducible isolated debug packages', { skip: SKIP || (spawnSync('sha256sum', ['--version'], { stdio: 'ignore' }).status !== 0 ? 'needs sha256sum' : false) }, (t) => {
   const dir = scratch(t, { git: true });
   const workflow = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'release.yml'), 'utf8');
   const step = workflow.split(/^ {6}- name: /m).find(s => s.startsWith('Build and verify unsigned packages and source archives'));
@@ -592,6 +671,27 @@ test('Release builds six unsigned handoff files with reproducible isolated debug
   const dist = path.join(dir, 'dist');
   const assets = ['chromium.zip', 'firefox-unsigned.xpi', 'chromium-source.tar.gz', 'firefox-source.tar.gz', 'chromium-debug.zip', 'firefox-debug.xpi'];
   for (const asset of assets) assert.ok(fs.statSync(path.join(dist, asset)).size > 0, asset);
+  const manifestPath = path.join(dist, 'SHA256SUMS');
+  const expected = assets.map(asset => sha(path.join(dist, asset)) + '  ' + asset).join('\n') + '\n';
+  assert.equal(read(manifestPath).toString('utf8'), expected);
+  const publish = workflow.split(/^  publish:$/m)[1];
+  const guard = publish.split('          # Compare the complete canonical manifest')[1].split('          if ! draft=')[0].split('          (\n')[1].split('          )')[0].replace(/^ {12}/gm, '');
+  const verify = () => run('bash', ['-euo', 'pipefail', '-c', guard.replace(/^cd release\n/m, '')], dist);
+  assert.equal(verify().status, 0, 'publication checksum guard accepts exact payloads');
+  for (const asset of assets) {
+    const file = path.join(dist, asset);
+    const original = read(file);
+    fs.appendFileSync(file, 'tampered');
+    assert.notEqual(verify().status, 0, asset);
+    fs.writeFileSync(file, original);
+  }
+  for (const invalid of [expected.split('\n').slice(1).join('\n'), expected + expected, expected + '0'.repeat(64) + '  unexpected.zip\n']) {
+    fs.writeFileSync(manifestPath, invalid);
+    assert.notEqual(verify().status, 0, 'invalid checksum manifest must be rejected');
+  }
+  fs.writeFileSync(manifestPath, expected);
+  assert.equal(verify().status, 0);
+  assert.ok(read(path.join(dist, 'summary')).toString('utf8').includes(expected));
   assert.equal(sha(path.join(dist, assets[2])), sha(path.join(dist, assets[3])));
   const source = path.join(dist, 'rebuild');
   fs.mkdirSync(source);

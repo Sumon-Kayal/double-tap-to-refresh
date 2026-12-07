@@ -37,24 +37,26 @@
 I built Double Tap to Refresh to make refreshing webpages easier, especially on Android. Inspired by MIUI Quick Ball, it puts a movable refresh control within easy reach.
 
 > [!NOTE]
-> **Current version: 0.1.2-beta (Firefox 0.1.2) — pending official Mozilla Add-ons (AMO) approval.** I am awaiting Mozilla's review of the first public listing. I plan to publish the unsigned Chromium and Firefox packages, their debug builds and source archives first on GitHub under `0.1.2-beta`. Once Mozilla approves the submission, I will add the verified Mozilla-signed Firefox XPI to the same release. The add-on is not yet confirmed as publicly available on AMO. See [testing results](docs/TESTING.md) and [release automation](docs/RELEASES.md).
+> **Development version: 0.1.2.1-testing (Firefox 0.1.2.1). Testing builds only; the earlier Firefox 0.1.2 submission is awaiting official Mozilla Add-ons (AMO) approval.** I am awaiting Mozilla's review of the first public listing. I plan to publish the unsigned Chromium and Firefox packages, their debug builds and source archives first on GitHub under `0.1.2-beta`. Once Mozilla approves the submission, I will add the verified Mozilla-signed Firefox XPI to the same release. The add-on is not yet confirmed as publicly available on AMO. See [testing results](docs/TESTING.md) and [release automation](docs/RELEASES.md).
 
 | Property | Value |
 |---|---|
-| **Version** | 0.1.2-beta |
+| **Version** | 0.1.2.1-testing |
 | **Browsers** | Firefox 160+ (desktop and Android), Chromium 152+ |
 | **Permissions** | `storage` only. Runs on `http://` and `https://` pages, top frame only. |
 | **Network** | None at runtime. No analytics, accounts or browsing-history collection. Local builds may recover a missing license over HTTPS. |
 | **License** | [GPL-3.0-only](LICENSE.md) |
 
-## 0.1.2-beta highlights
+## 0.1.2.1-testing development highlights
 
-This release improves distribution and testing without changing the production refresh behavior or permissions:
+This development version adds browser-driven localization and separates release publication from Mozilla signing, without changing the refresh gestures or permissions:
 
-- Automatic listed AMO submission and recovery, with stricter signed-package integrity checks.
+- Browser-language selection (default: Follow browser) with a manual language menu directly below the live preview and before Appearance, and draft translations across 38 languages (39 locale catalogs), including the 22 scheduled Indian languages. All 39 catalogs contain all 41 messages; the settings title follows the selected language and the browser-managed name follows supported browser UI locales; native-speaker review and device tests are pending. See [language coverage](docs/USAGE.md#language).
+- Fresh installs and **Restore defaults** use Glass, 32 px, 85% background transparency, 350 ms timing, vibration on and docking off. Saved preferences are not migrated; the language and position have separate controls.
+- Four manual workflows: Test release, unsigned Release, Push Mozilla AMO and isolated AMO unlisted test. I select the branch and trigger time; no push or pull request automatically starts these workflows. See [release automation](docs/RELEASES.md#releases-and-automation).
 - Four local unsigned build variants, including separate diagnostic packages with a bounded exportable local log.
-- Seven planned GitHub release assets in two stages: six unsigned/source assets first, followed by the Mozilla-signed Firefox XPI after approval.
-- Expanded Android compatibility records, screenshots and platform build instructions.
+- Eight planned GitHub release assets in two stages: six unsigned/source payloads and `SHA256SUMS` first, followed by the Mozilla-signed Firefox XPI after approval.
+- Storage-race fixes, less redundant floating-ball rendering, opt-in Termux/Debian build-dependency tracking and cleanup, and expanded Android compatibility records. Unsupported Shahmukhi Punjabi falls back to English; Gurmukhi remains available.
 
 See the [changelog](docs/CHANGELOG.md) and [local regression audit](docs/TESTING.md#local-regression-audit-5-december-2026) for the recorded results and remaining checks.
 
@@ -70,9 +72,9 @@ Download a package from [GitHub Releases][Releases-url] or [development builds][
 | Firefox debug | `firefox-debug.xpi` (unsigned, diagnostic build) | [Desktop testing](docs/INSTALL.md#firefox-desktop) / [compatible Android installations](docs/INSTALL.md#firefox-for-android) |
 | Firefox signed | `firefox-signed.xpi` (normal build; pending AMO approval) | [Desktop](docs/INSTALL.md#firefox-desktop) / [Android](docs/INSTALL.md#firefox-for-android) |
 
-There are five installable packages in total (two Chromium and three Firefox), plus two source archives. Four unsigned packages are planned for initial publication; the signed Firefox package will follow after AMO approval and verification. These are the unified Release workflow's asset names; earlier releases and test bundles may use different filenames. Official Firefox Release and Beta require a signed XPI for permanent installation. The two source archives are buildable source, not installable extensions. See the [installation guide](docs/INSTALL.md) for details.
+There are five installable packages in total (two Chromium and three Firefox), plus two source archives and a checksum manifest. Four unsigned packages are planned for initial publication; the signed Firefox package will follow after AMO approval and verification. These are the release workflows' asset names; earlier releases and test bundles may use different filenames. Official Firefox Release and Beta require a signed XPI for permanent installation. The two source archives are buildable source, not installable extensions. See the [installation guide](docs/INSTALL.md) for details.
 
-For browser compatibility testing, Test release includes separate unsigned debug packages with a local exportable event log. The unified Release workflow is configured to publish seven assets: the five normal extension/source assets plus `chromium-debug.zip` and `firefox-debug.xpi` (both unsigned). Build them locally with `bash scripts/build.sh --debug`, or build normal and debug variants together with `bash scripts/build.sh --with-debug`. See [local build options](docs/BUILDING.md#local-build-options) and [Debug builds](debug/README.md). Normal release packages do not include the logger.
+For browser compatibility testing, Test release bundles four explicitly unsigned packages, with the two normal packages, shared source archive and `SHA256SUMS` at the archive root and the two diagnostic packages in `debug/`. Each of the five payloads has its own SHA-256 digest; debug packages include a local exportable event log. Release publishes six unsigned/source payloads, including `chromium-debug.zip` and `firefox-debug.xpi`, plus a downloadable `SHA256SUMS` manifest with six entries; Push Mozilla AMO independently adds the verified signed Firefox XPI. Build them locally with `bash scripts/build.sh --debug`, or build normal and debug variants together with `bash scripts/build.sh --with-debug`. See [local build options](docs/BUILDING.md#local-build-options) and [Debug builds](debug/README.md). Normal release packages do not include the logger. For a signed Firefox-only development build, I use the separate [AMO unlisted test workflow](docs/RELEASES.md#amo-unlisted-test), which produces an isolated signed test XPI without publishing a release.
 
 ## Android compatibility testing
 
@@ -84,17 +86,17 @@ The [0.1.1-beta testing release](https://github.com/Sumon-Kayal/double-tap-to-re
 
 - **Quick refresh:** double-tap with a finger, pen or mouse; a single pointer tap only shows a countdown ring.
 - **Movable control:** drag the ball to a convenient position, which is remembered across reloads, rotation and window resizing.
-- **Personalized appearance:** adjust size, transparency and Dark, Light or Glass styling.
+- **Personalized appearance:** adjust size, transparency and Dark, Light or Glass styling. The 0.1.2.1 defaults are Glass, 32 px and 85% transparency, with 350 ms double-tap timing.
 - **Interactive settings:** try gestures in a draggable live preview without refreshing the settings page.
 - **Optional docking and vibration:** tuck the ball against the edge and receive tactile feedback on supported devices.
 - **Keyboard access:** focus the ball with Tab and activate it with Enter or Space.
-- **Lightweight and private:** about 35 KB of script per page, no runtime libraries or network requests.
+- **Lightweight and private:** about 45 KB of script per page, no runtime libraries or network requests.
 
 See [Using it](docs/USAGE.md#using-it) for gestures and [Settings](docs/USAGE.md#settings) for configuration.
 
 ## Screenshots
 
-I captured these five original screenshots on Firefox Nightly for Android on 6 December 2026 (17:54–18:13 IST), using Double Tap to Refresh 0.1.2. They show the floating refresh button on the Wikipedia homepage, its browser-menu entry and the settings interface, in capture order.
+I captured these five original screenshots on Firefox Nightly for Android on 6 December 2026 (17:54–18:13 IST), using Double Tap to Refresh 0.1.2. They show the floating refresh button on the Wikipedia homepage, its browser-menu entry and the settings interface, in capture order. They are historical 0.1.2 captures, not screenshots of the localized 0.1.2.1 development build.
 
 <p align="center">
   <a href="Screenshots/Screenshot_2026-12-06-17-54-32-050_org.mozilla.fenix.jpg"><img src="Screenshots/Screenshot_2026-12-06-17-54-32-050_org.mozilla.fenix.jpg" alt="Floating Double Tap to Refresh button on the Wikipedia homepage" width="240"></a>

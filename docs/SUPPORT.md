@@ -17,7 +17,7 @@
 
 - A green placeholder on the AMO product page is not evidence of a broken installed extension icon. The browser icon comes from the manifest; the AMO listing images are managed separately. See [AMO product-page images](RELEASES.md#amo-product-page-images).
 - If the release stops on an incompatible tag, select a tag and workflow branch with matching signing helpers; do not move an existing release tag to bypass the check.
-- If signing succeeds but verification fails, retain the error and exact tag. Do not upload the signed file manually to bypass the integrity check. For pending approval or channel mismatch, follow [Firefox signing](RELEASES.md#firefox-signing).
+- If signing succeeds but verification fails, retain the error and exact tag. Do not upload the signed file manually to bypass the integrity check. For pending approval or channel mismatch, follow [Firefox signing](RELEASES.md#firefox-signing). For isolated signed development tests, re-run the same [AMO unlisted test](RELEASES.md#amo-unlisted-test) run to recover its allocated version. Select a branch containing the full workflow, not a default-branch registration placeholder.
 
 ## Reporting a problem
 

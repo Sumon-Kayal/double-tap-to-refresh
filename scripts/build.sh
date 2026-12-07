@@ -12,12 +12,19 @@ cd "$(dirname "$0")/.."
 
 usage() {
   echo "usage: scripts/build.sh [chromium|firefox|all] [--debug|--with-debug]" >&2
+  echo "  append --install-deps for optional tracked APT dependency installation" >&2
 }
 
 if [ "$#" -eq 1 ] && [ "$1" = --help ]; then
   usage 2>&1
   echo "  default: normal unsigned build; --debug: debug only; --with-debug: normal and debug"
   exit 0
+fi
+
+install_deps=false
+if [ "$#" -gt 0 ] && [ "${!#}" = --install-deps ]; then
+  install_deps=true
+  set -- "${@:1:$#-1}"
 fi
 
 browser=all
@@ -35,6 +42,10 @@ case "$browser" in
   all) targets=(chromium firefox) ;;
   *) targets=("$browser") ;;
 esac
+
+if [ "$install_deps" = true ]; then
+  bash scripts/build-deps.sh install
+fi
 
 if [ "$mode" != normal ]; then
   command -v python3 >/dev/null || die "debug builds require python3"

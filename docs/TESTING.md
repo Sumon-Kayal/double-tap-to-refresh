@@ -9,20 +9,36 @@
 | Local regression audit (5 December 2026, `c4823ec`) | 93/93 Node tests passed, 0 failed, 0 skipped; 14/14 Python signing tests passed separately (Python wrapper included in Node count) |
 | Local package integrity and reproducibility | Four unsigned variants reproduced byte-for-byte; 44/44 direct tampering checks passed; five-member Test release bundle reproduced |
 | Documentation and source consistency | 226 local links and anchors checked, zero broken; exact 71-file Git tree audited; all eleven production runtime files unchanged from `main` |
-| Hosted Test release #10 | 85 passed, 0 failed, 0 skipped |
+| Hosted Test release #15 | Passed on the earlier `updateg` commit `1b3cece`; predates native title localization and the new defaults |
+| Local `updateg` regression (6 December 2026, `ebbeeb8`) | 100/101 Node tests passed. One existing build-test assertion looks for `[Debug]` directly in the manifest rather than in the native locale catalog. |
+| [Hosted Test release #16](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47676830281) | 100/101 tests passed at `9101cc3`; the same stale debug-name assertion failed. The regression assertion has been corrected to check both manifests and every packaged native catalog against the normal build. The next hosted run confirmed the fix. |
+| [Hosted Test release](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47678909085) | 101/101 tests passed, zero failures or skips at `9c34528`; normal and debug builds verified and test bundle uploaded. This is the pre-optimization baseline. |
+| `0.1.3-dev` storage synchronization (`2428872`) | Four mocked scenarios passed (startup, cache restoration, overlapping reads and failed reads); updated content and debug syntax checked. All 26 native extension names match the custom catalog. Added a regression test; full Node suite and fresh package/device verification remain pending. |
+| Tracked build dependency cleanup | Opt-in local APT ledger and safe preview/apply cleanup implemented; mock regression coverage added. All 4 isolated Node mock-package-manager tests passed, including all-new cleanup, pre-existing tools, unexpected reverse-dependency removal refusal, changed versions and Termux Node LTS preservation. The tested scripts and test file matched the committed Git blob hashes. Bash syntax checks passed. Full hosted suite and real Termux/Linux package-manager execution pending. |
+| Cross-layer audit (7 December 2026, `28b1af1`) | 103 tracked files, 20 guides, 255 local links checked without broken links; no hosted run returned for this branch. Subsequent draft-release, signature-file and documentation safeguards need fresh hosted verification. |
+| 0.1.2.1 testing renumber | Both manifests and package labels synchronized. Isolated AMO version derivation supports three- and four-part versions, with regression coverage added. No live signing, publication or hosted test run performed. |
+| PR #13 review fixes | Punjabi script-aware English fallback regression coverage added; 17 targeted locale cases passed in an isolated JavaScript harness. Injected scripts total 44,952 bytes (46,000-byte budget). Existing manual branch dispatch and repository-level AMO secrets retained by maintainer choice; the environment gate was reverted and the two security findings were resolved as accepted risks. Fresh hosted tests and live signing remain pending. |
+| AMO unlisted test workflow | Manual branch-based signing, separate build and signing jobs, exact-commit checkout, verified artifact handoff, isolated test identity and artifact-only output; static workflow regression coverage added. Hosted execution and Mozilla approval not yet verified. |
+| Local archive naming and build guide maintenance | Added regression coverage for unsigned, complete signature-file sets and incomplete signature-file sets; signature-file inspection is not cryptographic authentication. Fresh full-suite and package verification pending. |
+| `0.1.3-dev` rendering optimization | Added three targeted regression tests for conditional dimension/color writes, language-only and mixed updates, and single-snapshot viewport layout. Fresh automated and browser verification pending. |
 | Chromium and Firefox unsigned packages | Built and payload-verified |
-| Shared source archive and test bundle | Earlier hosted upload succeeded; latest local bundle reproduced and five members verified |
+| Shared source archive and test bundle | Earlier five-member bundle reproduced. New six-file layout (two normal packages, source archive and SHA256SUMS at root; two debug packages in debug/) has regression coverage for filenames, individual digests, tampering and reproducibility; fresh hosted verification pending. |
 | Android browser testing | Maintainer reported 10 of 10 tested Android browsers working on 5 December 2026; Opera excluded |
 | Native Termux build | Successful maintainer-reported build and Waterfox and Cromite functionality tests on 4 December 2026 |
 | Chromium browser end-to-end suite | Earlier development run; latest revision not rerun |
 | Mozilla lint and signing | 0.1.1 Release retry: lint and unlisted signing succeeded; subsequent signed-payload verification failed |
 | Unified Release workflow | 0.1.1 build job passed; signed payload verification failed and automated publication was skipped; three packages were subsequently published manually |
 | 0.1.2-beta listed workflow and channel safeguards | Implemented with regression coverage; official Mozilla AMO approval pending (maintainer-reported, 6 December 2026); fresh hosted end-to-end result not independently verified |
-| Local debug modes and seven-asset Release | Implemented with regression checks for package isolation and reproducibility; full hosted and device verification pending |
-| Staged GitHub pre-release | Planned: verify and upload six unsigned/source assets from `0.1.2-beta`, then verify and add the Mozilla-signed XPI after approval; publication not yet confirmed |
+| Release checksum manifest | Six filename-specific digests in downloadable SHA256SUMS, checked again before publication. Regression coverage added for all six payloads, missing/duplicate/extra manifest entries and reproducibility; fresh hosted execution pending. |
+| Local debug modes and original seven-payload Release | Implemented with regression checks for package isolation and reproducibility; full hosted and device verification pending |
+| Browser-language localization (initially 0.1.3 development, now 0.1.2.1 testing) | All 39 draft catalogs contain 41 messages each; localized settings heading/tab title and native extension names added, with regression checks for catalog consistency; manual language override added; completeness and placeholder checks added. Source layout verified at `a195e7b`: live preview, Language, Appearance, Behavior; the layout regression expectation is updated to match. Native-speaker review, real-browser RTL/layout checks and fresh hosted regression pending |
+| Split release workflows | Implemented on development branch; fresh hosted verification pending |
+| Staged GitHub pre-release | Planned: identify the exact previously reviewed 0.1.2 source, verify and upload six unsigned/source payloads and SHA256SUMS from `0.1.2-beta`, then verify and add the Mozilla-signed XPI after approval; no 0.1.2-beta release listed on GitHub as of 7 December 2026 |
 | Firefox Nightly Android screenshots (6 December 2026) | 0.1.2 floating refresh button on Wikipedia, extension menu, appearance, behavior and license notice visible in five original captures; visual evidence only |
 
-[Hosted CI run #10](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47215362580) tested commit `9732391` on `updated` on 4 December 2026 (IST; 3 December UTC). The 85 tests include the Python signing-test wrapper; do not count its tests again as independent coverage. Both unsigned packages built and the test-release bundle was uploaded. This run predates the documentation reorganization at `616ab0a`; the reorganized documentation and its updated regression tests have not yet been verified by a fresh hosted run. [Run #9](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47205591651) remains recorded in the changelog as an earlier successful run.
+[Hosted Test release #15](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47675002118) passed on `updateg` at `1b3cece`. It covers the Language menu order, but not the later localized browser names or the changed defaults. [Test release #12](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47461911900) passed at the `0.1.2-beta` tagged commit `f2a4a33`; it did not sign or publish packages.
+
+[Hosted CI run #10](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47215362580) tested commit `9732391` on `updated` on 4 December 2026 (IST; 3 December UTC). The 85 tests include the Python signing-test wrapper; do not count its tests again as independent coverage. Both unsigned packages built and the test-release bundle was uploaded. This run predates the documentation reorganization at `616ab0a`; it is retained as historical evidence. [Run #9](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47205591651) remains recorded in the changelog as an earlier successful run.
 
 I used Chrome for Testing 153 with touch emulation in an earlier development run covering single, slow and double taps, hold-and-drag, position persistence, rotation, live settings, strict CSP, keyboard activation, options controls and both reload fallbacks. I haven't rerun the current suite (38 browser checks) against the current development revision.
 
@@ -67,9 +83,9 @@ I downloaded the Mozilla-signed XPI from the unlisted Developer Hub submission a
 | `double-tap-to-refresh-chromium-0.1.1-beta.zip` | Local unsigned Chromium build |
 | `double-tap-to-refresh-firefox-0.1.1-unsigned.xpi` | Local unsigned Firefox build |
 
-The release tag points to `7a6e7ae`, the `main` commit at publication. All three uploaded assets and their GitHub-recorded SHA-256 digests were confirmed; independent payload verification of the signed XPI is still outstanding. The GitHub pre-release flag was not set at inspection, although the version is named beta. This manual publication does not establish successful automated signing verification or publication of 0.1.2.
+The release tag points to `7a6e7ae`, the `main` commit at publication. All three uploaded assets and their GitHub-recorded SHA-256 digests were confirmed; independent payload verification of the signed XPI is still outstanding. The GitHub pre-release flag was not set at the earlier inspection; on 7 December 2026 the published `0.1.1-beta` release was marked as a pre-release. This manual publication does not establish successful automated signing verification or publication of 0.1.2.
 
-For 0.1.2-beta, I added regression checks for formatting-only manifest differences, semantic changes, malformed/duplicate keys, matching AMO channels and incompatible legacy tag helpers. The updated workflow defaults to listed submission and recovery. [PR #8](https://github.com/Sumon-Kayal/double-tap-to-refresh/pull/8) records the implementation and reported targeted test results; a fresh hosted run, actual signed-payload verification and public approval are still required. The separate local audit above records its exact tested revision; hosted and live signing verification remain pending.
+For 0.1.2-beta, I added regression checks for formatting-only manifest differences, semantic changes, malformed/duplicate keys, matching AMO channels and incompatible legacy tag helpers. The updated workflow defaults to listed submission and recovery. [PR #8](https://github.com/Sumon-Kayal/double-tap-to-refresh/pull/8) records the implementation and reported targeted test results. Test release #12 verified the tagged unsigned build. The later [Release #3](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47462442083) passed build, tests and lint but timed out waiting for Mozilla approval, so signed-payload verification and automated asset publication did not complete. Current approval and GitHub asset publication remain unconfirmed.
 
 ### Android browser testing
 
@@ -126,7 +142,7 @@ The [screenshot gallery](../Screenshots/README.md) contains five original Firefo
 
 ### Debug builds for the browser fleet
 
-Use the optional debug package from Test release or the unified GitHub Release to diagnose installation and behavior differences across Android browsers. The debug settings page provides a local event log and JSON export. Record browser and engine version, extension version, installation method, failed check and reproduction steps; review the export before sharing. For local testing use `bash scripts/build.sh firefox --debug` or `bash scripts/build.sh chromium --debug`; use `--with-debug` to compare the selected browser's normal and diagnostic variants. See [debug instructions](../debug/README.md). This is not a claim of new device-test results.
+Use the optional debug package from Test release or the GitHub Release to diagnose installation and behavior differences across Android browsers. The debug settings page provides a local event log and JSON export. Record browser and engine version, extension version, installation method, failed check and reproduction steps; review the export before sharing. For local testing use `bash scripts/build.sh firefox --debug` or `bash scripts/build.sh chromium --debug`; use `--with-debug` to compare the selected browser's normal and diagnostic variants. See [debug instructions](../debug/README.md). This is not a claim of new device-test results.
 
 #### Manual regression checklist
 
@@ -137,11 +153,12 @@ here once I've confirmed them on a device:
 - [ ] Confirm the floating ball appears on normal HTTP(S) pages.
 - [ ] Verify that a single tap does not reload and a double-tap reloads once.
 - [ ] Verify hold-and-drag and saved position after reload and rotation.
+- [ ] Verify that Language appears immediately after the preview and before Appearance; switch between Follow browser, a manual language and an RTL language, verify the heading and tab title update, reopen settings and check that the choice persists and existing controls remain usable. Test the browser-managed name with supported and unsupported browser UI locales separately; check the debug suffix.
 - [ ] Verify transparency, size, double-tap timing and Dark/Light/Glass appearance settings.
 - [ ] Verify the interactive settings preview and optional vibration where supported.
 - [ ] Verify edge docking, auto-hide and waking the ball.
-- [ ] Verify settings persistence and restore defaults.
-- [ ] Confirm the browser menu shows `Double Tap to Refresh` without the settings suffix, and opens the options page.
+- [ ] Confirm the fresh-install defaults (Glass, 32 px, 85% background transparency, 350 ms, vibration on, docking off; Follow browser). Verify an update preserves saved preferences, then use Restore defaults and confirm the six ball settings reset without resetting position or language.
+- [ ] Confirm the browser menu shows the localized name (English: `Double Tap to Refresh`) without a settings suffix and opens the options page.
 - [ ] Expand the short license notice and open the complete bundled GPLv3 license offline.
 
 These checks complement the automated tests; they do not imply coverage of every Android version or browser fork.

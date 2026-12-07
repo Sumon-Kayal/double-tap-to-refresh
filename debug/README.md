@@ -2,7 +2,7 @@
 
 [Release guide](../docs/RELEASES.md) · [Testing guide](../docs/TESTING.md)
 
-I include two **unsigned** debug variants alongside the normal Test release packages, in the bundle's `debug/` directory. The unified Release workflow also uploads the same diagnostic variants to the GitHub release as `chromium-debug.zip` and `firefox-debug.xpi`, without Mozilla signing. Choose the debug package only when troubleshooting. The name ends in `[Debug]`; Firefox has a distinct Gecko ID so it does not replace the official add-on. Chromium may load both unpacked copies, so disable the normal extension when testing to prevent two balls.
+I include two **unsigned** debug variants alongside the normal Test release packages, in the bundle's `debug/` directory, named `double-tap-to-refresh-chromium-debug-unsigned.zip` and `double-tap-to-refresh-firefox-debug-unsigned.xpi`. Verify them alongside the other three payloads using `sha256sum -c SHA256SUMS` after extraction. The unsigned Release workflow also uploads the same diagnostic variants to the GitHub release as `chromium-debug.zip` and `firefox-debug.xpi`, without Mozilla signing. Choose the debug package only when troubleshooting. The name ends in `[Debug]`; Firefox has a distinct Gecko ID so it does not replace the official add-on. Chromium may load both unpacked copies, so disable the normal extension when testing to prevent two balls.
 
 Open the debug extension's settings and scroll to **Debug log**. Reproduce the problem, press **Refresh log**, then **Copy** or **Export JSON**. If the browser blocks export or clipboard access, select the JSON text and copy manually. **Clear log** resets the local event buffer. Record the exact browser/version, OS, installation method and reproduction steps separately.
 

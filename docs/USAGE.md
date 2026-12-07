@@ -13,7 +13,7 @@
 
 Where the settings are:
 
-- **Firefox for Android:** browser menu → Extensions (or Add-ons) → Double Tap to Refresh. The action title is just the extension name; the settings page still opens, and the browser-provided gear icon is unchanged.
+- **Firefox for Android:** browser menu → Extensions (or Add-ons) → Double Tap to Refresh. In a supported browser language, look for the localized extension name. The action opens settings, and the browser-provided gear icon is unchanged.
 - **Firefox desktop:** the toolbar button, or Add-ons → Double Tap to Refresh → Preferences.
 - **Chromium:** the toolbar button, or `chrome://extensions` → Details → Extension options.
 
@@ -25,10 +25,10 @@ For a visual walkthrough of the floating refresh button on Wikipedia, the browse
 
 | Setting | Range | Default |
 |---|---|---|
-| Transparency (of the ball's background; the arrow stays solid) | 0–85 % | 35 % |
-| Size | 32–72 px | 44 px |
+| Transparency (of the ball's background; the arrow stays solid) | 0–85 % | 85 % |
+| Size | 32–72 px | 32 px |
 | Double-tap timing (time allowed between the first tap's release and the second tap's press) | 200–600 ms | 350 ms |
-| Look | Dark / Light / Glass | Dark |
+| Look | Dark / Light / Glass | Glass |
 | Vibration | On / Off (when supported) | On |
 | Dock to the edge | On / Off | Off |
 
@@ -42,11 +42,22 @@ For a visual walkthrough of the floating refresh button on Wikipedia, the browse
 **Reset controls**
 
 - *Reset position* returns the ball to its starting spot (right edge, 70 % down).
-- *Restore defaults* resets all six settings without clearing the saved position.
+- *Restore defaults* resets the six settings in the table to their fresh-install values without clearing the saved position or language. Existing saved settings remain in effect until you change or reset them.
+
+## Language
+
+Open the extension settings and find **Language** directly below the live preview and its timing hint, before Appearance. **Follow browser** is the default and uses the browser UI language (or the browser language property if the WebExtensions API is unavailable). You can select any of the 39 locale entries by its native name, even if the browser itself does not offer that language. The selection is saved locally and updates the settings heading, tab title, preview and floating-button labels in open tabs. Select Follow browser to return to automatic language selection. Reopen settings and reload ordinary tabs after changing the browser's own language. Unsupported browser locales and missing messages fall back to English. Restore defaults resets the six ball settings, not the separate language preference.
+
+| Coverage | Languages |
+|---|---|
+| Indian languages — complete draft catalogs | Assamese, Bengali, Bodo, Dogri, Gujarati, Hindi, Kannada, Kashmiri, Konkani, Maithili, Malayalam, Manipuri, Marathi, Nepali, Odia, Punjabi, Sanskrit, Santali, Sindhi, Tamil, Telugu, Urdu |
+| International | English, Arabic, Chinese (Simplified and Traditional), French, German, Indonesian, Italian, Japanese, Korean, Persian, Portuguese, Russian, Spanish, Thai, Turkish, Vietnamese |
+
+There are 38 languages represented by 39 locale catalogs, including all 22 scheduled Indian languages. All 39 catalogs contain the same 41 message keys (1,599 entries including English). These are draft translations, not native-speaker-approved localizations. Bodo, Kashmiri, Manipuri and Santali in particular require linguistic review. Missing-message fallback remains available for future catalog changes. Punjabi uses Gurmukhi; Kashmiri and Sindhi use Arabic script; Manipuri uses Bengali script; the initial Santali draft uses Latin script. Regional browser tags resolve to the available language catalog, except Punjabi tags requesting an unsupported script (including Shahmukhi `pa-PK` and `pa-Arab`), which fall back to English rather than Gurmukhi. An explicit Gurmukhi tag or manual Gurmukhi selection still works. Arabic, Persian, Urdu, Kashmiri and Sindhi settings use right-to-left layout. The settings heading and tab title use the selected language. The browser-managed extension name and action title use 26 native WebExtensions locale directories for supported browser UI languages; they fall back to English where no native catalog matches, independently of the manual settings preference. The manifest description, AMO listing, diagnostic log panel and authoritative GPLv3 legal text remain in English. The floating button's accessibility label and tooltip, settings controls, help text and status feedback are localized where available.
 
 ## Permissions and privacy
 
-- The only requested permission is `storage`. Settings and position are kept on your device in `storage.local`.
+- The only requested permission is `storage`. Settings, position and language preference are kept on your device in `storage.local`.
 - The extension runs on HTTP(S) pages in the top frame only. It makes no external network requests and collects no analytics, accounts or browsing history. Firefox gets `data_collection_permissions: none`.
 - The ball uses a closed shadow root and CSSOM styling to resist page CSS and restrictive Content-Security-Policy rules.
 - I use no third-party runtime code. The [license notice](LICENSE-NOTICE.md#license) and full bundled GPLv3 text are available offline.

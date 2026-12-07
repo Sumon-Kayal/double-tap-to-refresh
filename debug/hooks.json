@@ -63,8 +63,8 @@
       "ball.mount(document.documentElement);\n    globalThis.DTRDebug.record('content.mounted');"
     ],
     [
-      "if (Object.keys(next).length > 0) ball.update(next);",
-      "if (Object.keys(next).length > 0) {\n        globalThis.DTRDebug.record('content.settings-updated');\n        ball.update(next);\n      }"
+      "if (ball && Object.keys(next).length > 0) ball.update(next);",
+      "if (ball && Object.keys(next).length > 0) {\n      globalThis.DTRDebug.record('content.settings-updated');\n      ball.update(next);\n    }"
     ]
   ],
   "background.js": [
@@ -103,26 +103,27 @@
       "const byId = (id) => document.getElementById(id);\n  globalThis.DTRDebug.record('options.started');"
     ],
     [
-      "if (!canVibrate) byId('haptics-help').textContent = 'This browser can’t vibrate.';",
-      "if (!canVibrate) {\n    globalThis.DTRDebug.record('options.vibration-unavailable');\n    byId('haptics-help').textContent = 'This browser can’t vibrate.';\n  }"
+      "if (!canVibrate) byId('haptics-help').textContent = tr('vibrationUnavailable', 'This browser can’t vibrate.');",
+      "if (!canVibrate) {\n    globalThis.DTRDebug.record('options.vibration-unavailable');\n    byId('haptics-help').textContent = tr('vibrationUnavailable', 'This browser can’t vibrate.');\n  }",
+      2
     ],
     [
       "function showTiming({ gap, limit, ok }) {",
       "function showTiming({ gap, limit, ok }) {\n    globalThis.DTRDebug.record(ok ? 'options.timing-ok' : 'options.timing-missed');"
     ],
     [
-      "      say('Saved');",
-      "      globalThis.DTRDebug.record('options.saved');\n      say('Saved');",
-      2
+      "      say(tr('saved', 'Saved'));",
+      "      globalThis.DTRDebug.record('options.saved');\n      say(tr('saved', 'Saved'));",
+      3
     ],
     [
-      "      say('Couldn’t save. Try again.', true);",
-      "      globalThis.DTRDebug.record('options.save-failed');\n      say('Couldn’t save. Try again.', true);",
-      2
+      "      say(tr('saveFailed', 'Couldn’t save. Try again.'), true);",
+      "      globalThis.DTRDebug.record('options.save-failed');\n      say(tr('saveFailed', 'Couldn’t save. Try again.'), true);",
+      3
     ],
     [
-      "say('Position reset');",
-      "globalThis.DTRDebug.record('options.position-reset');\n      say('Position reset');"
+      "say(tr('resetDone', 'Position reset'));",
+      "globalThis.DTRDebug.record('options.position-reset');\n      say(tr('resetDone', 'Position reset'));"
     ],
     [
       "settings = sanitizeSettings();\n    pending = { ...settings };",

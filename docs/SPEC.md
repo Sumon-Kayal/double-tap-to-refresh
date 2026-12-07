@@ -39,7 +39,7 @@ I follow four design principles:
 
 - Display a floating refresh button above webpage content.
 - Keep it accessible while navigating the webpage.
-- Use a compact, circular design (44 px by default).
+- Use a compact, circular design (32 px by default).
 - Provide a recognizable refresh icon.
 - Maintain appropriate visual contrast against different webpage backgrounds: the icon is white with a soft dark halo, and the ball has a hairline light ring and a shadow, so it stays visible on light and dark pages and at high transparency.
 
@@ -65,7 +65,7 @@ I follow four design principles:
 
 - Provide a transparency adjustment setting.
 - Allow users to make the floating control less intrusive.
-- Apply transparency consistently to the control's background (0–85 %, default 35 %). The upper limit keeps the control findable.
+- Apply transparency consistently to the control's background (0–85 %, default 85 %). The upper limit keeps the control findable.
 - Preserve icon visibility and usability: the icon is never made transparent.
 
 ### 3.5 Persistent Preferences
@@ -76,7 +76,7 @@ Remember user preferences across browser sessions where technically supported:
 - Transparency level.
 - Other user-configurable settings: size (32–72 px), double-tap timing, look (dark/light/glass), haptics (on by default), and edge docking (off by default). The preview supports dragging and timing feedback.
 
-All of it is kept in `storage.local` on the device.
+The interface language is a separate local preference: Follow browser by default, or a supported manual choice. The Language selector sits directly below the live preview and timing hint, before Appearance and Behavior. The settings heading and tab title follow the selected locale; the manifest name and action title use native browser localization independently, with English fallback. Restore defaults leaves it unchanged; selecting Follow browser switches back to automatic language selection. All of it is kept in `storage.local` on the device.
 
 ## 4. User Interaction
 
@@ -96,7 +96,7 @@ All of it is kept in `storage.local` on the device.
 ### Floating Button
 
 - Shape: Circular.
-- Appearance: Minimalist. Dark (default), Light and Glass looks, with the refresh arrow and a hairline ring. Glass uses backdrop blur where supported and a tint otherwise.
+- Appearance: Minimalist. Dark, Light and Glass (default) looks, with the refresh arrow and a hairline ring. Glass uses backdrop blur where supported and a tint otherwise.
 - Icon: Refresh/reload symbol (a circular arrow).
 - Position: User-controlled. Default: right edge, 70 % down.
 - Layering: Above ordinary webpage content (highest z-index) and hidden when printing.
@@ -118,13 +118,16 @@ I use Manifest V3 with the WebExtensions API on both browser families.
 | Component | Responsibility |
 |---|---|
 | Manifest (two files) | `manifests/chromium.json` and `manifests/firefox.json`. They differ only in the background declaration and the browser-specific keys in 6.3. |
+| Locale module (`locale.js`) | Resolves the browser UI language or saved manual override and provides small localized floating-button labels. |
+| Settings catalog (`locales.js`) | Options-only bundled messages, localized heading and tab title, per-message English fallback and right-to-left presentation. |
+| Native locale catalogs | Browser-managed extension and action names for supported UI locales; English default. |
 | Shared module (`shared.js`) | Settings schema, position maths, and the ball itself (look and gestures). Loaded by the content script and by the options page, so the preview behaves like the real ball. |
-| Content script | Creates the ball on `http://` and `https://` pages, in the top frame only; asks the background to reload; applies setting changes. |
+| Content script | Creates the ball on ordinary HTML documents at `http://` and `https://` URLs, in the top frame only; asks the background to reload; applies setting changes. Per-key revisions preserve newer storage events during startup and cache restoration; superseded reads are ignored. |
 | Background script | Chromium: service worker. Firefox: non-persistent event page. Reloads the requesting tab and opens the options page from the toolbar button. |
 | Options page | Preferences with a live preview, opened in a tab. |
-| Storage API | `storage.local`, keys `settings` and `position`. |
+| Storage API | `storage.local`, keys `settings`, `position` and `language`. |
 
-Both browser variants share one source: `src/` is copied next to the right manifest by `scripts/build.sh`, which also saves the complete, unchanged license as `LICENSE.txt` in each build. A local build may recover a missing license from GNU over HTTPS only if the download matches the original license SHA-256. Failed recovery and existing empty licenses must fail the build. GitHub Actions must fail on missing licenses without downloading a replacement. CI verifies the packaged license and options page against source, including the unsigned Firefox directory before signing. Unsigned payloads are byte-checked. Signed Firefox verification allows known Mozilla signature entries and equivalent JSON serialization of the manifest, while rejecting semantic changes and other payload differences. This is payload comparison, not independent cryptographic signature verification. Release must reject incompatible tagged signing helpers and enforce the selected Mozilla channel before publishing; see [release automation](RELEASES.md). Documentation screenshots and AMO listing metadata are outside `src/` and are not installed runtime assets. Both workflows derive unsigned debug variants from an isolated source copy; the unified Release uploads the two debug packages alongside its five normal extension/source assets. Only the normal Firefox directory enters the Mozilla signing step.
+Both browser variants share one source: `src/` is copied next to the right manifest by `scripts/build.sh`, which also saves the complete, unchanged license as `LICENSE.txt` in each build. A local build may recover a missing license from GNU over HTTPS only if the download matches the original license SHA-256. Failed recovery and existing empty licenses must fail the build. GitHub Actions must fail on missing licenses without downloading a replacement. CI verifies the packaged license and options page against source, including the unsigned Firefox directory before signing. Unsigned payloads are byte-checked. Signed Firefox verification allows known Mozilla signature entries and equivalent JSON serialization of the manifest, while rejecting semantic changes and other payload differences. This is payload comparison, not independent cryptographic signature verification. Push Mozilla AMO must reject incompatible tagged signing helpers and enforce the selected Mozilla channel before publishing; see [release automation](RELEASES.md). Documentation screenshots and AMO listing metadata are outside `src/` and are not installed runtime assets. Test release exports two normal unsigned packages, the shared source archive and a SHA256SUMS manifest at the bundle root, plus two explicitly unsigned debug packages in debug/; five individual SHA-256 digests are verified before archiving, with the outer bundle digest reported separately. Test release and Release derive unsigned debug variants from an isolated source copy; Release uploads the two debug packages alongside four normal unsigned/source payloads and a SHA256SUMS manifest containing exactly six filename-specific SHA-256 entries, verified against the transferred files before publication; Push Mozilla AMO adds the signed Firefox package separately. The normal production Firefox directory enters production signing; AMO unlisted test independently derives a normal Firefox test package with a separate Gecko ID, run-number version suffix and native name suffix, and uploads only the signed test XPI as a three-day artifact. Neither signs debug packages. All four full GitHub workflows are manually dispatched with maintainer-selected branches and timing. The two signing workflows retain the existing repository secrets and separate signing jobs; untrusted branch execution remains a documented credential risk, not a mitigated one. The isolated AMO test uses the first three source version components plus the run number as the fourth component, supporting the 0.1.2.1 testing version. Both signing workflows require the recognized signature-file set in the resulting XPI; this is not cryptographic authentication. Release and Push Mozilla AMO reject draft releases before building and again before publishing.
 
 ### 6.2 APIs
 
@@ -155,14 +158,14 @@ Compatibility rules:
 
 - Prioritize Firefox for Android, then Chromium-based mobile browsers that support the required extension APIs.
 - Validate desktop compatibility separately.
-- Avoid browser-specific APIs where possible; use only APIs that Firefox for Android supports (`tabs`, `storage`, `runtime`, `options_ui`, `action` with no popup).
+- Avoid browser-specific APIs where possible; use only APIs that Firefox for Android supports (`tabs`, `storage`, `runtime`, `i18n`, `options_ui`, `action` with no popup).
 
 ### 6.4 Firefox and Android specifics
 
 - **Manifest keys.** `browser_specific_settings.gecko` carries the add-on ID, `strict_min_version` and `data_collection_permissions: { "required": ["none"] }`, which Mozilla requires of new extensions. `gecko_android` is present so the add-on is offered on Android.
 - **Host access.** From Firefox 127, the `http://*/*` and `https://*/*` content-script patterns are shown in the install prompt. Users can revoke site access later, so if the ball doesn't appear, check the add-on's permissions. Firefox does not show host permissions that an update newly requests, so the match patterns should stay the same across updates.
-- **Installing.** Release and Beta builds of Firefox for Android run only signed add-ons. Development: `web-ext run --target=firefox-android` over `adb`. Distribution: the maintainer Release workflow defaults to automatic listed AMO submission with unlisted signing available explicitly. Once the public listing is approved, users can install from AMO; the signed file is also available for compatible file installation through the hidden debug menu. Mozilla says Nightly can install a zipped, unsigned file the same way. Installation steps are in [INSTALL.md](INSTALL.md); build and signing details are in [BUILDING.md](BUILDING.md).
-- **Settings.** The options page opens in a tab, reached from Add-ons → the extension → Settings. The toolbar action (shown as a menu entry on Android) opens it too. Both manifests set `action.default_title` to `Double Tap to Refresh`, with no settings suffix; the action still opens the options page.
+- **Installing.** Release and Beta builds of Firefox for Android run only signed add-ons. Development: `web-ext run --target=firefox-android` over `adb`. Distribution: the maintainer Push Mozilla AMO workflow defaults to automatic listed AMO submission with unlisted signing available explicitly. Once the public listing is approved, users can install from AMO; the signed file is also available for compatible file installation through the hidden debug menu. Mozilla says Nightly can install a zipped, unsigned file the same way. Installation steps are in [INSTALL.md](INSTALL.md); build and signing details are in [BUILDING.md](BUILDING.md).
+- **Settings.** The options page opens in a tab, reached from Add-ons → the extension → Settings. The toolbar action (shown as a menu entry on Android) opens it too. Both manifests set `name` and `action.default_title` to `__MSG_extensionName__`, with English (`en`) as the default locale. The action opens the options page and shows the browser-localized name without a settings suffix, independently of the language selected inside the extension.
 - **Touch.** The ball uses Pointer Events with `touch-action: none` and its own hold timer, and cancels `contextmenu` so a long press doesn't open the browser's menu. Double-tap-to-zoom and pull-to-refresh don't start from the ball.
 - **Private windows.** Firefox runs extensions in private windows only when the user allows it.
 - **Dynamic toolbar and rotation.** Position is stored as ratios and recomputed from the current viewport on `resize`.
@@ -187,9 +190,9 @@ I follow the principle of least privilege. The user-facing [privacy policy](PRIV
 
 ## 8. Performance Requirements
 
-- Keep the content script lightweight (about 35 KB unminified, comments and license header included, no libraries).
+- Keep the content script lightweight (about 45 KB unminified, comments and license header included, no libraries).
 - Avoid unnecessary background processing: the background wakes only for a message or a toolbar click.
-- Minimize DOM manipulation: one host element and one button per page.
+- Minimize DOM manipulation: one host element and one button per page. Rewrite dimensions and SVG colors only when their settings change, use one bounds snapshot per layout, and avoid geometry or paint work on fixed-ball language-only updates. Keep the preview layout responsive to translated content.
 - Avoid interfering with webpage scrolling and touch interactions: only touches that start on the ball are affected.
 - Ensure the floating control does not significantly affect page performance. Dragging moves the ball with the compositor-friendly `translate` property, and it saves once, on release.
 
@@ -221,9 +224,12 @@ Its central idea is simple:
 
 | Setting | Default | Range |
 |---|---|---|
-| Transparency | 35 % | 0–85 % |
-| Size | 44 px | 32–72 px |
+| Transparency | 85 % | 0–85 % |
+| Size | 32 px | 32–72 px |
 | Double-tap timing | 350 ms | 200–600 ms |
+| Look | Glass | Dark / Light / Glass |
+| Vibration | On | On / Off (when supported) |
+| Edge docking | Off | On / Off |
 | Hold before drag | 380 ms | fixed |
 | Movement tolerance | 10 px | fixed |
 | Gap to viewport edge | 6 px | fixed |

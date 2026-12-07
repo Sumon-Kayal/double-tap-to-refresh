@@ -28,15 +28,15 @@
   // which also returns Promises in Manifest V3.
   const api = globalThis.browser ?? globalThis.chrome;
 
-  const STORAGE = Object.freeze({ settings: 'settings', position: 'position' });
+  const STORAGE = Object.freeze({ settings: 'settings', position: 'position', language: 'language' });
   const MESSAGE = Object.freeze({ reload: 'dtr:reload-tab', reloadFailed: 'dtr:reload-failed' }); // keep in sync with background.js
 
   const LOOKS = Object.freeze(['dark', 'light', 'glass']);
   const DEFAULTS = Object.freeze({
-    transparency: 0.35,
-    size: 44,
+    transparency: 0.85,
+    size: 32,
     doubleTapMs: 350,
-    look: 'dark',
+    look: 'glass',
     haptics: true, // short vibration when the ball is grabbed and when it refreshes
     dock: false, // snap to the nearest edge and tuck away when idle
   });
@@ -266,8 +266,14 @@
     const glyph = buildIcon();
     const ring = buildRing();
     face.type = 'button';
-    face.setAttribute('aria-label', 'Refresh page');
-    face.title = 'Double-tap to refresh';
+    const locale = globalThis.DTRLocale;
+    function localizeFace() {
+      face.setAttribute('aria-label', locale?.label('refreshPage', 'Refresh page') ?? 'Refresh page');
+      face.title = locale?.label('refreshTitle', 'Double-tap to refresh') ?? 'Double-tap to refresh';
+      if (locale) face.lang = locale.language;
+    }
+    if ('language' in options) locale?.setPreference(options.language);
+    localizeFace();
     face.append(ring.svg, glyph.svg);
     root.append(face);
 
@@ -420,8 +426,7 @@
       }
     }
 
-    function place(left, top, animated = false) {
-      const b = bounds();
+    function place(left, top, animated = false, b = bounds()) {
       const t = travel(b.w, b.h, cfg.size);
       curLeft = clamp(left, b.x + t.minX, b.x + t.maxX);
       curTop = clamp(top, b.y + t.minY, b.y + t.maxY);
@@ -434,7 +439,7 @@
     function layout(animated = false) {
       const b = bounds();
       const p = toPixels(effectivePos(), b.w, b.h, cfg.size);
-      place(b.x + p.left, b.y + p.top, animated);
+      place(b.x + p.left, b.y + p.top, animated, b);
     }
 
     // ---- Docking: tuck into the edge when idle, slide back out on touch.
@@ -750,15 +755,22 @@
         }
       },
       isMounted: () => host.isConnected,
-      /** next may contain `settings` and/or `position`; a missing value means "back to the default". */
+      /** Update supplied settings, position or language; undefined resets that field. */
       update(next = {}) {
+        if ('language' in next) {
+          locale?.setPreference(next.language);
+          localizeFace();
+          // A fixed-size icon needs no geometry or paint changes for text alone.
+          // Keep the contained preview layout in case translated text resizes it.
+          if (!container && !('settings' in next) && !('position' in next)) return;
+        }
         let glide = false;
         if ('settings' in next) {
-          const wasDocked = cfg.dock;
+          const previous = cfg;
           cfg = sanitizeSettings(next.settings);
-          applySize();
-          applyLook();
-          if (cfg.dock !== wasDocked) {
+          if (cfg.size !== previous.size) applySize();
+          if (cfg.look !== previous.look) applyLook();
+          if (cfg.dock !== previous.dock) {
             // Turning docking on glides the ball to its edge, then tucks it in when idle.
             glide = true;
             tucked = false;

@@ -110,11 +110,11 @@ test('README, installation and development guides and SPEC match the manifests',
 });
 
 test('the size of the per-page script in README and SPEC matches the files', () => {
-  const bytes = ['shared.js', 'content.js'].reduce((sum, f) => sum + fs.statSync(path.join(ROOT, 'src', f)).size, 0);
+  const bytes = ['locale.js', 'shared.js', 'content.js'].reduce((sum, f) => sum + fs.statSync(path.join(ROOT, 'src', f)).size, 0);
   for (const [name, text] of [['README', README], ['SPEC', SPEC]]) {
     const claimed = Number(/about (\d+) KB/.exec(text)?.[1]);
     assert.ok(claimed > 0, `${name} should state the size`);
-    assert.ok(Math.abs(claimed * 1000 - bytes) <= 1000, `${name} says about ${claimed} KB, but shared.js + content.js are ${bytes} bytes`);
+    assert.ok(Math.abs(claimed * 1000 - bytes) <= 1000, `${name} says about ${claimed} KB, but locale.js + shared.js + content.js are ${bytes} bytes`);
   }
 });
 
@@ -158,8 +158,10 @@ test('every script is named in documentation, and documentation shows the usage 
   for (const browser of ['chromium', 'firefox']) {
     assert.ok(RELEASES.includes(`${browser}-<branch>-<mode>-<version>.tar.gz`), `documentation should show the ${browser} archive name`);
   }
-  for (const inner of ['chromium.zip', 'firefox-signed.xpi']) {
-    assert.ok(makeArchive.includes(`packaged_as=${inner}`) && RELEASES.includes(inner), `${inner} is stored in the archive and shown in documentation`);
+  const verifier = read('scripts', 'verify-package.py');
+  assert.ok(makeArchive.includes('--archive-name'), 'archive naming must follow verified payload classification');
+  for (const inner of ['chromium.zip', 'firefox-unsigned.xpi', 'firefox-signed.xpi']) {
+    assert.ok(verifier.includes(`"${inner}"`) && RELEASES.includes(inner) && BUILDING.includes(inner), `${inner} is classified and documented`);
   }
   if (read('scripts', 'lib.sh').includes('.source-date-epoch')) {
     assert.ok(RELEASES.includes('.source-date-epoch'), 'documentation should explain .source-date-epoch');
@@ -179,8 +181,8 @@ test('RELEASES describes the workflows as they are: names, jobs, secrets, artifa
     assert.ok(RELEASES.includes(`**${name}**`), `RELEASES should call ${file} **${name}**`);
   }
 
-  const jobs = [...workflow('release.yml').matchAll(/^ {2}[\w-]+:\n {4}name: (.+)$/gm)].map((m) => m[1]);
-  assert.equal(jobs.length, 3, 'the Release workflow has three jobs');
+  const jobs = ['release.yml', 'push_mozilla_AMO.yml'].flatMap(file => [...workflow(file).matchAll(/^ {2}[\w-]+:\n {4}name: (.+)$/gm)].map(m => m[1]));
+  assert.equal(jobs.length, 5, 'the release workflows have five jobs in total');
   for (const job of jobs) assert.ok(RELEASES.includes(`*${job}*`), `RELEASES should name the job *${job}*`);
 
   const secrets = new Set(WORKFLOWS.flatMap((f) => [...workflow(f).matchAll(/secrets\.(\w+)/g)].map((m) => m[1])));
@@ -188,8 +190,8 @@ test('RELEASES describes the workflows as they are: names, jobs, secrets, artifa
   for (const secret of secrets) assert.ok(RELEASES.includes(`\`${secret}\``), `RELEASES should name the secret ${secret}`);
 
   const release = workflow('release.yml');
-  const uploads = release.split(/^ {6}- name: /m).filter((step) => step.includes('uses: actions/upload-artifact@'));
-  for (const artifact of ['Unified-Unsigned-Files', 'Unified-Firefox-Unsigned-Dir', 'Unified-Firefox-Signed']) {
+  const uploads = ['release.yml', 'push_mozilla_AMO.yml'].flatMap(file => workflow(file).split(/^ {6}- name: /m).filter(step => step.includes('uses: actions/upload-artifact@')));
+  for (const artifact of ['Release-Unsigned-Files', 'AMO-Firefox-Source', 'AMO-Firefox-Unsigned-Dir', 'AMO-Firefox-Signed']) {
     const upload = uploads.find((step) => step.includes('name: ' + artifact + '\n'));
     assert.ok(upload && /retention-days: 1/.test(upload), artifact);
     assert.ok(RELEASES.includes(artifact), `RELEASES should name ${artifact}`);
@@ -197,7 +199,7 @@ test('RELEASES describes the workflows as they are: names, jobs, secrets, artifa
   assert.ok(RELEASES.includes('kept for one day'));
   assert.ok(RELEASES.includes('one-day artifact'));
 
-  const assets = ['chromium.zip', 'chromium-source.tar.gz', 'firefox-signed.xpi', 'firefox-unsigned.xpi', 'firefox-source.tar.gz', 'chromium-debug.zip', 'firefox-debug.xpi'];
+  const assets = ['chromium.zip', 'chromium-source.tar.gz', 'firefox-signed.xpi', 'firefox-unsigned.xpi', 'firefox-source.tar.gz', 'chromium-debug.zip', 'firefox-debug.xpi', 'SHA256SUMS'];
   for (const asset of assets) {
     assert.ok(RELEASES.includes('`' + asset + '`'), asset + ' should be documented in RELEASES');
     assert.ok(INSTALL.includes('`' + asset + '`'), asset + ' should be documented in INSTALL');
@@ -206,7 +208,7 @@ test('RELEASES describes the workflows as they are: names, jobs, secrets, artifa
   const testRelease = workflow('test release.yml');
   const days = Number(/retention-days: (\d+)/.exec(testRelease)[1]);
   assert.ok(RELEASES.includes(`kept ${days} days`), 'RELEASES should give the retention of the test release');
-  for (const file of ['test-release-bundle.tar.gz', 'source.tar.gz']) {
+  for (const file of ['test-release-bundle.tar.gz', 'source.tar.gz', 'SHA256SUMS']) {
     assert.ok(testRelease.includes(file) && RELEASES.includes(file), `${file} is made by the test release and named in RELEASES`);
   }
   assert.match(release, /^ {6}tag:\n {8}description: Release tag[^\n]*\n {8}required: true/m);

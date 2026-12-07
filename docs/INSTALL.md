@@ -14,7 +14,7 @@ Choose the package for your browser, then follow the matching installation instr
 | Firefox debug | `firefox-debug.xpi` (unsigned, diagnostic build) | [Desktop testing](#firefox-desktop) / [compatible Android installations](#firefox-for-android) |
 | Firefox signed | `firefox-signed.xpi` (normal build; pending AMO approval) | [Desktop](#firefox-desktop) / [Android](#firefox-for-android) |
 
-The complete release contains five installable packages (two Chromium and three Firefox) plus two source archives. The signed Firefox package will follow after AMO approval and verification. Both debug packages are unsigned and intended for diagnostics.
+The complete release contains five installable packages (two Chromium and three Firefox) plus two source archives and a checksum manifest. The signed Firefox package will follow after AMO approval and verification. Both debug packages are unsigned and intended for diagnostics.
 
 Get packages from [GitHub Releases][Releases-url] when available, or use [Test release](RELEASES.md#releases-and-automation) for unsigned development builds. After the public Mozilla Add-ons listing becomes available, install from AMO directly when possible; the listed 0.1.2 release is still awaiting verified publication. Open a normal HTTP(S) webpage and double-tap the floating ball. Press and hold (about 0.4 s) to move it.
 
@@ -52,17 +52,22 @@ Choose how to get the extension:
 | `chromium-source.tar.gz`, `firefox-source.tar.gz` | Identical full source archives for rebuilding either variant; not installable extensions |
 | `chromium-debug.zip` | Unsigned diagnostic variant; extract separately for testing |
 | `firefox-debug.xpi` | Unsigned diagnostic variant with a separate Gecko ID; compatible development installations only |
+| `SHA256SUMS` | SHA-256 checksums for the six unsigned/source files; not installable |
 
-The current manually published [0.1.1-beta release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.1-beta) uses three different filenames: `c54f0ed0fec84b11a04b-0.1.1.xpi` (Mozilla-signed unlisted), `double-tap-to-refresh-chromium-0.1.1-beta.zip` (unsigned), and `double-tap-to-refresh-firefox-0.1.1-unsigned.xpi`. Choose the signed XPI for regular Firefox installation; these are not the seven planned 0.1.2 assets. For `0.1.2-beta`, the unsigned normal and debug packages and both source archives are planned for initial GitHub publication. The Mozilla-signed Firefox XPI will be added to the same pre-release after official AMO approval and verification. Until then, unsigned Firefox packages require a compatible development installation; they are not a substitute for a signed XPI on standard Firefox Release or Beta. Earlier releases and test builds can use versioned filenames instead. See [Releases and automation](RELEASES.md#unified-release-workflow) for how these seven assets are produced.
+Download the six unsigned/source files and `SHA256SUMS` into the same directory, then run `sha256sum -c SHA256SUMS`. The signed XPI is verified separately; this manifest does not cover it.
+
+The current manually published [0.1.1-beta release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.1-beta) uses three different filenames: `c54f0ed0fec84b11a04b-0.1.1.xpi` (Mozilla-signed unlisted), `double-tap-to-refresh-chromium-0.1.1-beta.zip` (unsigned), and `double-tap-to-refresh-firefox-0.1.1-unsigned.xpi`. Choose the signed XPI for regular Firefox installation; these are not the eight planned 0.1.2 assets. For `0.1.2-beta`, the unsigned normal and debug packages and both source archives, together with `SHA256SUMS`, are planned for initial GitHub publication. The Mozilla-signed Firefox XPI will be added to the same pre-release after official AMO approval and verification. Until then, unsigned Firefox packages require a compatible development installation; they are not a substitute for a signed XPI on standard Firefox Release or Beta. Earlier releases and test builds can use versioned filenames instead. See [Releases and automation](RELEASES.md#unified-release-workflow) for how these eight assets are produced.
 
 **Download a test build without a computer**
 
 1. Sign in to GitHub and open the [Test release workflow][Test build-url].
-2. Select a completed successful run for your chosen branch, or run the workflow if you have repository permissions.
+2. Select a completed successful run for your chosen branch, or, if you have repository permissions, choose **Run workflow**, select the branch under *Use workflow from*, and launch it manually.
 3. Open its **Artifacts** section and download `test-release-bundle.tar.gz` before it expires.
-4. Extract the bundle and select the normal package for your browser. For diagnostic testing only, choose the corresponding unsigned variant in `debug/`. The shared `source.tar.gz` is included for reproducible normal and debug builds.
+4. Extract the bundle. From the extracted directory, run `sha256sum -c SHA256SUMS` to verify all five payloads, or compare the individual SHA-256 digests using a checksum utility. Select the normal `-unsigned.zip` or `-unsigned.xpi` package for your browser. For diagnostics, choose the corresponding `-debug-unsigned.zip` or `-debug-unsigned.xpi` file in `debug/`. The shared `source.tar.gz` remains at the archive root for reproducible normal and debug builds.
 
 For local diagnostic packages, see [local build options](BUILDING.md#local-build-options). Debug variants have a separate name and Firefox ID; disable the normal copy before testing so the two extensions do not display overlapping refresh balls.
+
+For a signed Firefox development build, use the [AMO unlisted test workflow](RELEASES.md#amo-unlisted-test). Download `amo-unlisted-test.xpi` from a successful run within three days and install the XPI unchanged using the signed Firefox instructions below. It has a separate add-on ID and does not replace the production extension. Disable other variants before testing. No Mozilla developer account is needed to install the maintainer's signed artifact.
 
 These are development builds, not store releases. The downloads badge counts GitHub release assets, not installations or workflow artifacts.
 
@@ -81,7 +86,7 @@ For temporary testing, use the generated `firefox/` directory if you built from 
 
 ```sh
 mkdir firefox
-unzip double-tap-to-refresh-firefox-0.1.2.xpi -d firefox
+unzip double-tap-to-refresh-firefox-0.1.2.1.xpi -d firefox
 ```
 
 Use the actual downloaded filename if it differs. Extract only into an empty folder, with `manifest.json` directly inside `firefox/`. A graphical archive manager can do the same (rename a copy to `.zip` if necessary).
@@ -128,11 +133,16 @@ Only if you need to sign your own independent build, follow steps 1 and 2 first:
 
    ```sh
    npm install --global web-ext@10.9.0
-   web-ext sign --channel=unlisted --source-dir=firefox --api-key=<key> --api-secret=<secret>
+   read -r -p 'Mozilla JWT issuer: ' WEB_EXT_API_KEY
+   read -r -s -p 'Mozilla JWT secret: ' WEB_EXT_API_SECRET
+   printf '\n'
+   export WEB_EXT_API_KEY WEB_EXT_API_SECRET
+   web-ext sign --channel=unlisted --source-dir=firefox --no-config-discovery
+   unset WEB_EXT_API_KEY WEB_EXT_API_SECRET
    ```
 
-   Replace the placeholders with keys from your own addons.mozilla.org developer account. This writes a signed `.xpi` to `web-ext-artifacts/`.
-   The maintainer's [Release workflow](RELEASES.md#unified-release-workflow) instead defaults to automated **listed** submission, with an explicit **unlisted** option and signing keys stored as GitHub secrets.
+   Enter the keys from your own addons.mozilla.org developer account when prompted in Bash. The secret is not echoed or included in command history. Unset both variables after signing (also after a failed run). This writes a signed `.xpi` to `web-ext-artifacts/`.
+   The maintainer's [Push Mozilla AMO workflow](RELEASES.md#firefox-signing) instead defaults to automated **listed** submission, with an explicit **unlisted** option and signing keys stored as GitHub secrets.
 3. On the phone: *Settings → About Firefox*, tap the Firefox logo five times to enable the debug menu, then go back to
    Settings, copy or download the XPI from your computer to your phone, and choose **Install extension from file**. (Mozilla's bug tracker says that option needs Android 10 or newer.)
 

@@ -38,11 +38,17 @@ def build(source, output, browser="all"):
                     raise ValueError(f"Debug hook no longer matches {name}: {before}")
                 text = text.replace(before, after)
             file.write_text(text, encoding="utf-8")
+        # Preserve the debug marker in every browser-localized name, in the isolated copy only.
+        for file in (work / "src" / "_locales").glob("*/messages.json"):
+            catalog = json.loads(file.read_text(encoding="utf-8"))
+            catalog["extensionName"]["message"] += " [Debug]"
+            file.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         for browser in targets:
             file = work / "manifests" / f"{browser}.json"
             manifest = json.loads(file.read_text(encoding="utf-8"))
-            manifest["name"] += " [Debug]"
-            manifest["action"]["default_title"] += " [Debug]"
+            if manifest["name"] != "__MSG_extensionName__":
+                manifest["name"] += " [Debug]"
+                manifest["action"]["default_title"] += " [Debug]"
             for content in manifest["content_scripts"]:
                 content["js"].insert(0, "debug/logger.js")
             if browser == "firefox":

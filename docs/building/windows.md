@@ -19,6 +19,8 @@ Restart if Windows asks, then open **Ubuntu** from the Start menu and create a u
 
 ## 2. Install the tools and build
 
+For optional package tracking and cleanup inside Ubuntu WSL, see [tracked dependency installation and cleanup](../BUILDING.md#tracked-dependency-installation-and-cleanup).
+
 Inside the Ubuntu window, follow the [Ubuntu section of the Linux guide](linux.md#ubuntu) and then
 [Build and test](linux.md#build-and-test). In short:
 
@@ -32,6 +34,8 @@ cd double-tap-to-refresh
 bash scripts/build.sh
 node --test
 ```
+
+For example, to build the PR #13 development snapshot, use `git clone --branch updateg https://github.com/Sumon-Kayal/double-tap-to-refresh.git` in a directory without an existing checkout. In an existing clean checkout, use `git fetch origin`, `git switch updateg` and `git pull --ff-only` before building. This branch is the PR #13 source, not a permanent development branch. Replace the branch name when the development cycle moves on.
 
 To build both diagnostic variants locally (Python 3 required), use `bash scripts/build.sh --debug`. To build both normal and debug variants together, use `bash scripts/build.sh --with-debug`. For one browser, for example `bash scripts/build.sh firefox --debug`. The debug packages go to `dist/debug/`; see [all local build options](../BUILDING.md#local-build-options).
 

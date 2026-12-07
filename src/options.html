@@ -12,7 +12,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Double Tap to Refresh</title>
+  <title data-i18n="extensionName">Double Tap to Refresh</title>
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
@@ -20,93 +20,139 @@
     <header class="head">
       <img class="mark" src="icons/icon96.png" alt="" width="44" height="44">
       <div>
-        <h1>Double Tap to Refresh</h1>
-        <p class="version" id="version-line">Version <span id="version"></span></p>
+        <h1 data-i18n="extensionName">Double Tap to Refresh</h1>
+        <p class="version" id="version-line"><span data-i18n="version">Version</span> <span id="version"></span></p>
       </div>
     </header>
 
-    <p class="lede">Double-tap the ball to reload the page. To move it, press and hold, then drag.</p>
+    <p class="lede" data-i18n="lede">Double-tap the ball to reload the page. To move it, press and hold, then drag.</p>
 
     <div class="preview">
-      <div class="stage" id="stage" role="group" aria-label="Preview of the ball on a light and a dark page">
+      <div class="stage" id="stage" role="group" aria-label="Preview of the ball on a light and a dark page" data-i18n-aria="previewLabel">
         <p class="pill" id="status" role="status" aria-live="polite"></p>
       </div>
-      <p class="tapinfo" id="tapinfo" aria-live="polite">Double-tap the ball to try the timing.</p>
+      <p class="tapinfo" id="tapinfo" aria-live="polite" data-i18n="tapHint">Double-tap the ball to try the timing.</p>
     </div>
 
+    <section class="group" aria-labelledby="language-title">
+      <h2 id="language-title"><label for="language" data-i18n="language">Language</label></h2>
+      <select id="language" disabled>
+        <option value="auto" data-i18n="followBrowser">Follow browser</option>
+        <option value="en" lang="en">English</option>
+        <option value="ar" lang="ar">العربية</option>
+        <option value="as" lang="as">অসমীয়া</option>
+        <option value="bn" lang="bn">বাংলা</option>
+        <option value="brx" lang="brx">बड़ो</option>
+        <option value="de" lang="de">Deutsch</option>
+        <option value="doi" lang="doi">डोगरी</option>
+        <option value="es" lang="es">Español</option>
+        <option value="fa" lang="fa">فارسی</option>
+        <option value="fr" lang="fr">Français</option>
+        <option value="gu" lang="gu">ગુજરાતી</option>
+        <option value="hi" lang="hi">हिन्दी</option>
+        <option value="id" lang="id">Bahasa Indonesia</option>
+        <option value="it" lang="it">Italiano</option>
+        <option value="ja" lang="ja">日本語</option>
+        <option value="kn" lang="kn">ಕನ್ನಡ</option>
+        <option value="ko" lang="ko">한국어</option>
+        <option value="kok" lang="kok">कोंकणी</option>
+        <option value="ks-Arab" lang="ks-Arab">کٲشُر</option>
+        <option value="mai" lang="mai">मैथिली</option>
+        <option value="ml" lang="ml">മലയാളം</option>
+        <option value="mni-Beng" lang="mni-Beng">মৈতৈলোন</option>
+        <option value="mr" lang="mr">मराठी</option>
+        <option value="ne" lang="ne">नेपाली</option>
+        <option value="or" lang="or">ଓଡ଼ିଆ</option>
+        <option value="pa-Guru" lang="pa-Guru">ਪੰਜਾਬੀ</option>
+        <option value="pt" lang="pt">Português</option>
+        <option value="ru" lang="ru">Русский</option>
+        <option value="sa" lang="sa">संस्कृतम्</option>
+        <option value="sat-Latn" lang="sat-Latn">Santali</option>
+        <option value="sd-Arab" lang="sd-Arab">سنڌي</option>
+        <option value="ta" lang="ta">தமிழ்</option>
+        <option value="te" lang="te">తెలుగు</option>
+        <option value="th" lang="th">ไทย</option>
+        <option value="tr" lang="tr">Türkçe</option>
+        <option value="ur" lang="ur">اردو</option>
+        <option value="vi" lang="vi">Tiếng Việt</option>
+        <option value="zh-Hans" lang="zh-Hans">简体中文</option>
+        <option value="zh-Hant" lang="zh-Hant">繁體中文</option>
+      </select>
+    </section>
+
     <section class="group" aria-labelledby="appearance-title">
-      <h2 id="appearance-title">Appearance</h2>
+      <h2 id="appearance-title" data-i18n="appearance">Appearance</h2>
 
       <div class="control" role="radiogroup" aria-labelledby="look-title">
-        <span class="label" id="look-title">Look</span>
+        <span class="label" id="look-title" data-i18n="look">Look</span>
         <div class="segmented">
           <input type="radio" name="look" id="look-dark" value="dark" disabled>
-          <label for="look-dark">Dark</label>
+          <label for="look-dark" data-i18n="dark">Dark</label>
           <input type="radio" name="look" id="look-light" value="light" disabled>
-          <label for="look-light">Light</label>
+          <label for="look-light" data-i18n="light">Light</label>
           <input type="radio" name="look" id="look-glass" value="glass" disabled>
-          <label for="look-glass">Glass</label>
+          <label for="look-glass" data-i18n="glass">Glass</label>
         </div>
       </div>
 
       <div class="control">
         <div class="row">
-          <label for="size">Size</label>
+          <label for="size" data-i18n="size">Size</label>
           <output id="size-out" for="size"></output>
         </div>
         <input id="size" type="range" disabled>
-        <div class="ends" aria-hidden="true"><span>Small</span><span>Large</span></div>
+        <div class="ends" aria-hidden="true"><span data-i18n="small">Small</span><span data-i18n="large">Large</span></div>
       </div>
 
       <div class="control">
         <div class="row">
-          <label for="transparency">Transparency</label>
+          <label for="transparency" data-i18n="transparency">Transparency</label>
           <output id="transparency-out" for="transparency"></output>
         </div>
         <input id="transparency" type="range" disabled>
-        <div class="ends" aria-hidden="true"><span>Solid</span><span>Faint</span></div>
+        <div class="ends" aria-hidden="true"><span data-i18n="solid">Solid</span><span data-i18n="faint">Faint</span></div>
       </div>
     </section>
 
     <section class="group" aria-labelledby="behavior-title">
-      <h2 id="behavior-title">Behavior</h2>
+      <h2 id="behavior-title" data-i18n="behavior">Behavior</h2>
 
       <div class="control">
         <div class="row">
-          <label for="doubleTapMs">Double-tap timing</label>
+          <label for="doubleTapMs" data-i18n="timing">Double-tap timing</label>
           <output id="doubleTapMs-out" for="doubleTapMs"></output>
         </div>
         <input id="doubleTapMs" type="range" aria-describedby="timing-help" disabled>
-        <div class="ends" aria-hidden="true"><span>Quick</span><span>Relaxed</span></div>
-        <p class="help" id="timing-help">How soon the second tap has to follow the first.</p>
+        <div class="ends" aria-hidden="true"><span data-i18n="quick">Quick</span><span data-i18n="relaxed">Relaxed</span></div>
+        <p class="help" id="timing-help" data-i18n="timingHelp">How soon the second tap has to follow the first.</p>
       </div>
 
       <label class="switch-row" for="haptics">
         <span class="text">
-          <span class="name">Vibration</span>
-          <span class="help" id="haptics-help">A short tick when you grab the ball and when it refreshes.</span>
+          <span class="name" data-i18n="vibration">Vibration</span>
+          <span class="help" id="haptics-help" data-i18n="hapticsHelp">A short tick when you grab the ball and when it refreshes.</span>
         </span>
         <input id="haptics" type="checkbox" role="switch" aria-describedby="haptics-help" disabled>
       </label>
 
       <label class="switch-row" for="dock">
         <span class="text">
-          <span class="name">Dock to the edge</span>
-          <span class="help" id="dock-help">Snaps the ball to the nearest side and tucks it away when you aren’t using it.</span>
+          <span class="name" data-i18n="dock">Dock to the edge</span>
+          <span class="help" id="dock-help" data-i18n="dockHelp">Snaps the ball to the nearest side and tucks it away when you aren’t using it.</span>
         </span>
         <input id="dock" type="checkbox" role="switch" aria-describedby="dock-help" disabled>
       </label>
     </section>
 
     <div class="actions">
-      <button id="reset-position" type="button">Reset position</button>
-      <button id="reset-defaults" type="button" disabled>Restore defaults</button>
+      <button id="reset-position" type="button" data-i18n="resetPosition">Reset position</button>
+      <button id="reset-defaults" type="button" disabled data-i18n="restoreDefaults">Restore defaults</button>
     </div>
 
     <footer class="foot">
-      <p>Settings are saved on this device only.</p>
+      <p data-i18n="localOnly">Settings are saved on this device only.</p>
       <details id="license">
-        <summary>License: GNU GPL v3</summary>
+        <summary data-i18n="license">License: GNU GPL v3</summary>
         <div id="license-text">
           <p><strong>Copyright (C) 2026 Sumon Kayal</strong></p>
           <p>This program is free software: you can redistribute it and/or modify it under the
@@ -117,12 +163,14 @@
             PARTICULAR PURPOSE. See the GNU General Public License for more details.</p>
           <p>You should have received a copy of the GNU General Public License along with this
             program. If not, see &lt;https://www.gnu.org/licenses/&gt;.</p>
-          <p><a href="LICENSE.txt" target="_blank" rel="noopener">View full GPLv3 license</a></p>
+          <p><a href="LICENSE.txt" target="_blank" rel="noopener" data-i18n="viewLicense">View full GPLv3 license</a></p>
         </div>
       </details>
     </footer>
   </main>
 
+  <script src="locale.js"></script>
+  <script src="locales.js"></script>
   <script src="shared.js"></script>
   <script src="options.js"></script>
 </body>
