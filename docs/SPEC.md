@@ -122,7 +122,7 @@ I use Manifest V3 with the WebExtensions API on both browser families.
 | Settings catalog (`locales.js`) | Options-only bundled messages, localized heading and tab title, per-message English fallback and right-to-left presentation. |
 | Native locale catalogs | Browser-managed extension and action names for supported UI locales; English default. |
 | Shared module (`shared.js`) | Settings schema, position maths, and the ball itself (look and gestures). Loaded by the content script and by the options page, so the preview behaves like the real ball. |
-| Content script | Creates the ball on `http://` and `https://` pages, in the top frame only; asks the background to reload; applies setting changes. Per-key revisions preserve newer storage events during startup and cache restoration; superseded reads are ignored. |
+| Content script | Creates the ball on ordinary HTML documents at `http://` and `https://` URLs, in the top frame only; asks the background to reload; applies setting changes. Per-key revisions preserve newer storage events during startup and cache restoration; superseded reads are ignored. |
 | Background script | Chromium: service worker. Firefox: non-persistent event page. Reloads the requesting tab and opens the options page from the toolbar button. |
 | Options page | Preferences with a live preview, opened in a tab. |
 | Storage API | `storage.local`, keys `settings`, `position` and `language`. |
