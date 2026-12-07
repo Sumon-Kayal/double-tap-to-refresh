@@ -54,7 +54,7 @@ cd double-tap-to-refresh
 bash scripts/build.sh
 ```
 
-For the current 0.1.2.1 testing snapshot, use `git clone --branch updateh https://github.com/Sumon-Kayal/double-tap-to-refresh.git` in a directory without an existing checkout. In an existing clean checkout, use `git fetch origin`, `git switch updateh` and `git pull --ff-only` before building. I keep `main` frozen for the pending Firefox 0.1.2 AMO approval; use `updateh` for development builds. Replace the branch name when the development cycle moves on.
+For the frozen 0.1.2.1 testing snapshot, use `git clone --branch updateh https://github.com/Sumon-Kayal/double-tap-to-refresh.git` in a directory without an existing checkout. In an existing clean checkout, use `git fetch origin`, `git switch updateh` and `git pull --ff-only` before building. Use `updateh` for final verification builds, not new development; do not commit or merge to it without explicit maintainer approval. The separate `main` branch remains frozen for the pending Firefox 0.1.2 AMO approval. Ask the maintainer which branch to use for subsequent development.
 
 Run the scripts with `bash`: a fresh clone may not have the executable bit set, and then `./scripts/build.sh` says
 `Permission denied`. The build prints one line per browser, for example
