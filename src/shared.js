@@ -68,23 +68,23 @@
   const ACCENT_ON_LIGHT = '#2f6df0';
 
   // What each look is made of. `fill` is the ball's RGB; its alpha comes from
-  // the transparency setting. `glyph` and `halo` are the
+  // the transparency setting (scaled by `fillScale`). `glyph` and `halo` are the
   // arrow and the soft outline under it, which keeps the arrow readable on any page.
   const LOOK_STYLES = Object.freeze({
     dark: Object.freeze({
-      fill: '22, 24, 29', blur: false,
+      fill: '22, 24, 29', fillScale: 1, blur: false,
       rim: 'rgba(255, 255, 255, 0.34)', shadow: 'rgba(0, 0, 0, 0.38)',
       glyph: '#fff', halo: '#000', haloOpacity: '0.5',
       accent: ACCENT_ON_DARK, accentSoft: 'rgba(77, 139, 255, 0.32)',
     }),
     light: Object.freeze({
-      fill: '250, 251, 253', blur: false,
+      fill: '250, 251, 253', fillScale: 1, blur: false,
       rim: 'rgba(0, 0, 0, 0.20)', shadow: 'rgba(0, 0, 0, 0.30)',
       glyph: '#171a20', halo: '#fff', haloOpacity: '0.7',
       accent: ACCENT_ON_LIGHT, accentSoft: 'rgba(47, 109, 240, 0.30)',
     }),
     glass: Object.freeze({
-      fill: '26, 30, 40', blur: true,
+      fill: '26, 30, 40', fillScale: 0.6, blur: true,
       rim: 'rgba(255, 255, 255, 0.50)', shadow: 'rgba(0, 0, 0, 0.32)',
       glyph: '#fff', halo: '#000', haloOpacity: '0.5',
       accent: ACCENT_ON_DARK, accentSoft: 'rgba(77, 139, 255, 0.32)',
@@ -362,11 +362,9 @@
     function paint() {
       const look = LOOK_STYLES[cfg.look] || LOOK_STYLES.dark;
       const dragging = phase === 'dragging';
-      const opacity = 1 - cfg.transparency;
-      face.style.backgroundColor = `rgba(${look.fill}, ${opacity.toFixed(3)})`;
-      face.style.backdropFilter = look.blur && BLUR_OK
-        ? `blur(${(10 * opacity).toFixed(1)}px) saturate(1.5)`
-        : 'none';
+      const alpha = ((1 - cfg.transparency) * look.fillScale).toFixed(3);
+      face.style.backgroundColor = `rgba(${look.fill}, ${alpha})`;
+      face.style.backdropFilter = look.blur && BLUR_OK ? 'blur(10px) saturate(1.5)' : 'none';
       face.style.opacity = tucked ? String(TUCK_OPACITY) : '1';
       face.style.scale = dragging ? '1.14' : phase === 'pressed' ? '0.93' : hovered ? '1.06' : '1';
       face.style.cursor = !draggable ? 'pointer' : dragging ? 'grabbing' : 'grab';
