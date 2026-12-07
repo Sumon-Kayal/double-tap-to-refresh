@@ -8,6 +8,8 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+- **7 December 2026 (IST):** Fixed Glass background transparency to match the slider across all three looks and reduced backdrop blur as transparency increases. The arrow remains fully visible when not tucked; browsers without backdrop-filter support retain the tint fallback. Added regression coverage for all looks and both blur-support paths. Defaults, manifests and release workflows are unchanged. Real-browser verification remains pending.
+
 - **7 December 2026 (IST):** Added downloadable `SHA256SUMS` to Release with one SHA-256 entry per unsigned/source payload (six entries). Both source archives intentionally remain byte-identical. The publication job independently recomputes and compares the complete manifest before uploading the seven assets; the signed Firefox XPI remains separate and is not covered by this manifest. Updated release documentation and regression coverage for corrupted payloads and missing, duplicate or unexpected entries. Fresh hosted verification pending.
 
 - **7 December 2026 (IST):** Updated the Test release bundle: all four packages explicitly end in `-unsigned.zip` or `-unsigned.xpi`. The two normal packages, `source.tar.gz` and `SHA256SUMS` stay at the root; the two debug packages are in `debug/`. Generate and verify five individual SHA-256 entries using final archive-relative paths; report the outer archive digest separately. Added regression checks for exact archive membership, individual tampering, reproducible builds and documentation consistency. Local build filenames, production Release assets and AMO workflows are unchanged. Hosted verification pending.
