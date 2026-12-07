@@ -64,6 +64,8 @@ The current manually published [0.1.1-beta release](https://github.com/Sumon-Kay
 
 For local diagnostic packages, see [local build options](BUILDING.md#local-build-options). Debug variants have a separate name and Firefox ID; disable the normal copy before testing so the two extensions do not display overlapping refresh balls.
 
+For a signed Firefox development build, use the [AMO unlisted test workflow](RELEASES.md#amo-unlisted-test). Download `amo-unlisted-test.xpi` from a successful run within three days and install the XPI unchanged using the signed Firefox instructions below. It has a separate add-on ID and does not replace the production extension. Disable other variants before testing. No Mozilla developer account is needed to install the maintainer's signed artifact.
+
 These are development builds, not store releases. The downloads badge counts GitHub release assets, not installations or workflow artifacts.
 
 Chromium packages are unsigned ZIPs intended to be extracted and loaded unpacked. Firefox Release and Beta require a Mozilla-signed XPI; some Android forks permit unsigned local installation.
@@ -128,10 +130,15 @@ Only if you need to sign your own independent build, follow steps 1 and 2 first:
 
    ```sh
    npm install --global web-ext@10.9.0
-   web-ext sign --channel=unlisted --source-dir=firefox --api-key=<key> --api-secret=<secret>
+   read -r -p 'Mozilla JWT issuer: ' WEB_EXT_API_KEY
+   read -r -s -p 'Mozilla JWT secret: ' WEB_EXT_API_SECRET
+   printf '\n'
+   export WEB_EXT_API_KEY WEB_EXT_API_SECRET
+   web-ext sign --channel=unlisted --source-dir=firefox --no-config-discovery
+   unset WEB_EXT_API_KEY WEB_EXT_API_SECRET
    ```
 
-   Replace the placeholders with keys from your own addons.mozilla.org developer account. This writes a signed `.xpi` to `web-ext-artifacts/`.
+   Enter the keys from your own addons.mozilla.org developer account when prompted in Bash. The secret is not echoed or included in command history. Unset both variables after signing (also after a failed run). This writes a signed `.xpi` to `web-ext-artifacts/`.
    The maintainer's [Push Mozilla AMO workflow](RELEASES.md#firefox-signing) instead defaults to automated **listed** submission, with an explicit **unlisted** option and signing keys stored as GitHub secrets.
 3. On the phone: *Settings → About Firefox*, tap the Firefox logo five times to enable the debug menu, then go back to
    Settings, copy or download the XPI from your computer to your phone, and choose **Install extension from file**. (Mozilla's bug tracker says that option needs Android 10 or newer.)

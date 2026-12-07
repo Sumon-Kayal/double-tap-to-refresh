@@ -6,6 +6,8 @@ Termux has the GNU `touch`, `tar` and `bash` the scripts want, so no extra setup
 
 ## 1. Install the tools
 
+To track packages installed specifically for this project, install only Git first if needed to clone, then use the optional [tracked dependency installation and cleanup](../BUILDING.md#tracked-dependency-installation-and-cleanup) mode instead of the manual package-install command below. Packages installed before the tracked build are preserved.
+
 Use the Termux build from F-Droid or GitHub, and run:
 
 ```sh
@@ -30,6 +32,8 @@ bash scripts/build.sh
 node --test
 ```
 
+For example, to clone the current development branch instead, use `git clone --branch 0.1.3-dev https://github.com/Sumon-Kayal/double-tap-to-refresh.git` in a directory without an existing checkout. In an existing clean checkout, use `git fetch origin`, `git switch 0.1.3-dev` and `git pull --ff-only` before building. Replace the branch name when the development cycle moves on.
+
 To build both diagnostic variants locally (Python 3 required), use `bash scripts/build.sh --debug`. To build both normal and debug variants together, use `bash scripts/build.sh --with-debug`. For one browser, for example `bash scripts/build.sh firefox --debug`. The debug packages go to `dist/debug/`; see [all local build options](../BUILDING.md#local-build-options).
 
 The build creates `chromium/`, `firefox/` and `dist/`; the build guide explains what is in them. `node --test` takes no folder
@@ -46,18 +50,22 @@ For contributions, follow the fork-based setup in [CONTRIBUTING.md](../CONTRIBUT
 Termux files are private to Termux, so copy the packages to your Downloads folder. Run `termux-setup-storage` once and allow
 the permission, then:
 
+For version 0.1.3, run only the command for each normal browser package you just built:
+
 ```sh
-cp dist/*.xpi dist/*.zip ~/storage/downloads/
+cp dist/double-tap-to-refresh-chromium-0.1.3-beta.zip ~/storage/downloads/
+cp dist/double-tap-to-refresh-firefox-0.1.3.xpi ~/storage/downloads/
 ```
 
-For a debug-only build, copy the selected debug packages instead (the folder keeps them separate from normal downloads):
+For a debug-only or combined build, create a separate download folder and run only the copy command for each debug variant you just built:
 
 ```sh
 mkdir -p ~/storage/downloads/dtr-debug
-find dist/debug -maxdepth 1 -type f \( -name '*.xpi' -o -name '*.zip' \) -exec cp {} ~/storage/downloads/dtr-debug/ \;
+cp dist/debug/double-tap-to-refresh-chromium-debug.zip ~/storage/downloads/dtr-debug/
+cp dist/debug/double-tap-to-refresh-firefox-debug.xpi ~/storage/downloads/dtr-debug/
 ```
 
-Only copy the packages you just built; earlier files may still be present.
+Use the filenames printed by your successful build if the version changes. Do not copy a package for an unselected browser or mode: previous files may still be present.
 
 For Chromium, extract the ZIP and load the resulting directory using the browser’s extension manager. For Firefox forks that permit unsigned local installation, select the XPI using their extension manager. How to install it, and which browsers can, is in
 the [installation guide](../INSTALL.md#install); in short, official release and Beta Firefox only run signed add-ons, and the `.xpi`

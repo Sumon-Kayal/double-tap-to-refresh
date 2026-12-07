@@ -63,8 +63,8 @@
       "ball.mount(document.documentElement);\n    globalThis.DTRDebug.record('content.mounted');"
     ],
     [
-      "if (Object.keys(next).length > 0) ball.update(next);",
-      "if (Object.keys(next).length > 0) {\n        globalThis.DTRDebug.record('content.settings-updated');\n        ball.update(next);\n      }"
+      "if (ball && Object.keys(next).length > 0) ball.update(next);",
+      "if (ball && Object.keys(next).length > 0) {\n      globalThis.DTRDebug.record('content.settings-updated');\n      ball.update(next);\n    }"
     ]
   ],
   "background.js": [

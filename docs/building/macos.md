@@ -38,6 +38,8 @@ bash scripts/build.sh
 node --test
 ```
 
+For example, to clone the current development branch instead, use `git clone --branch 0.1.3-dev https://github.com/Sumon-Kayal/double-tap-to-refresh.git` in a directory without an existing checkout. In an existing clean checkout, use `git fetch origin`, `git switch 0.1.3-dev` and `git pull --ff-only` before building. Replace the branch name when the development cycle moves on.
+
 To build both diagnostic variants locally (Python 3 required), use `bash scripts/build.sh --debug`. To build both normal and debug variants together, use `bash scripts/build.sh --with-debug`. For one browser, for example `bash scripts/build.sh firefox --debug`. The debug packages go to `dist/debug/`; see [all local build options](../BUILDING.md#local-build-options).
 
 The build creates `chromium/`, `firefox/` and `dist/`; The build guide explains what is in them. `node --test` takes no folder

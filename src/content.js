@@ -87,43 +87,49 @@
   }
 
   let ball;
-  let languageRevision = 0;
-  let latestLanguage;
+  let revision = 0;
+  let readRevision = 0;
+  const changedAt = {};
+  const latest = {};
+  const fields = Object.keys(STORAGE);
+
+  // Subscribe before reading, so a delayed snapshot cannot overwrite newer edits.
   api.storage.onChanged.addListener((changes, area) => {
-    if (area !== 'local' || !(STORAGE.language in changes)) return;
-    languageRevision++;
-    latestLanguage = changes[STORAGE.language].newValue;
-    ball?.update({ language: latestLanguage });
+    if (area !== 'local') return;
+    const next = {};
+    for (const key of fields) {
+      if (!(STORAGE[key] in changes)) continue;
+      changedAt[key] = ++revision;
+      latest[key] = next[key] = changes[STORAGE[key]].newValue;
+    }
+    if (ball && Object.keys(next).length > 0) ball.update(next);
   });
   loadStored().then((stored) => {
+    const next = {};
+    for (const key of fields) {
+      next[key] = changedAt[key] ? latest[key] : stored?.[STORAGE[key]];
+    }
     ball = createBall({
       placement: 'fixed',
-      settings: stored?.[STORAGE.settings],
-      language: languageRevision ? latestLanguage : stored?.[STORAGE.language],
-      position: stored?.[STORAGE.position],
+      ...next,
       onRefresh: requestReload,
       onMoveEnd: savePosition,
     });
     ball.mount(document.documentElement);
     keepMounted(ball);
 
-    // Settings changed in the options page, or the ball was moved in another tab.
-    api.storage.onChanged.addListener((changes, area) => {
-      if (area !== 'local') return;
-      const next = {};
-      if (STORAGE.settings in changes) next.settings = changes[STORAGE.settings].newValue;
-      if (STORAGE.position in changes) next.position = changes[STORAGE.position].newValue;
-      if (Object.keys(next).length > 0) ball.update(next);
-    });
-
-    // Coming back from the back/forward cache: catch up with anything changed meanwhile.
+    // Coming back from the back/forward cache: catch up without undoing newer events.
     window.addEventListener('pageshow', (event) => {
       if (!event.persisted) return;
-      const revision = languageRevision;
+      const snapshot = revision;
+      const read = ++readRevision;
       loadStored().then((fresh) => {
-        if (!fresh) return;
-        ball.update({ settings: fresh[STORAGE.settings], position: fresh[STORAGE.position] });
-        if (revision === languageRevision && globalThis.DTRLocale) ball.update({ language: fresh[STORAGE.language] });
+        if (!fresh || read !== readRevision) return;
+        const next = {};
+        for (const key of fields) {
+          if (!(changedAt[key] > snapshot)) next[key] = fresh[STORAGE[key]];
+        }
+        if (Object.keys(next).length) ball.update(next);
       });
     });
   });

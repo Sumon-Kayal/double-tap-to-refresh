@@ -53,8 +53,8 @@ jobs:
             echo "::error::Enter a valid release tag."
             exit 1
           fi
-          if ! gh release view "$TAG" --repo "$REPO" > /dev/null 2>&1; then
-            echo "::error::Create the GitHub Release for this tag first."
+          if ! draft=$(gh release view "$TAG" --repo "$REPO" --json isDraft --jq .isDraft) || [ "$draft" != false ]; then
+            echo "::error::Create a published, non-draft GitHub Release for this tag first."
             exit 1
           fi
           { echo "tag=$TAG"; echo "ref=refs/tags/$TAG"; } >> "$GITHUB_OUTPUT"
@@ -79,7 +79,7 @@ jobs:
           fi
           # Older tags may silently ignore --channel. Require the reviewed recovery code.
           if ! git diff --quiet --no-ext-diff --no-textconv "$expected" "$GITHUB_SHA" -- \
-            scripts/resume-firefox-signing.py scripts/package_integrity.py; then
+            scripts/resume-firefox-signing.py scripts/package_integrity.py scripts/verify-package.py; then
             echo "::error::The tag uses different Firefox signing helpers. Select a compatible tag and workflow branch."
             exit 1
           fi
@@ -226,7 +226,8 @@ jobs:
       - name: Verify signed Firefox package
         run: |
           set -euo pipefail
-          python3 scripts/verify-package.py firefox . dist/firefox-signed.xpi
+          name=$(python3 scripts/verify-package.py firefox . dist/firefox-signed.xpi --archive-name)
+          test "$name" = firefox-signed.xpi
           sha256sum dist/firefox-signed.xpi >> "$GITHUB_STEP_SUMMARY"
 
       - name: Hand over signed release file
@@ -278,7 +279,10 @@ jobs:
           for file in "${files[@]}"; do
             test -s "$file"
           done
-          gh release view "$TAG" --repo "$REPO" > /dev/null
+          if ! draft=$(gh release view "$TAG" --repo "$REPO" --json isDraft --jq .isDraft) || [ "$draft" != false ]; then
+            echo "::error::The release is missing or is now a draft. Refusing to upload."
+            exit 1
+          fi
           asset_names=$(gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name')
           if grep -Fxq firefox-signed.xpi <<< "$asset_names"; then
             existing=$(mktemp -d)

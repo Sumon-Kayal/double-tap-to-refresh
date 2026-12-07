@@ -253,18 +253,49 @@ test('make-archive.sh packs extension/ and source/ under <browser>-<branch>-<mod
 
   const archive = path.join(dir, made.stdout.trim());
   const listed = tarList(archive);
-  for (const entry of ['extension/firefox-signed.xpi', 'source/manifests/firefox.json', 'source/manifests/chromium.json',
+  for (const entry of ['extension/firefox-unsigned.xpi', 'source/manifests/firefox.json', 'source/manifests/chromium.json',
     'source/scripts/build.sh', 'source/LICENSE.md', 'source/src/shared.js', 'source/.gitignore', 'source/source-date-epoch']) {
     assert.ok(listed.includes(entry), `${entry} is missing`);
   }
   assert.ok(listed.every((e) => /^(extension|source)(\/|$)/.test(e)), 'only extension/ and source/ at the top');
   assert.ok(!listed.some((e) => /^source\/(chromium|firefox|dist)\//.test(e)), 'build output is not source');
-  const inside = spawnSync('tar', ['-xzOf', archive, 'extension/firefox-signed.xpi']).stdout;
+  assert.ok(!listed.includes('extension/firefox-signed.xpi'), 'an unsigned XPI is never labeled signed, even when its input name says so');
+  const inside = spawnSync('tar', ['-xzOf', archive, 'extension/firefox-unsigned.xpi']).stdout;
   assert.deepEqual(inside, read(path.join(dir, 'dist', 'firefox-signed.xpi')), 'the package is stored unchanged');
 
   const again = run('bash', ['scripts/make-archive.sh', 'firefox', 'development', 'feature/x y', 'dist/firefox-signed.xpi'], dir);
   assert.equal(sha(path.join(dir, again.stdout.trim())), sha(archive), 'the same input gives the same archive');
 });
+
+test('local Firefox archive names follow signature entries, not the input filename', { skip: SKIP }, (t) => {
+  const dir = scratch(t, { git: true });
+  assert.equal(build(dir, 'firefox').status, 0);
+  const pkg = fs.readdirSync(path.join(dir, 'dist')).find((n) => n.endsWith('.xpi'));
+  const input = 'dist/firefox-unsigned.xpi';
+  fs.copyFileSync(path.join(dir, 'dist', pkg), path.join(dir, input));
+  const pack = () => run('bash', ['scripts/make-archive.sh', 'firefox', 'development', 'main', input], dir);
+  const add = (...names) => {
+    const result = run('python3', ['-c',
+      'import sys, zipfile\nwith zipfile.ZipFile(sys.argv[1], "a") as z:\n for name in sys.argv[2:]: z.writestr(name, b"fixture, not an authenticated signature")',
+      input, ...names], dir);
+    assert.equal(result.status, 0, result.stderr);
+  };
+  add('META-INF/mozilla.rsa');
+  const partial = pack();
+  assert.notEqual(partial.status, 0);
+  assert.match(partial.stderr, /incomplete Mozilla signature files/);
+  add('META-INF/manifest.mf', 'META-INF/mozilla.sf');
+  const signed = pack();
+  assert.equal(signed.status, 0, signed.stderr);
+  const archive = path.join(dir, signed.stdout.trim());
+  assert.ok(tarList(archive).includes('extension/firefox-signed.xpi'));
+  assert.ok(!tarList(archive).includes('extension/firefox-unsigned.xpi'));
+  assert.deepEqual(spawnSync('tar', ['-xzOf', archive, 'extension/firefox-signed.xpi']).stdout,
+    read(path.join(dir, input)));
+  add('META-INF/cose.sig');
+  assert.match(pack().stderr, /incomplete Mozilla signature files/);
+});
+
 
 test('make-archive.sh names Chromium archives and release builds correctly', { skip: SKIP }, (t) => {
   const dir = scratch(t, { git: true });
@@ -378,7 +409,7 @@ test('archive preserves separate command-scoped build epochs for both browsers',
   }
   for (const [browser, epoch, ext, renamed] of [
     ['chromium', '1800000001', '.zip', 'chromium.zip'],
-    ['firefox', '1800000103', '.xpi', 'firefox-signed.xpi'],
+    ['firefox', '1800000103', '.xpi', 'firefox-unsigned.xpi'],
   ]) {
     const pkg = fs.readdirSync(path.join(dir, 'dist')).find((name) => name.startsWith(`double-tap-to-refresh-${browser}-`) && name.endsWith(ext));
     fs.copyFileSync(path.join(dir, 'dist', pkg), path.join(dir, 'dist', renamed));
@@ -401,7 +432,7 @@ test('archive preserves separate command-scoped build epochs for both browsers',
 function packer(dir, browser = 'chromium') {
   assert.equal(build(dir, browser).status, 0);
   const extension = browser === 'chromium' ? '.zip' : '.xpi';
-  const packaged = browser === 'chromium' ? 'chromium.zip' : 'firefox-signed.xpi';
+  const packaged = browser === 'chromium' ? 'chromium.zip' : 'firefox-unsigned.xpi';
   const pkg = fs.readdirSync(path.join(dir, 'dist'))
     .find((n) => n.startsWith(`double-tap-to-refresh-${browser}-`) && n.endsWith(extension));
   fs.copyFileSync(path.join(dir, 'dist', pkg), path.join(dir, 'dist', packaged));

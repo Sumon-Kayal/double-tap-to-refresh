@@ -54,10 +54,28 @@ cd double-tap-to-refresh
 bash scripts/build.sh
 ```
 
+For example, to clone the current development branch instead, use `git clone --branch 0.1.3-dev https://github.com/Sumon-Kayal/double-tap-to-refresh.git` in a directory without an existing checkout. In an existing clean checkout, use `git fetch origin`, `git switch 0.1.3-dev` and `git pull --ff-only` before building. Replace the branch name when the development cycle moves on.
+
 Run the scripts with `bash`: a fresh clone may not have the executable bit set, and then `./scripts/build.sh` says
 `Permission denied`. The build prints one line per browser, for example
 `Built firefox 0.1.3 (version 0.1.3): firefox/ and dist/double-tap-to-refresh-firefox-0.1.3.xpi (… bytes)`.
 Build one browser with `bash scripts/build.sh chromium` or `bash scripts/build.sh firefox`.
+
+## Tracked dependency installation and cleanup
+
+The default build never installs or removes system packages. On Termux and Debian-based Linux (including Ubuntu, Debian, Linux Mint and Ubuntu under WSL), I optionally use APT to install missing build and test tools while preserving a local package ledger. Run this before installing build tools manually if you want the new packages tracked. Bash, APT, dpkg-query and the basic system utilities must already work; Git is needed to clone the repository.
+
+```sh
+bash scripts/build.sh all --with-debug --install-deps
+node --test
+bash scripts/cleanup.sh
+# Review the preview and then explicitly request removal:
+bash scripts/cleanup.sh --apply
+```
+
+Append `--install-deps` after the browser/mode arguments. It installs missing Git, zip, unzip, Node.js, Python and standard GNU build utilities using APT, with its normal interactive confirmation. Node.js 18 or newer is required; an older installed executable is refused rather than upgraded automatically. Failed APT preflight checks retain the diagnostic ledger and allow retry; once installation starts, an incomplete ledger still requires manual review. Update package indexes beforehand if necessary; it never runs a system upgrade. The private, Git-ignored `.build-deps/` directory records the full pre-build installed-package snapshot, already-installed required packages, the simulated installation plan and the actual new packages and versions (including dependencies). A later ordinary build leaves that ledger intact. An active ledger must be cleaned before starting another tracked installation; completed ledgers are retained in ignored history directories when starting the next session.
+
+Cleanup previews by default. It only considers packages installed during the recorded transaction, still at the recorded versions, and absent from the original package snapshot. It refuses ambiguous multi-architecture candidates or a removal plan that changes any additional package, and uses neither autoremove nor purge. APT still handles confirmation; forced yes, purge and held/essential-package removal overrides are disabled. An installed Termux Node.js LTS package is recognized without installing the competing Node.js package. If every build dependency was newly installed and nothing else needs it, all recorded new packages can be removed. Pre-existing packages, changed-version packages and unrelated packages are kept. Generated extension files are not deleted. Do not install/remove packages in another terminal during the tracked transaction or cleanup. An interrupted installation without a completed ledger requires manual review; cleanup refuses to guess. Keep the ledger on the same device and user account. macOS, Fedora, Arch and openSUSE retain their manual installation instructions; CI never uses this mode.
 
 ## Local build options
 
@@ -76,7 +94,7 @@ Build one browser with `bash scripts/build.sh chromium` or `bash scripts/build.s
 
 `all` may be supplied explicitly before either flag. Place the browser selector before the mode flag. Debug builds use Python 3 and the same source epoch as the normal build; they are derived in a temporary directory and payload-verified there. The debug filenames in `dist/debug/` are `double-tap-to-refresh-chromium-debug.zip` and `double-tap-to-refresh-firefox-debug.xpi`. Extract the debug Chromium ZIP to a separate empty directory for unpacked installation. Use the debug Firefox XPI only where unsigned installation is supported, or extract it for temporary testing. Do not submit debug builds to AMO.
 
-Debug-only mode leaves existing normal packages and unpacked directories untouched. Normal builds leave previously generated debug files untouched; a single-browser build does not remove another browser's old package. Check timestamps/version before installing. See the [debug guide](../debug/README.md) for local logging and export. The Release workflow builds the normal packages and separately derives both unsigned debug packages from committed tagged source at the same build epoch. Only the normal Firefox package is submitted to Mozilla.
+Debug-only mode leaves existing normal packages and unpacked directories untouched. Normal builds leave previously generated debug files untouched; a single-browser build does not remove another browser's old package. Check timestamps/version before installing. See the [debug guide](../debug/README.md) for local logging and export. The Release workflow builds the normal packages and separately derives both unsigned debug packages from committed tagged source at the same build epoch. Only the normal Firefox package is submitted by Push Mozilla AMO. The separate [AMO unlisted test](RELEASES.md#amo-unlisted-test) signs an isolated normal Firefox test variant with its own identity and version; debug packages remain unsigned.
 
 ## Run the tests
 
@@ -115,7 +133,7 @@ Run only the extraction commands for the browser you built. For Chromium, select
 ## Source archives, signing and releases
 
 `bash scripts/make-archive.sh <chromium|firefox> <development|release> <branch> <package>` packs a package together with
-the committed source, after checking every payload file with `scripts/verify-package.py`. It needs a git checkout with nothing uncommitted. The GitHub workflows build their own source archives and release bundles rather than invoking `make-archive.sh`; the separate Push Mozilla AMO workflow handles Mozilla signing. See [Releases and automation](RELEASES.md#releases-and-automation). For publishing both browsers together, use the [Release workflow](RELEASES.md#unified-release-workflow) for six unsigned/source assets, followed independently by [Push Mozilla AMO](RELEASES.md#firefox-signing) for the signed XPI. A separate Test release run is optional. Approval is controlled by Mozilla.
+the committed source, after checking every payload file with `scripts/verify-package.py`. The package is stored in `extension/` as `chromium.zip`, `firefox-unsigned.xpi` (no Mozilla signature files), or `firefox-signed.xpi` (complete recognized Mozilla signature-file set). Incomplete signature sets are rejected; the input filename is not trusted. The signed filename indicates the presence of signature files, not cryptographic authentication. Obtain signed builds from Mozilla and verify installation through Firefox. The archive needs a git checkout with nothing uncommitted. The GitHub workflows build their own source archives and release bundles rather than invoking `make-archive.sh`; the separate Push Mozilla AMO workflow handles Mozilla signing. See [Releases and automation](RELEASES.md#releases-and-automation). For publishing both browsers together, use the [Release workflow](RELEASES.md#unified-release-workflow) for six unsigned/source assets, followed independently by [Push Mozilla AMO](RELEASES.md#firefox-signing) for the signed XPI. A separate Test release run is optional. Approval is controlled by Mozilla.
 
 If the script reports uncommitted changes, commit or stash them, then run `bash scripts/build.sh` from the final clean
 checkout. Replace the old package with the rebuilt one (sign the rebuilt package again if signing is required), then
