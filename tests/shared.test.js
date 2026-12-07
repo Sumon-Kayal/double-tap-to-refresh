@@ -20,6 +20,7 @@ const plain = (value) => JSON.parse(JSON.stringify(value)); // objects from the 
 
 test('sanitizeSettings returns the defaults for missing or malformed input', () => {
   const defaults = plain(DTR.DEFAULTS);
+  assert.equal(defaults.look, 'light');
   for (const input of [undefined, null, 42, 'x', [], {}]) {
     assert.deepEqual(plain(DTR.sanitizeSettings(input)), defaults);
   }

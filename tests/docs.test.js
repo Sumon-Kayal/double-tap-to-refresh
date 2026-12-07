@@ -55,6 +55,14 @@ test('Usage and installation guides and SPEC give the settings, limits and defau
     assert.equal(startsWith(SPEC, `| ${name} |`), `| ${name} | ${fallback} | ${range} |`, `SPEC appendix A, ${name}`);
   }
 
+  const lookNames = { dark: 'Dark', light: 'Light', glass: 'Liquid Glass' };
+  const lookRange = [...context.DTR.LOOKS].map(look => lookNames[look]).join(' / ');
+  const defaultLook = lookNames[DEFAULTS.look];
+  assert.equal(startsWith(USAGE, '| Look |'), `| Look | ${lookRange} | ${defaultLook} |`);
+  assert.equal(startsWith(SPEC, '| Look |'), `| Look | ${defaultLook} | ${lookRange} |`);
+  assert.ok(README.includes(`**Restore defaults** use ${defaultLook},`));
+  assert.ok(JSON.parse(read('amo-metadata.json')).version.release_notes['en-US'].includes(`Restore defaults use ${defaultLook},`));
+
   const hold = constant('HOLD_MS');
   const slop = constant('SLOP_PX');
   const gap = constant('EDGE_GAP');
