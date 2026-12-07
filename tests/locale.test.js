@@ -61,6 +61,7 @@ test('every catalog has all messages and preserves placeholders', () => {
   const placeholders = value => [...value.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort();
   for (const [tag, catalog] of Object.entries(messages)) {
     assert.ok(catalog.refreshPage && catalog.refreshTitle, tag);
+    assert.equal(catalog.glass, 'Liquid Glass', tag);
     assert.deepEqual(Object.keys(catalog).sort(), baseline, tag);
     for (const [key, value] of Object.entries(catalog)) {
       assert.ok(baseline.includes(key), tag + ':' + key);

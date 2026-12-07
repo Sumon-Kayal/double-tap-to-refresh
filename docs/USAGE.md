@@ -28,13 +28,13 @@ For a visual walkthrough of the floating refresh button on Wikipedia, the browse
 | Transparency (of the ball's background; the arrow stays solid) | 0–85 % | 85 % |
 | Size | 32–72 px | 32 px |
 | Double-tap timing (time allowed between the first tap's release and the second tap's press) | 200–600 ms | 350 ms |
-| Look | Dark / Light / Glass | Glass |
+| Look | Dark / Light / Liquid Glass | Liquid Glass |
 | Vibration | On / Off (when supported) | On |
 | Dock to the edge | On / Off | Off |
 
 **Behavior and preview**
 
-- Glass uses backdrop blur when supported, otherwise a plain tint.
+- Liquid Glass uses a neutral tint, subtle directional edge reflections and gentle backdrop blur where supported. The tint matches the 0–85% transparency slider; blur decreases from 6 px to 0.9 px. Without backdrop-filter, the tint and edge reflections remain. Existing Glass selections keep working; the theme name is shown consistently across languages.
 - Vibration uses short pulses (15 ms for a hold, 10 ms for refresh), subject to browser support and user activation.
 - Edge docking snaps to the nearer side, starts tucked on a new page, and tucks again after 2.5 seconds of idle time. Tucking also reduces opacity. Touch, mouse hover or focus wakes the ball.
 - The preview reports successful double-tap timing and near misses. Dragging the preview saves the actual floating ball position used on webpages, not a separate preview-only position. Saved settings propagate to open pages; slider writes are debounced while dragging.

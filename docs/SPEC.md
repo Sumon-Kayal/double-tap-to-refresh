@@ -74,7 +74,7 @@ Remember user preferences across browser sessions where technically supported:
 
 - Last floating-control position, stored as two ratios (0–1) of the space the ball can travel in, so it survives rotation and resizing.
 - Transparency level.
-- Other user-configurable settings: size (32–72 px), double-tap timing, look (dark/light/glass), haptics (on by default), and edge docking (off by default). The preview supports dragging and timing feedback.
+- Other user-configurable settings: size (32–72 px), double-tap timing, look (Dark/Light/Liquid Glass; stored as `dark`, `light`, `glass`), haptics (on by default), and edge docking (off by default). The preview supports dragging and timing feedback.
 
 The interface language is a separate local preference: Follow browser by default, or a supported manual choice. The Language selector sits directly below the live preview and timing hint, before Appearance and Behavior. The settings heading and tab title follow the selected locale; the manifest name and action title use native browser localization independently, with English fallback. Restore defaults leaves it unchanged; selecting Follow browser switches back to automatic language selection. All of it is kept in `storage.local` on the device.
 
@@ -96,7 +96,7 @@ The interface language is a separate local preference: Follow browser by default
 ### Floating Button
 
 - Shape: Circular.
-- Appearance: Minimalist. Dark, Light and Glass (default) looks, with the refresh arrow and a hairline ring. Glass uses backdrop blur where supported and a tint otherwise.
+- Appearance: Minimalist. Dark, Light and Liquid Glass (default) looks, with the refresh arrow and a hairline ring. Liquid Glass uses a neutral tint, directional edge reflections and transparency-dependent backdrop blur where supported; the tint and reflections remain without blur support.
 - Icon: Refresh/reload symbol (a circular arrow).
 - Position: User-controlled. Default: right edge, 70 % down.
 - Layering: Above ordinary webpage content (highest z-index) and hidden when printing.
@@ -201,7 +201,7 @@ I follow the principle of least privilege. The user-facing [privacy policy](PRIV
 Potential future features:
 
 - ~~Adjustable floating-button size~~ — done in revision 2.
-- ~~Customizable button appearance~~ — implemented with Dark, Light and Glass looks.
+- ~~Customizable button appearance~~ — implemented with Dark, Light and Liquid Glass looks.
 - ~~Optional edge snapping~~ — implemented with edge docking and automatic tucking after 2.5 seconds of idle time.
 - Multiple quick actions.
 - ~~Configurable double-tap interval~~ — done in revision 2.
@@ -227,7 +227,7 @@ Its central idea is simple:
 | Transparency | 85 % | 0–85 % |
 | Size | 32 px | 32–72 px |
 | Double-tap timing | 350 ms | 200–600 ms |
-| Look | Glass | Dark / Light / Glass |
+| Look | Liquid Glass | Dark / Light / Liquid Glass |
 | Vibration | On | On / Off (when supported) |
 | Edge docking | Off | On / Off |
 | Hold before drag | 380 ms | fixed |

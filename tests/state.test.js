@@ -60,16 +60,18 @@ function ballFixture(extra = {}, blurSupported = false) {
   return { ...h, ball, face, pointer, moves, timings, refreshes: () => refreshes };
 }
 
-test('all looks respect background transparency and Glass blur follows the slider', () => {
+test('all looks respect background transparency and Liquid Glass blur follows the slider', () => {
   for (const blurSupported of [false, true]) {
     const h = ballFixture({}, blurSupported);
-    const fills = { dark: '22, 24, 29', light: '250, 251, 253', glass: '26, 30, 40' };
+    const fills = { dark: '22, 24, 29', light: '250, 251, 253', glass: '232, 239, 248' };
     for (const look of Object.keys(fills)) {
-      for (const [transparency, alpha, blur] of [[0, '1.000', '10.0'], [0.5, '0.500', '5.0'], [0.85, '0.150', '1.5']]) {
+      for (const [transparency, alpha, blur, saturation] of [[0, '1.000', '6.0', '1.25'], [0.5, '0.500', '3.0', '1.13'], [0.85, '0.150', '0.9', '1.04']]) {
         h.ball.update({ settings: { look, transparency, dock: false } });
         assert.equal(h.face.style.backgroundColor, `rgba(${fills[look]}, ${alpha})`);
         assert.equal(h.face.style.backdropFilter, look === 'glass' && blurSupported
-          ? `blur(${blur}px) saturate(1.5)` : 'none');
+          ? `blur(${blur}px) saturate(${saturation})` : 'none');
+        assert.equal(h.face.style.boxShadow.includes('inset 1px 1px 2px'), look === 'glass');
+        assert.equal(h.face.style.boxShadow.includes('inset -1px -1px 2px'), look === 'glass');
         assert.equal(h.face.style.opacity, '1');
       }
     }

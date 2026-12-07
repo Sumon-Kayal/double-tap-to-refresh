@@ -84,9 +84,9 @@
       accent: ACCENT_ON_LIGHT, accentSoft: 'rgba(47, 109, 240, 0.30)',
     }),
     glass: Object.freeze({
-      fill: '26, 30, 40', blur: true,
-      rim: 'rgba(255, 255, 255, 0.50)', shadow: 'rgba(0, 0, 0, 0.32)',
-      glyph: '#fff', halo: '#000', haloOpacity: '0.5',
+      fill: '232, 239, 248', blur: true,
+      rim: 'rgba(255, 255, 255, 0.38)', shadow: 'rgba(0, 0, 0, 0.24)',
+      glyph: '#fff', halo: '#000', haloOpacity: '0.7',
       accent: ACCENT_ON_DARK, accentSoft: 'rgba(77, 139, 255, 0.32)',
     }),
   });
@@ -371,13 +371,15 @@
       const opacity = 1 - cfg.transparency;
       face.style.backgroundColor = `rgba(${look.fill}, ${opacity.toFixed(3)})`;
       face.style.backdropFilter = look.blur && BLUR_OK
-        ? `blur(${(10 * opacity).toFixed(1)}px) saturate(1.5)`
+        ? `blur(${(6 * opacity).toFixed(1)}px) saturate(${(1 + 0.25 * opacity).toFixed(2)})`
         : 'none';
       face.style.opacity = tucked ? String(TUCK_OPACITY) : '1';
       face.style.scale = dragging ? '1.14' : phase === 'pressed' ? '0.93' : hovered ? '1.06' : '1';
       face.style.cursor = !draggable ? 'pointer' : dragging ? 'grabbing' : 'grab';
       face.style.boxShadow = [
         `inset 0 0 0 1.5px ${dragging ? look.accent : look.rim}`,
+        // Directional edge reflections keep the center clear in Liquid Glass.
+        look.blur ? 'inset 1px 1px 2px rgba(255, 255, 255, 0.68), inset -1px -1px 2px rgba(0, 0, 0, 0.16)' : '',
         dragging ? `0 0 0 6px ${look.accentSoft}` : '',
         focusRing ? `0 0 0 2px #fff, 0 0 0 4px ${look.accent}` : '',
         `0 2px 8px ${look.shadow}`,

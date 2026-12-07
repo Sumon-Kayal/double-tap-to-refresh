@@ -133,7 +133,7 @@ h1 {
   overflow: hidden; /* a tucked ball is clipped by the screen edge, as on a real page */
   isolation: isolate;
   /* Faint text lines over a light half and a dark half: the two backgrounds
-     that decide whether the ball can be seen, and something for Glass to blur. */
+     that decide whether the ball can be seen, and something for Liquid Glass to blur. */
   background:
     repeating-linear-gradient(180deg, transparent 0 16px, var(--text-lines) 16px 18px),
     linear-gradient(90deg, var(--page-light) 50%, var(--page-dark) 50%);
@@ -254,7 +254,7 @@ input[type="range"] {
 .segmented {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
   border: 1px solid var(--line);
@@ -273,6 +273,9 @@ input[type="range"] {
 .segmented label {
   display: grid;
   place-items: center;
+  text-align: center;
+  overflow-wrap: anywhere;
+  padding: 4px;
   min-height: 44px;
   border-radius: 10px;
   color: var(--muted);

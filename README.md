@@ -52,7 +52,7 @@ I built Double Tap to Refresh to make refreshing webpages easier, especially on 
 This development version adds browser-driven localization and separates release publication from Mozilla signing, without changing the refresh gestures or permissions:
 
 - Browser-language selection (default: Follow browser) with a manual language menu directly below the live preview and before Appearance, and draft translations across 38 languages (39 locale catalogs), including the 22 scheduled Indian languages. All 39 catalogs contain all 41 messages; the settings title follows the selected language and the browser-managed name follows supported browser UI locales; native-speaker review and device tests are pending. See [language coverage](docs/USAGE.md#language).
-- Fresh installs and **Restore defaults** use Glass, 32 px, 85% background transparency, 350 ms timing, vibration on and docking off. Saved preferences are not migrated; the language and position have separate controls.
+- Fresh installs and **Restore defaults** use Liquid Glass, 32 px, 85% background transparency, 350 ms timing, vibration on and docking off. Saved preferences are not migrated; the language and position have separate controls.
 - Four manual workflows: Test release, unsigned Release, Push Mozilla AMO and isolated AMO unlisted test. I select the branch and trigger time; no push or pull request automatically starts these workflows. See [release automation](docs/RELEASES.md#releases-and-automation).
 - Four local unsigned build variants, including separate diagnostic packages with a bounded exportable local log.
 - Eight planned GitHub release assets in two stages: six unsigned/source payloads and `SHA256SUMS` first, followed by the Mozilla-signed Firefox XPI after approval.
@@ -86,7 +86,7 @@ The [0.1.1-beta testing release](https://github.com/Sumon-Kayal/double-tap-to-re
 
 - **Quick refresh:** double-tap with a finger, pen or mouse; a single pointer tap only shows a countdown ring.
 - **Movable control:** drag the ball to a convenient position, which is remembered across reloads, rotation and window resizing.
-- **Personalized appearance:** adjust size, transparency and Dark, Light or Glass styling. The 0.1.2.1 defaults are Glass, 32 px and 85% transparency, with 350 ms double-tap timing.
+- **Personalized appearance:** adjust size, transparency and Dark, Light or Liquid Glass styling. The 0.1.2.1 defaults are Liquid Glass, 32 px and 85% transparency, with 350 ms double-tap timing.
 - **Interactive settings:** try gestures in a draggable live preview without refreshing the settings page.
 - **Optional docking and vibration:** tuck the ball against the edge and receive tactile feedback on supported devices.
 - **Keyboard access:** focus the ball with Tab and activate it with Enter or Space.

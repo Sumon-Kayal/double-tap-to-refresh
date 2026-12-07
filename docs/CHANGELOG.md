@@ -8,6 +8,8 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+- **7 December 2026 (IST):** Replaced the Glass appearance with Liquid Glass on the development branch: a lighter neutral tint, directional edge highlights, stronger arrow halo and gentler slider-dependent blur and saturation. The stored `glass` key, transparency range, defaults, manifests and other looks are unchanged. The theme name is consistent across all 39 locale catalogs; documentation and regression coverage updated. Device rendering and full regression verification remain pending.
+
 - **7 December 2026 (IST):** Fixed Glass background transparency to match the slider across all three looks and reduced backdrop blur as transparency increases. The arrow remains fully visible when not tucked; browsers without backdrop-filter support retain the tint fallback. Added regression coverage for all looks and both blur-support paths. Defaults, manifests and release workflows are unchanged. Real-browser verification remains pending.
 
 - **7 December 2026 (IST):** Added downloadable `SHA256SUMS` to Release with one SHA-256 entry per unsigned/source payload (six entries). Both source archives intentionally remain byte-identical. The publication job independently recomputes and compares the complete manifest before uploading the seven assets; the signed Firefox XPI remains separate and is not covered by this manifest. Updated release documentation and regression coverage for corrupted payloads and missing, duplicate or unexpected entries. Fresh hosted verification pending.

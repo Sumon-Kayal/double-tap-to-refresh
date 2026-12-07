@@ -154,10 +154,10 @@ here once I've confirmed them on a device:
 - [ ] Verify that a single tap does not reload and a double-tap reloads once.
 - [ ] Verify hold-and-drag and saved position after reload and rotation.
 - [ ] Verify that Language appears immediately after the preview and before Appearance; switch between Follow browser, a manual language and an RTL language, verify the heading and tab title update, reopen settings and check that the choice persists and existing controls remain usable. Test the browser-managed name with supported and unsupported browser UI locales separately; check the debug suffix.
-- [ ] Verify transparency, size, double-tap timing and Dark/Light/Glass appearance settings.
+- [ ] Verify transparency, size, double-tap timing and Dark/Light/Liquid Glass appearance settings. Check Liquid Glass at 0%, 50% and 85% over light, dark and detailed pages; verify the clear center, edge reflections, legible arrow and fallback without backdrop-filter.
 - [ ] Verify the interactive settings preview and optional vibration where supported.
 - [ ] Verify edge docking, auto-hide and waking the ball.
-- [ ] Confirm the fresh-install defaults (Glass, 32 px, 85% background transparency, 350 ms, vibration on, docking off; Follow browser). Verify an update preserves saved preferences, then use Restore defaults and confirm the six ball settings reset without resetting position or language.
+- [ ] Confirm the fresh-install defaults (Liquid Glass, 32 px, 85% background transparency, 350 ms, vibration on, docking off; Follow browser). Verify an update preserves saved preferences, then use Restore defaults and confirm the six ball settings reset without resetting position or language.
 - [ ] Confirm the browser menu shows the localized name (English: `Double Tap to Refresh`) without a settings suffix and opens the options page.
 - [ ] Expand the short license notice and open the complete bundled GPLv3 license offline.
 
