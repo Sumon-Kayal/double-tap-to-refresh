@@ -571,7 +571,7 @@ test('the unsigned Firefox signing directory must contain the unchanged license 
   assert.match(verify().stderr, /empty license in source/);
 });
 
-test('test release workflow exports five root payloads with individual checksums and reproducible packages', { skip: SKIP || (spawnSync('sha256sum', ['--version'], { stdio: 'ignore' }).status !== 0 ? 'needs sha256sum' : false) }, (t) => {
+test('test release workflow exports five payloads with debug packages in debug/ with individual checksums and reproducible packages', { skip: SKIP || (spawnSync('sha256sum', ['--version'], { stdio: 'ignore' }).status !== 0 ? 'needs sha256sum' : false) }, (t) => {
   const dir = scratch(t, { git: true });
   const workflow = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'test release.yml'), 'utf8');
   const body = workflow.split('id: build\n        run: |\n')[1].split('\n      # archive:')[0];
@@ -588,8 +588,8 @@ test('test release workflow exports five root payloads with individual checksums
   const exports = new Map([
     [chromeName.replace(/\.zip$/, '-unsigned.zip'), chromeName],
     [firefoxName.replace(/\.xpi$/, '-unsigned.xpi'), firefoxName],
-    ['double-tap-to-refresh-chromium-debug-unsigned.zip', 'debug/double-tap-to-refresh-chromium-debug.zip'],
-    ['double-tap-to-refresh-firefox-debug-unsigned.xpi', 'debug/double-tap-to-refresh-firefox-debug.xpi'],
+    ['debug/double-tap-to-refresh-chromium-debug-unsigned.zip', 'debug/double-tap-to-refresh-chromium-debug.zip'],
+    ['debug/double-tap-to-refresh-firefox-debug-unsigned.xpi', 'debug/double-tap-to-refresh-firefox-debug.xpi'],
     ['source.tar.gz', 'source.tar.gz'],
   ]);
   assert.deepEqual(names.sort(), [...exports.keys(), 'SHA256SUMS'].sort());

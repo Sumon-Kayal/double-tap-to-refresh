@@ -60,7 +60,7 @@ The current manually published [0.1.1-beta release](https://github.com/Sumon-Kay
 1. Sign in to GitHub and open the [Test release workflow][Test build-url].
 2. Select a completed successful run for your chosen branch, or, if you have repository permissions, choose **Run workflow**, select the branch under *Use workflow from*, and launch it manually.
 3. Open its **Artifacts** section and download `test-release-bundle.tar.gz` before it expires.
-4. Extract the bundle. From the extracted directory, run `sha256sum -c SHA256SUMS` to verify all five payloads, or compare the individual SHA-256 digests using a checksum utility. Select the normal `-unsigned.zip` or `-unsigned.xpi` package for your browser. For diagnostics, choose the corresponding `-debug-unsigned.zip` or `-debug-unsigned.xpi` file at the same archive root. The shared `source.tar.gz` is also at the root for reproducible normal and debug builds.
+4. Extract the bundle. From the extracted directory, run `sha256sum -c SHA256SUMS` to verify all five payloads, or compare the individual SHA-256 digests using a checksum utility. Select the normal `-unsigned.zip` or `-unsigned.xpi` package for your browser. For diagnostics, choose the corresponding `-debug-unsigned.zip` or `-debug-unsigned.xpi` file in `debug/`. The shared `source.tar.gz` remains at the archive root for reproducible normal and debug builds.
 
 For local diagnostic packages, see [local build options](BUILDING.md#local-build-options). Debug variants have a separate name and Firefox ID; disable the normal copy before testing so the two extensions do not display overlapping refresh balls.
 

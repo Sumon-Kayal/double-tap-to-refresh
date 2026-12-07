@@ -8,26 +8,27 @@ I use four manual workflows in `.github/workflows/`. Open **Actions → workflow
 
 | Workflow | Purpose |
 |---|---|
-| **Test release** (`test release.yml`) | Test any branch; `test-release-bundle.tar.gz` kept 3 days, containing four unsigned packages, shared `source.tar.gz` and `SHA256SUMS` at the archive root |
+| **Test release** (`test release.yml`) | Test any branch; `test-release-bundle.tar.gz` kept 3 days, containing two normal unsigned packages, shared `source.tar.gz` and `SHA256SUMS` at the archive root, plus two unsigned debug packages in `debug/` |
 | **Release** (`release.yml`) | Publish six unsigned/source assets to an existing release tag, without contacting Mozilla |
 | **Push Mozilla AMO** (`push_mozilla_AMO.yml`) | Independently submit or recover the normal Firefox build, verify it against the tag and add only the signed XPI |
 | **AMO unlisted test** (`amo-unlisted-test.yml`) | Sign an isolated Firefox test variant from the selected branch; signed `amo-unlisted-test.xpi` artifact kept 3 days, no release tag or publication |
 
 ### Test release bundle
 
-All five payload files are at the root of `test-release-bundle.tar.gz`, with an additional `SHA256SUMS` manifest. For the current testing version:
+The two normal packages, `source.tar.gz` and `SHA256SUMS` are at the root of `test-release-bundle.tar.gz`; the two debug packages are in `debug/`. For the current testing version:
 
 ```text
 test-release-bundle.tar.gz
 ├── double-tap-to-refresh-chromium-0.1.2.1-testing-unsigned.zip
 ├── double-tap-to-refresh-firefox-0.1.2.1-unsigned.xpi
-├── double-tap-to-refresh-chromium-debug-unsigned.zip
-├── double-tap-to-refresh-firefox-debug-unsigned.xpi
 ├── source.tar.gz
-└── SHA256SUMS
+├── SHA256SUMS
+└── debug/
+    ├── double-tap-to-refresh-chromium-debug-unsigned.zip
+    └── double-tap-to-refresh-firefox-debug-unsigned.xpi
 ```
 
-Each payload has its own SHA-256 entry, generated from its final exported bytes and filename. After extracting the bundle, run `sha256sum -c SHA256SUMS` from the extraction directory. The workflow checks the manifest before archiving and records all five digests plus the outer tarball digest in the Actions summary. The manifest is not self-hashed; checksums detect corruption, not publisher authenticity. Local build filenames and published Release asset names do not change.
+Each payload has its own SHA-256 entry, generated from its final exported bytes and archive-relative path. After extracting the bundle, run `sha256sum -c SHA256SUMS` from the extraction directory. The workflow checks the manifest before archiving and records all five digests plus the outer tarball digest in the Actions summary. The manifest is not self-hashed; checksums detect corruption, not publisher authenticity. Local build filenames and published Release asset names do not change.
 
 ### AMO unlisted test
 
@@ -37,7 +38,7 @@ Download `amo-unlisted-test.xpi` from the successful run's Artifacts section wit
 
 ### Debug variants for browser testing
 
-The Test release bundle includes root-level `double-tap-to-refresh-chromium-debug-unsigned.zip` and `double-tap-to-refresh-firefox-debug-unsigned.xpi`. Release also publishes the two debug packages. They use local diagnostic events and a distinct Firefox ID, with no additional permissions. See [Debug builds](../debug/README.md). Build locally with `bash scripts/build.sh --debug` or `bash scripts/build.sh --with-debug`. Debug packages are never submitted to Mozilla.
+The Test release bundle includes `debug/double-tap-to-refresh-chromium-debug-unsigned.zip` and `debug/double-tap-to-refresh-firefox-debug-unsigned.xpi`. Release also publishes the two debug packages. They use local diagnostic events and a distinct Firefox ID, with no additional permissions. See [Debug builds](../debug/README.md). Build locally with `bash scripts/build.sh --debug` or `bash scripts/build.sh --with-debug`. Debug packages are never submitted to Mozilla.
 
 ### Unified release workflow
 

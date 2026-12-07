@@ -55,18 +55,18 @@ jobs:
 
           # Keep local build filenames unchanged; name the exported packages explicitly.
           export_dir="$stage/bundle"
-          mkdir -p "$export_dir"
+          mkdir -p "$export_dir/debug"
           chromium_name="$(basename "$chromium" .zip)-unsigned.zip"
           firefox_name="$(basename "$firefox" .xpi)-unsigned.xpi"
-          chrome_debug="double-tap-to-refresh-chromium-debug-unsigned.zip"
-          firefox_debug="double-tap-to-refresh-firefox-debug-unsigned.xpi"
+          chrome_debug="debug/double-tap-to-refresh-chromium-debug-unsigned.zip"
+          firefox_debug="debug/double-tap-to-refresh-firefox-debug-unsigned.xpi"
           cp "$chromium" "$export_dir/$chromium_name"
           cp "$firefox" "$export_dir/$firefox_name"
           cp dist/debug/double-tap-to-refresh-chromium-debug.zip "$export_dir/$chrome_debug"
           cp dist/debug/double-tap-to-refresh-firefox-debug.xpi "$export_dir/$firefox_debug"
           cp "$source" "$export_dir/source.tar.gz"
 
-          # Hash exactly the five exported payloads using their final root-relative names.
+          # Hash exactly the five exported payloads using their final archive-relative paths.
           members=("$chromium_name" "$firefox_name" "$chrome_debug" "$firefox_debug" source.tar.gz)
           (
             cd "$export_dir"

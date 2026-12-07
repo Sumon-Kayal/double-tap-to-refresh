@@ -258,9 +258,10 @@ test('the test release packs both extensions and one epoch-preserving committed 
   assert.ok(t.includes('firefox_name="$(basename "$firefox" .xpi)-unsigned.xpi"'));
   assert.ok(t.includes('python3 debug/build.py "$stage/source" dist/debug'));
   for (const [browser, ext, variable] of [['chromium', 'zip', 'chrome_debug'], ['firefox', 'xpi', 'firefox_debug']]) {
-    assert.ok(t.includes(variable + '="double-tap-to-refresh-' + browser + '-debug-unsigned.' + ext + '"'));
+    assert.ok(t.includes(variable + '="debug/double-tap-to-refresh-' + browser + '-debug-unsigned.' + ext + '"'));
     assert.ok(t.includes('cp dist/debug/double-tap-to-refresh-' + browser + '-debug.' + ext + ' "$export_dir/$' + variable + '"'));
   }
+  assert.ok(t.includes('mkdir -p "$export_dir/debug"'));
   assert.ok(t.includes('cp "$source" "$export_dir/source.tar.gz"'));
   assert.ok(t.includes('members=("$chromium_name" "$firefox_name" "$chrome_debug" "$firefox_debug" source.tar.gz)'));
   assert.ok(t.includes('sha256sum -- "${members[@]}" > SHA256SUMS'));
