@@ -37,26 +37,26 @@
 I built Double Tap to Refresh to make refreshing webpages easier, especially on Android. Inspired by MIUI Quick Ball, it puts a movable refresh control within easy reach.
 
 > [!NOTE]
-> **Development version: 0.1.3-beta (Firefox 0.1.3). The earlier Firefox 0.1.2 submission is awaiting official Mozilla Add-ons (AMO) approval.** I am awaiting Mozilla's review of the first public listing. I plan to publish the unsigned Chromium and Firefox packages, their debug builds and source archives first on GitHub under `0.1.2-beta`. Once Mozilla approves the submission, I will add the verified Mozilla-signed Firefox XPI to the same release. The add-on is not yet confirmed as publicly available on AMO. See [testing results](docs/TESTING.md) and [release automation](docs/RELEASES.md).
+> **Development version: 0.1.2.1-testing (Firefox 0.1.2.1). Testing builds only; the earlier Firefox 0.1.2 submission is awaiting official Mozilla Add-ons (AMO) approval.** I am awaiting Mozilla's review of the first public listing. I plan to publish the unsigned Chromium and Firefox packages, their debug builds and source archives first on GitHub under `0.1.2-beta`. Once Mozilla approves the submission, I will add the verified Mozilla-signed Firefox XPI to the same release. The add-on is not yet confirmed as publicly available on AMO. See [testing results](docs/TESTING.md) and [release automation](docs/RELEASES.md).
 
 | Property | Value |
 |---|---|
-| **Version** | 0.1.3-beta |
+| **Version** | 0.1.2.1-testing |
 | **Browsers** | Firefox 160+ (desktop and Android), Chromium 152+ |
 | **Permissions** | `storage` only. Runs on `http://` and `https://` pages, top frame only. |
 | **Network** | None at runtime. No analytics, accounts or browsing-history collection. Local builds may recover a missing license over HTTPS. |
 | **License** | [GPL-3.0-only](LICENSE.md) |
 
-## 0.1.3-beta development highlights
+## 0.1.2.1-testing development highlights
 
 This development version adds browser-driven localization and separates release publication from Mozilla signing, without changing the refresh gestures or permissions:
 
 - Browser-language selection (default: Follow browser) with a manual language menu directly below the live preview and before Appearance, and draft translations across 38 languages (39 locale catalogs), including the 22 scheduled Indian languages. All 39 catalogs contain all 41 messages; the settings title follows the selected language and the browser-managed name follows supported browser UI locales; native-speaker review and device tests are pending. See [language coverage](docs/USAGE.md#language).
 - Fresh installs and **Restore defaults** use Glass, 32 px, 85% background transparency, 350 ms timing, vibration on and docking off. Saved preferences are not migrated; the language and position have separate controls.
-- Independent unsigned release and AMO signing workflows, with tagged-source and signed-payload checks.
+- Four manual workflows: Test release, unsigned Release, Push Mozilla AMO and isolated AMO unlisted test. I select the branch and trigger time; no push or pull request automatically starts these workflows. See [release automation](docs/RELEASES.md#releases-and-automation).
 - Four local unsigned build variants, including separate diagnostic packages with a bounded exportable local log.
 - Seven planned GitHub release assets in two stages: six unsigned/source assets first, followed by the Mozilla-signed Firefox XPI after approval.
-- Expanded Android compatibility records, screenshots and platform build instructions.
+- Storage-race fixes, less redundant floating-ball rendering, opt-in Termux/Debian build-dependency tracking and cleanup, and expanded Android compatibility records. Unsupported Shahmukhi Punjabi falls back to English; Gurmukhi remains available.
 
 See the [changelog](docs/CHANGELOG.md) and [local regression audit](docs/TESTING.md#local-regression-audit-5-december-2026) for the recorded results and remaining checks.
 
@@ -86,7 +86,7 @@ The [0.1.1-beta testing release](https://github.com/Sumon-Kayal/double-tap-to-re
 
 - **Quick refresh:** double-tap with a finger, pen or mouse; a single pointer tap only shows a countdown ring.
 - **Movable control:** drag the ball to a convenient position, which is remembered across reloads, rotation and window resizing.
-- **Personalized appearance:** adjust size, transparency and Dark, Light or Glass styling. The 0.1.3 defaults are Glass, 32 px and 85% transparency, with 350 ms double-tap timing.
+- **Personalized appearance:** adjust size, transparency and Dark, Light or Glass styling. The 0.1.2.1 defaults are Glass, 32 px and 85% transparency, with 350 ms double-tap timing.
 - **Interactive settings:** try gestures in a draggable live preview without refreshing the settings page.
 - **Optional docking and vibration:** tuck the ball against the edge and receive tactile feedback on supported devices.
 - **Keyboard access:** focus the ball with Tab and activate it with Enter or Space.
@@ -96,7 +96,7 @@ See [Using it](docs/USAGE.md#using-it) for gestures and [Settings](docs/USAGE.md
 
 ## Screenshots
 
-I captured these five original screenshots on Firefox Nightly for Android on 6 December 2026 (17:54–18:13 IST), using Double Tap to Refresh 0.1.2. They show the floating refresh button on the Wikipedia homepage, its browser-menu entry and the settings interface, in capture order. They are historical 0.1.2 captures, not screenshots of the localized 0.1.3 development build.
+I captured these five original screenshots on Firefox Nightly for Android on 6 December 2026 (17:54–18:13 IST), using Double Tap to Refresh 0.1.2. They show the floating refresh button on the Wikipedia homepage, its browser-menu entry and the settings interface, in capture order. They are historical 0.1.2 captures, not screenshots of the localized 0.1.2.1 development build.
 
 <p align="center">
   <a href="Screenshots/Screenshot_2026-12-06-17-54-32-050_org.mozilla.fenix.jpg"><img src="Screenshots/Screenshot_2026-12-06-17-54-32-050_org.mozilla.fenix.jpg" alt="Floating Double Tap to Refresh button on the Wikipedia homepage" width="240"></a>

@@ -58,7 +58,7 @@ The current manually published [0.1.1-beta release](https://github.com/Sumon-Kay
 **Download a test build without a computer**
 
 1. Sign in to GitHub and open the [Test release workflow][Test build-url].
-2. Select a completed successful run for your chosen branch, or run the workflow if you have repository permissions.
+2. Select a completed successful run for your chosen branch, or, if you have repository permissions, choose **Run workflow**, select the branch under *Use workflow from*, and launch it manually.
 3. Open its **Artifacts** section and download `test-release-bundle.tar.gz` before it expires.
 4. Extract the bundle and select the normal package for your browser. For diagnostic testing only, choose the corresponding unsigned variant in `debug/`. The shared `source.tar.gz` is included for reproducible normal and debug builds.
 
@@ -83,7 +83,7 @@ For temporary testing, use the generated `firefox/` directory if you built from 
 
 ```sh
 mkdir firefox
-unzip double-tap-to-refresh-firefox-0.1.3.xpi -d firefox
+unzip double-tap-to-refresh-firefox-0.1.2.1.xpi -d firefox
 ```
 
 Use the actual downloaded filename if it differs. Extract only into an empty folder, with `manifest.json` directly inside `firefox/`. A graphical archive manager can do the same (rename a copy to `.zip` if necessary).

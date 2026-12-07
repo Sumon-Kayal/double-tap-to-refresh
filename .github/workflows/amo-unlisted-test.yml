@@ -51,9 +51,11 @@ jobs:
           manifest = json.loads(path.read_text(encoding="utf-8"))
           version = manifest["version"]
           run = os.environ["GITHUB_RUN_NUMBER"]
-          if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) or not re.fullmatch(r"[1-9][0-9]*", run):
-              raise SystemExit("Expected a three-part manifest version and positive run number")
-          manifest["version"] = f"{version}.{run}"
+          if not re.fullmatch(r"(0|[1-9][0-9]{0,8})(\.(0|[1-9][0-9]{0,8})){2,3}", version) or not re.fullmatch(r"[1-9][0-9]{0,8}", run):
+              raise SystemExit("Expected a three- or four-part manifest version and positive AMO-compatible run number")
+          # Use the first three components plus the run number; never emit five parts.
+          base = ".".join(version.split(".")[:3])
+          manifest["version"] = f"{base}.{run}"
           manifest["browser_specific_settings"]["gecko"]["id"] = "double-tap-to-refresh-amo-test@sumon-kayal"
           path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
           for path in Path("src/_locales").glob("*/messages.json"):
@@ -129,9 +131,11 @@ jobs:
           manifest = json.loads(path.read_text(encoding="utf-8"))
           version = manifest["version"]
           run = os.environ["GITHUB_RUN_NUMBER"]
-          if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) or not re.fullmatch(r"[1-9][0-9]*", run):
-              raise SystemExit("Expected a three-part manifest version and positive run number")
-          manifest["version"] = f"{version}.{run}"
+          if not re.fullmatch(r"(0|[1-9][0-9]{0,8})(\.(0|[1-9][0-9]{0,8})){2,3}", version) or not re.fullmatch(r"[1-9][0-9]{0,8}", run):
+              raise SystemExit("Expected a three- or four-part manifest version and positive AMO-compatible run number")
+          # Use the first three components plus the run number; never emit five parts.
+          base = ".".join(version.split(".")[:3])
+          manifest["version"] = f"{base}.{run}"
           manifest["browser_specific_settings"]["gecko"]["id"] = "double-tap-to-refresh-amo-test@sumon-kayal"
           path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
           for path in Path("src/_locales").glob("*/messages.json"):

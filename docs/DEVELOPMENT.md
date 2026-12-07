@@ -73,8 +73,8 @@ Omit arguments for both normal builds. Add `--debug` for debug-only or `--with-d
 
 | Browser | Package in `dist/` |
 |---|---|
-| Chromium | `double-tap-to-refresh-chromium-0.1.3-beta.zip` |
-| Firefox | `double-tap-to-refresh-firefox-0.1.3.xpi` (unsigned) |
+| Chromium | `double-tap-to-refresh-chromium-0.1.2.1-testing.zip` |
+| Firefox | `double-tap-to-refresh-firefox-0.1.2.1.xpi` (unsigned) |
 | Debug Chromium | `debug/double-tap-to-refresh-chromium-debug.zip` |
 | Debug Firefox | `debug/double-tap-to-refresh-firefox-debug.xpi` (unsigned) |
 
@@ -104,10 +104,10 @@ Never edit the generated browser folders by hand; the next build overwrites them
 
 Both manifests resolve the extension name and action title through `__MSG_extensionName__`. Keep `src/_locales/*/messages.json` aligned with the in-page names in `src/locales.js`; the browser selects its catalog independently of the settings preference. Debug builds append `[Debug]` in these native catalogs rather than in the manifest placeholder.
 
-Both manifests carry `"version": "0.1.3"`, the number the browsers compare. It must be one to four numbers separated by dots:
+Both manifests carry `"version": "0.1.2.1"`, the number the browsers compare. It must be one to four numbers separated by dots:
 addons.mozilla.org accepts nothing else, and Chromium wants plain numbers too. A suffix such as `-beta` therefore can't go in `version`.
 
-Chromium shows the version as `0.1.3-beta`; Firefox shows `0.1.3`. The beta label comes from `"version_name": "0.1.3-beta"` in `manifests/chromium.json`; Firefox has no corresponding field here. `build.sh` names each package using its manifest label, and `node --test` checks both rules.
+Chromium shows the version as `0.1.2.1-testing`; Firefox shows `0.1.2.1`. The testing label comes from `"version_name": "0.1.2.1-testing"` in `manifests/chromium.json`; Firefox has no corresponding field here. `build.sh` names each package using its manifest label, and `node --test` checks both rules.
 
 **Release checklist**
 
@@ -117,7 +117,7 @@ Chromium shows the version as `0.1.3-beta`; Firefox shows `0.1.3`. The beta labe
 3. Update [`amo-metadata.json`](../amo-metadata.json) with release-specific notes and any listing/reviewer information that changed. Keep the existing Gecko ID for maintainer updates. Do not submit the same numeric Firefox version to both channels.
 4. Document the release in [CHANGELOG.md](CHANGELOG.md), record only verified results in [TESTING.md](TESTING.md), and check the [screenshot gallery](../Screenshots/README.md) for outdated UI or version labels.
 5. Commit the changes, review and integrate the release revision, and create the unprefixed tag and its published, non-draft GitHub Release (mark beta releases as pre-releases). Verify unsigned artifacts from the exact tagged commit and publish the six unsigned/source assets first. Keep the release mutable and reuse the same tag after Mozilla approval; do not create a duplicate or move it.
-6. Start [Release](RELEASES.md#unified-release-workflow), select the branch containing the tagged commit, and enter the tag. It publishes six assets without Mozilla signing. Test release is optional for unsigned development and pre-merge verification.
+6. Manually start [Release](RELEASES.md#unified-release-workflow) when ready, select the branch containing the full workflow and tagged commit under *Use workflow from*, and enter the tag. It publishes six assets without Mozilla signing. Test release is optional for unsigned development and pre-merge verification.
 7. For the staged release, add the verified Mozilla-signed XPI to the same GitHub pre-release after approval using [Push Mozilla AMO](RELEASES.md#firefox-signing) with the same tag and listed or unlisted channel as appropriate. If Mozilla review is still pending, follow the [retry guidance](RELEASES.md#firefox-signing) using the same tag and channel. Confirm all seven assets; verify the public AMO listing separately only for `listed` releases. For `unlisted`, confirm the signed self-distribution package instead. Do not record publication or device-test success before verification.
 
 [JavaScript]: https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black

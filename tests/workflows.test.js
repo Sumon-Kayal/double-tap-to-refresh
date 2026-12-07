@@ -343,7 +343,8 @@ test('unlisted AMO test uses the same manual trigger, isolated identity and arti
   assert.match(workflow, /stage_source "\$stage" "\$epoch"/);
   assert.match(workflow, /double-tap-to-refresh-amo-test@sumon-kayal/);
   assert.match(workflow, /GITHUB_RUN_NUMBER/);
-  assert.match(workflow, /manifest\["version"\] = f"\{version\}\.\{run\}"/);
+  assert.ok(workflow.includes('base = ".".join(version.split(".")[:3])'));
+  assert.match(workflow, /manifest\["version"\] = f"\{base\}\.\{run\}"/);
   assert.match(workflow, /\[AMO Test\]/);
   assert.match(workflow, /bash scripts\/build\.sh firefox/);
   assert.ok(workflow.indexOf('python3 scripts/verify-package.py firefox . firefox --unsigned') < workflow.indexOf('Sign with Mozilla'));
@@ -385,4 +386,26 @@ test('Mozilla credentials are confined to separate signing jobs using the establ
   assert.match(sign, /test "\$\(git rev-parse HEAD\)" = "\$GITHUB_SHA"/);
   assert.doesNotMatch(sign, /bash scripts\/build\.sh|node --test/);
   assert.equal((workflow.match(/name: AMO-Unlisted-Unsigned-Dir/g) || []).length, 2);
+});
+
+
+test('isolated AMO test derives identical valid four-part versions from three- and four-part manifests', (t) => {
+  const probe = spawnSync('python3', ['--version']);
+  if (probe.error || probe.status !== 0) { t.skip('python3 unavailable'); return; }
+  const blocks = [...text(UNLISTED).matchAll(/python3 - <<\'PY\'\n([\s\S]*?)\n          PY/g)].map(m => m[1].split('\n').map(line => line.replace(/^ {10}/, '')).join('\n'));
+  assert.equal(blocks.length, 2);
+  assert.equal(blocks[0], blocks[1], 'build and sign must derive identical source');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dtr-test-version-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(dir, 'manifests'));
+  const file = path.join(dir, 'manifests', 'firefox.json');
+  for (const [version, run, expected] of [['0.1.2', '42', '0.1.2.42'], ['0.1.2.1', '42', '0.1.2.42'], ['0.1.2.1', '43', '0.1.2.43'], ['0.1.2.1.5', '42', null], ['0.1.2.1', '0', null], ['0.1.2.1', '1000000000', null]]) {
+    fs.writeFileSync(file, JSON.stringify({version, browser_specific_settings: { gecko: { id: 'production@example.com' } }}));
+    const result = spawnSync('python3', ['-c', blocks[0]], {cwd: dir, env: {...process.env, GITHUB_RUN_NUMBER: run}, encoding: 'utf8'});
+    if (expected === null) { assert.notEqual(result.status, 0); continue; }
+    assert.equal(result.status, 0, result.stderr);
+    const manifest = JSON.parse(fs.readFileSync(file, 'utf8'));
+    assert.equal(manifest.version, expected);
+    assert.equal(manifest.browser_specific_settings.gecko.id, 'double-tap-to-refresh-amo-test@sumon-kayal');
+  }
 });

@@ -54,11 +54,11 @@ cd double-tap-to-refresh
 bash scripts/build.sh
 ```
 
-For example, to clone the current development branch instead, use `git clone --branch 0.1.3-dev https://github.com/Sumon-Kayal/double-tap-to-refresh.git` in a directory without an existing checkout. In an existing clean checkout, use `git fetch origin`, `git switch 0.1.3-dev` and `git pull --ff-only` before building. Replace the branch name when the development cycle moves on.
+For example, to build the PR #13 development snapshot, use `git clone --branch updateg https://github.com/Sumon-Kayal/double-tap-to-refresh.git` in a directory without an existing checkout. In an existing clean checkout, use `git fetch origin`, `git switch updateg` and `git pull --ff-only` before building. This branch is the PR #13 source, not a permanent development branch. Replace the branch name when the development cycle moves on.
 
 Run the scripts with `bash`: a fresh clone may not have the executable bit set, and then `./scripts/build.sh` says
 `Permission denied`. The build prints one line per browser, for example
-`Built firefox 0.1.3 (version 0.1.3): firefox/ and dist/double-tap-to-refresh-firefox-0.1.3.xpi (… bytes)`.
+`Built firefox 0.1.2.1 (version 0.1.2.1): firefox/ and dist/double-tap-to-refresh-firefox-0.1.2.1.xpi (… bytes)`.
 Build one browser with `bash scripts/build.sh chromium` or `bash scripts/build.sh firefox`.
 
 ## Tracked dependency installation and cleanup
@@ -168,8 +168,8 @@ This reproduces the four unsigned packages (with local filenames and debug files
 After building from the source archive, run:
 
 ```sh
-python3 scripts/verify-package.py chromium . dist/double-tap-to-refresh-chromium-0.1.3-beta.zip --unsigned
-python3 scripts/verify-package.py firefox . dist/double-tap-to-refresh-firefox-0.1.3.xpi --unsigned
+python3 scripts/verify-package.py chromium . dist/double-tap-to-refresh-chromium-0.1.2.1-testing.zip --unsigned
+python3 scripts/verify-package.py firefox . dist/double-tap-to-refresh-firefox-0.1.2.1.xpi --unsigned
 ```
 
 Both commands compare every packaged file against local source, including the full license. The same verifier accepts an unpacked directory instead of a ZIP/XPI. `--unsigned` rejects Mozilla signature entries. This is payload verification, not signature authentication.

@@ -1,12 +1,14 @@
 # Changelog — Double Tap to Refresh
 
-Release history, development decisions and verification notes for Double Tap to Refresh. The first beta was `0.1.0-beta`; the current development source manifests identify `0.1.3` (Chromium label `0.1.3-beta`).
+Release history, development decisions and verification notes for Double Tap to Refresh. The first beta was `0.1.0-beta`; the current development source manifests identify `0.1.2.1` (Chromium label `0.1.2.1-testing`).
 
 I release this project under **GPL-3.0-only**.
 
 ---
 
 ## [Unreleased]
+
+- **7 December 2026 (IST):** Renumbered the previously planned 0.1.3 development build to `0.1.2.1` testing while the separate 0.1.2 public AMO submission remains pending. Both manifests, the Chromium display label, AMO metadata, package examples and PR #13 build guides now match. The isolated AMO test workflow accepts three- or four-part manifest versions and uses the first three components plus the run number, with matching build/sign derivations and regression coverage. All workflows remain manual with maintainer-selected branches and timing, and the existing repository secrets are unchanged. No release tag, package publication or AMO submission was performed. Fresh hosted verification is pending.
 
 - **7 December 2026 (IST):** Addressed the PR #13 Punjabi locale finding: unsupported Punjabi scripts fall back to English rather than Gurmukhi. Added regression coverage. After reviewing the AMO credential findings, I retained the existing repository secrets and unrestricted manual branch selection by maintainer choice; the proposed environment gate was reverted. The credential exposure risk on untrusted branches remains documented. Targeted locale checks passed; fresh hosted tests and live signing remain pending.
 

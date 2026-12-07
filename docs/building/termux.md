@@ -32,7 +32,7 @@ bash scripts/build.sh
 node --test
 ```
 
-For example, to clone the current development branch instead, use `git clone --branch 0.1.3-dev https://github.com/Sumon-Kayal/double-tap-to-refresh.git` in a directory without an existing checkout. In an existing clean checkout, use `git fetch origin`, `git switch 0.1.3-dev` and `git pull --ff-only` before building. Replace the branch name when the development cycle moves on.
+For example, to build the PR #13 development snapshot, use `git clone --branch updateg https://github.com/Sumon-Kayal/double-tap-to-refresh.git` in a directory without an existing checkout. In an existing clean checkout, use `git fetch origin`, `git switch updateg` and `git pull --ff-only` before building. This branch is the PR #13 source, not a permanent development branch. Replace the branch name when the development cycle moves on.
 
 To build both diagnostic variants locally (Python 3 required), use `bash scripts/build.sh --debug`. To build both normal and debug variants together, use `bash scripts/build.sh --with-debug`. For one browser, for example `bash scripts/build.sh firefox --debug`. The debug packages go to `dist/debug/`; see [all local build options](../BUILDING.md#local-build-options).
 
@@ -50,11 +50,11 @@ For contributions, follow the fork-based setup in [CONTRIBUTING.md](../CONTRIBUT
 Termux files are private to Termux, so copy the packages to your Downloads folder. Run `termux-setup-storage` once and allow
 the permission, then:
 
-For version 0.1.3, run only the command for each normal browser package you just built:
+For version 0.1.2.1, run only the command for each normal browser package you just built:
 
 ```sh
-cp dist/double-tap-to-refresh-chromium-0.1.3-beta.zip ~/storage/downloads/
-cp dist/double-tap-to-refresh-firefox-0.1.3.xpi ~/storage/downloads/
+cp dist/double-tap-to-refresh-chromium-0.1.2.1-testing.zip ~/storage/downloads/
+cp dist/double-tap-to-refresh-firefox-0.1.2.1.xpi ~/storage/downloads/
 ```
 
 For a debug-only or combined build, create a separate download folder and run only the copy command for each debug variant you just built:
