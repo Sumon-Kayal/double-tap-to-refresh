@@ -8,6 +8,8 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+- **7 December 2026 (IST):** The `updateh` integration branch removed the obsolete Slint experiment workflow and registered fail-closed manual dispatch placeholders for AMO unlisted test and Push Mozilla AMO (`1a93955`). When reconciling the branches, I retained the full development workflows and their regression checks; the placeholders are superseded where the full implementations are present. No runtime or manifest changes were needed for this reconciliation.
+
 - **7 December 2026 (IST):** Added opt-in APT build dependency tracking for Termux and Debian-based systems, with an installed-package snapshot, actual new-package ledger and explicit preview/apply cleanup. Ordinary and CI builds remain unchanged; no autoremove or purge. Mocked regression coverage added; real package-manager execution remains unverified.
 
 - **7 December 2026 (IST):** Hardened release workflows to reject drafts at build and publication, require recognized signature files before publishing signed Firefox, and reject incompatible tagged verification helpers. Clarified signed test installation, specification, workflow summaries and credential prompts. Added static regression checks; full hosted testing and live signing remain pending.
