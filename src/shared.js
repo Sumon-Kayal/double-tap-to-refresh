@@ -24,9 +24,11 @@
 (() => {
   'use strict';
 
-  // Firefox exposes a Promise-based `browser`; Chromium only has `chrome`,
-  // which also returns Promises in Manifest V3.
+  // Both supported browser families offer Promise-based extension APIs.
   const api = globalThis.browser ?? globalThis.chrome;
+  // Identify the packaged target, not a user-agent or the `browser` namespace.
+  const manifest = api?.runtime?.getManifest?.();
+  const IS_FIREFOX = Boolean(manifest?.browser_specific_settings?.gecko || manifest?.applications?.gecko || manifest?.background?.scripts);
 
   const STORAGE = Object.freeze({ settings: 'settings', position: 'position', language: 'language' });
   const MESSAGE = Object.freeze({ reload: 'dtr:reload-tab', reloadFailed: 'dtr:reload-failed' }); // keep in sync with background.js
@@ -505,7 +507,7 @@
       hideArmed();
     }
 
-    function buzz(ms) {
+    const buzz = IS_FIREFOX ? null : (ms) => {
       if (!cfg.haptics) return;
       try {
         const activation = navigator.userActivation;
@@ -514,7 +516,7 @@
       } catch (_) {
         /* haptics are a nicety */
       }
-    }
+    };
 
     function playRefreshFeedback() {
       if (spinAnim) spinAnim.cancel();
@@ -529,7 +531,7 @@
       } catch (_) {
         /* the animation is cosmetic: never let it get in the way of the refresh */
       }
-      buzz(REFRESH_BUZZ_MS);
+      buzz?.(REFRESH_BUZZ_MS);
       if (onRefresh) onRefresh();
     }
 
@@ -558,7 +560,7 @@
       clearTimeout(gesture.hold);
       phase = 'dragging';
       disarm(); // a long press interrupts any pending double tap
-      buzz(GRAB_BUZZ_MS);
+      buzz?.(GRAB_BUZZ_MS);
       paint();
     }
 
@@ -816,6 +818,7 @@
 
   globalThis.DTR = Object.freeze({
     api,
+    IS_FIREFOX,
     STORAGE,
     MESSAGE,
     DEFAULTS,

@@ -16,7 +16,7 @@
 
 ## Vibration availability
 
-Firefox removed `navigator.vibrate()` in [version 129](https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/129). The extension supports Firefox 160+, so standard Firefox desktop and Android cannot provide device vibration. A disabled, unchecked Vibration switch with the browser-unavailable message is expected, not a missing permission or malfunction. Chromium and other browsers exposing the API may vibrate if the device and system settings permit it. The extension does not add permissions or use a native companion. The saved preference is retained; refreshing, dragging and visual feedback remain functional.
+Firefox removed `navigator.vibrate()` in [version 129](https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/129). The extension supports Firefox 160+, so standard Firefox desktop and Android cannot provide device vibration. The Firefox-target package deliberately omits the vibration setting and does not activate vibration, even in Firefox forks exposing the API. This is expected, not a missing permission or malfunction. Chromium may vibrate if the device, API and system settings permit it; an unavailable Chromium API produces a disabled, unchecked switch and explanation. The extension does not add permissions or use a native companion. The saved preference is retained; refreshing, dragging and visual feedback remain functional.
 
 ## Release and listing troubleshooting
 

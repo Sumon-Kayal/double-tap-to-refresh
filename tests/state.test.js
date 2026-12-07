@@ -7,7 +7,7 @@ const path = require('node:path');
 const source = (name) => fs.readFileSync(path.join(__dirname, '../src', name + '.js'), 'utf8');
 const flush = async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); };
 
-function harness(blurSupported = false) {
+function harness(blurSupported = false, manifest = {}) {
   const timers = new Map();
   let timer = 0;
   function node() {
@@ -39,7 +39,7 @@ function harness(blurSupported = false) {
     compatMode: 'CSS1Compat', documentElement: node(), createElement: node, createElementNS: node,
     getElementById: (id) => elements[id] ||= node(), querySelectorAll: () => [],
   });
-  const context = vm.createContext({ window, document, navigator, chrome: {},
+  const context = vm.createContext({ window, document, navigator, chrome: { runtime: { getManifest: () => manifest } },
     CSS: { supports: (property, value) => blurSupported && property === 'backdrop-filter' && value === 'blur(1px)' },
     setTimeout(fn) { timers.set(++timer, fn); return timer; }, clearTimeout(id) { timers.delete(id); },
     requestAnimationFrame(fn) { fn(); return 0; }, cancelAnimationFrame() {},
@@ -48,8 +48,8 @@ function harness(blurSupported = false) {
   const tick = () => { const work = [...timers.values()]; timers.clear(); work.forEach((fn) => fn()); };
   return { context, window, document, elements, tick, timers, node, navigator, vibrations };
 }
-function ballFixture(extra = {}, blurSupported = false) {
-  const h = harness(blurSupported);
+function ballFixture(extra = {}, blurSupported = false, manifest = {}) {
+  const h = harness(blurSupported, manifest);
   const moves = []; const timings = []; let refreshes = 0;
   const ball = h.context.DTR.createBall({
     onMoveEnd: (p) => moves.push(p), onRefresh: () => refreshes++, onTiming: (t) => timings.push({ ...t }), ...extra,
@@ -369,6 +369,19 @@ test('missing vibration API does not interrupt dragging or refresh', () => {
   assert.deepEqual(h.vibrations, []);
 });
 
+test('Firefox target never vibrates even if a fork exposes the API', () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, '../manifests/firefox.json'), 'utf8'));
+  const h = ballFixture({ settings: { haptics: true } }, false, manifest);
+  assert.equal(h.context.DTR.IS_FIREFOX, true);
+  h.pointer('pointerdown'); h.tick();
+  h.pointer('pointermove', { clientX: 200, timeStamp: 1450 });
+  h.pointer('pointerup', { clientX: 200, timeStamp: 1500 });
+  assert.equal(h.moves.length, 1);
+  h.face.emit('click', { detail: 0 });
+  assert.equal(h.refreshes(), 1);
+  assert.deepEqual(h.vibrations, []);
+});
+
 test('with docking on, a dropped ball rests on the nearer edge and tucks in again after a pause', () => {
   const h = ballFixture({ settings: { dock: true } });
   assert.equal(h.face.style.opacity, '0.6'); // docking starts tucked in
@@ -381,8 +394,8 @@ test('with docking on, a dropped ball rests on the nearer edge and tucks in agai
   assert.equal(h.face.style.opacity, '0.6');
 });
 
-function optionsFixture(initial = {}, { vibrate = true } = {}) {
-  const h = harness();
+function optionsFixture(initial = {}, { vibrate = true, manifest = {} } = {}) {
+  const h = harness(false, manifest);
   const writes = [];
   let stored = { ...initial };
   const looks = ['dark', 'light', 'glass'].map((value) => Object.assign(h.node(), { value, checked: false }));
@@ -425,6 +438,22 @@ test('options turn the vibration switch off and say why when the browser cannot 
     assert.equal(o.elements.haptics.checked, false);
     assert.equal(o.elements.haptics.disabled, true);
     assert.equal(o.writes.at(-1).haptics, true); // reset restores the portable preference, not availability
+  }
+});
+
+test('Firefox hides and does not bind the vibration setting; Chromium keeps it', async () => {
+  for (const target of ['firefox', 'chromium']) {
+    const manifest = JSON.parse(fs.readFileSync(path.join(__dirname, `../manifests/${target}.json`), 'utf8'));
+    const o = optionsFixture({ haptics: true }, { manifest });
+    await o.load();
+    const firefox = target === 'firefox';
+    assert.equal(o.context.DTR.IS_FIREFOX, firefox);
+    assert.equal(o.elements['haptics-row'].hidden, firefox);
+    const input = o.document.getElementById('haptics');
+    assert.equal(Boolean(input.handlers.change?.length), !firefox);
+    assert.deepEqual(o.writes, []);
+    o.elements.dock.checked = true; o.elements.dock.emit('change'); await flush();
+    assert.deepEqual(o.writes.at(-1), { haptics: true, dock: true });
   }
 });
 

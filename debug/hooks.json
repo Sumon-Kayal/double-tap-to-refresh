@@ -103,8 +103,8 @@
       "const byId = (id) => document.getElementById(id);\n  globalThis.DTRDebug.record('options.started');"
     ],
     [
-      "if (!canVibrate) byId('haptics-help').textContent = tr('vibrationUnavailable', 'This browser can’t vibrate.');",
-      "if (!canVibrate) {\n    globalThis.DTRDebug.record('options.vibration-unavailable');\n    byId('haptics-help').textContent = tr('vibrationUnavailable', 'This browser can’t vibrate.');\n  }",
+      "if (!IS_FIREFOX && !canVibrate) byId('haptics-help').textContent = tr('vibrationUnavailable', 'This browser can’t vibrate.');",
+      "if (!IS_FIREFOX && !canVibrate) {\n    globalThis.DTRDebug.record('options.vibration-unavailable');\n    byId('haptics-help').textContent = tr('vibrationUnavailable', 'This browser can’t vibrate.');\n  }",
       2
     ],
     [

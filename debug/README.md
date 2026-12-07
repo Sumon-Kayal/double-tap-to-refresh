@@ -6,7 +6,7 @@ I include two **unsigned** debug variants alongside the normal Test release pack
 
 Open the debug extension's settings and scroll to **Debug log**. Reproduce the problem, press **Refresh log**, then **Copy** or **Export JSON**. If the browser blocks export or clipboard access, select the JSON text and copy manually. **Clear log** resets the local event buffer. Record the exact browser/version, OS, installation method and reproduction steps separately.
 
-The log retains at most 300 events (UTC timestamp and fixed event label), plus the extension version in the export. It records extension startup, mounting, taps, timing misses, dragging, docking, reload routes and failures, settings actions and vibration availability. No raw errors, URLs, tab IDs, page content, settings values, credentials or remote transmission. Events can be lost during abrupt reloads or extension shutdown; a missing event is not proof that an action did not occur. The logger uses the existing storage permission only.
+The log retains at most 300 events (UTC timestamp and fixed event label), plus the extension version in the export. It records extension startup, mounting, taps, timing misses, dragging, docking, reload routes and failures, settings actions and vibration availability in Chromium only (Firefox-target builds have no vibration control). No raw errors, URLs, tab IDs, page content, settings values, credentials or remote transmission. Events can be lost during abrupt reloads or extension shutdown; a missing event is not proof that an action did not occur. The logger uses the existing storage permission only.
 
 Build locally from a checkout or extracted full source archive with Python 3 installed:
 

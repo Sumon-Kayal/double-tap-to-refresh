@@ -313,6 +313,10 @@ input[type="range"] {
   cursor: pointer;
 }
 
+.switch-row[hidden] {
+  display: none;
+}
+
 .switch-row .text {
   display: block;
   min-width: 0;

@@ -15,7 +15,7 @@
 (() => {
   'use strict';
 
-  const { api, STORAGE, LIMITS, sanitizeSettings, createBall } = globalThis.DTR;
+  const { api, IS_FIREFOX, STORAGE, LIMITS, sanitizeSettings, createBall } = globalThis.DTR;
   const byId = (id) => document.getElementById(id);
   const locale = globalThis.DTRLocale;
   const tr = (key, fallback, values) => locale?.translate(key, fallback, values) ?? fallback;
@@ -41,7 +41,7 @@
     },
   ].map((f) => ({ ...f, input: byId(f.key), out: byId(`${f.key}-out`) }));
 
-  const SWITCHES = ['haptics', 'dock'].map((key) => ({ key, input: byId(key) }));
+  const SWITCHES = (IS_FIREFOX ? ['dock'] : ['haptics', 'dock']).map((key) => ({ key, input: byId(key) }));
   const LOOK_INPUTS = Array.from(document.querySelectorAll('input[name="look"]'));
   const resetPosition = byId('reset-position');
   const resetDefaults = byId('reset-defaults');
@@ -50,7 +50,8 @@
   const tapInfo = byId('tapinfo');
   let TAP_HINT = tapInfo.textContent;
   const languageInput = byId('language');
-  const canVibrate = typeof navigator.vibrate === 'function';
+  const canVibrate = !IS_FIREFOX && typeof navigator.vibrate === 'function';
+  byId('haptics-row').hidden = IS_FIREFOX;
 
   let positionRevision = 0;
   let latestPosition;
@@ -74,14 +75,14 @@
     byId('version-line').hidden = true;
   }
 
-  if (!canVibrate) byId('haptics-help').textContent = tr('vibrationUnavailable', 'This browser can’t vibrate.');
+  if (!IS_FIREFOX && !canVibrate) byId('haptics-help').textContent = tr('vibrationUnavailable', 'This browser can’t vibrate.');
 
   function applyLanguage(value) {
     if (!locale) return;
     languageInput.value = locale.setPreference(value);
     locale.apply(document);
     TAP_HINT = tapInfo.textContent;
-    if (!canVibrate) byId('haptics-help').textContent = tr('vibrationUnavailable', 'This browser can’t vibrate.');
+    if (!IS_FIREFOX && !canVibrate) byId('haptics-help').textContent = tr('vibrationUnavailable', 'This browser can’t vibrate.');
     statusEl.textContent = '';
     ball?.update({ language: locale.preference });
   }
