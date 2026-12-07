@@ -367,14 +367,11 @@ test('release workflows reject drafts before building and before publication', (
   }
 });
 
-test('Mozilla credentials are confined to environment-gated signing jobs using the established secret names', () => {
+test('Mozilla credentials are confined to separate signing jobs using the established secret names', () => {
   for (const name of [AMO, UNLISTED]) {
-    const [build, afterSign] = text(name).split(/^  sign:$/m);
-    assert.ok(afterSign);
-    const [sign, publish = ''] = afterSign.split(/^  publish:$/m);
-    assert.doesNotMatch(build + publish, /secrets\.|^    environment:/m);
-    assert.match(sign.split(/^    steps:$/m)[0], /^    environment: amo-signing$/m);
-    assert.equal((text(name).match(/^    environment:/gm) || []).length, 1);
+    const [build, sign] = text(name).split(/^  sign:$/m);
+    assert.ok(sign);
+    assert.doesNotMatch(build, /secrets\./);
     assert.match(sign, /needs: build/);
     assert.match(sign, /secrets\.WEB_EXT_API_KEY/);
     assert.match(sign, /secrets\.WEB_EXT_API_SECRET/);

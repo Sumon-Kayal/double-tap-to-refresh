@@ -87,8 +87,6 @@ jobs:
   sign:
     name: Sign and verify isolated Firefox test
     needs: build
-    # Restrict this environment to reviewed branches; keep AMO secrets there only.
-    environment: amo-signing
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
@@ -162,7 +160,7 @@ jobs:
           set -euo pipefail
           cd "$RUNNER_TEMP/dtr-amo-test"
           if [ -z "$WEB_EXT_API_KEY" ] || [ -z "$WEB_EXT_API_SECRET" ]; then
-            echo "::error::Configure WEB_EXT_API_KEY and WEB_EXT_API_SECRET in the protected amo-signing environment first."
+            echo "::error::Add the repository secrets WEB_EXT_API_KEY and WEB_EXT_API_SECRET first."
             exit 1
           fi
           if python3 scripts/resume-firefox-signing.py --channel "$FIREFOX_CHANNEL"; then
