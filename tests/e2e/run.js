@@ -312,7 +312,7 @@ function check(name, ok, detail = '') {
   await opts.click('#reset-defaults');
   await sleep(500);
   const restored = (await storageGet()).settings;
-  check('options: "Restore defaults" writes the default settings', restored && restored.transparency === 0.85 && restored.size === 32 && restored.doubleTapMs === 350 && restored.look === 'glass' && restored.haptics === true && restored.dock === false, JSON.stringify(restored));
+  check('options: "Restore defaults" writes the default settings', restored && restored.transparency === 0.85 && restored.size === 32 && restored.doubleTapMs === 350 && restored.look === 'light' && restored.haptics === true && restored.dock === false, JSON.stringify(restored));
 
   // preview double-tap: the preview ball responds without leaving the page
   await opts.evaluate(() => { globalThis.__previewDocument = true; });

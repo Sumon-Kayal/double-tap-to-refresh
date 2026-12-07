@@ -6,6 +6,7 @@
 
 | Check | Latest recorded result |
 |---|---|
+| Final-development Light default (7 December 2026) | Three targeted mocked-DOM appearance tests passed: fresh Light default and saved-look preservation/reset, transparency and blur across all looks, and conditional dimension/icon updates. Pure settings sanitization confirmed Light as the default and all three saved looks as valid. Full Node suite, packaging and device verification remain pending. |
 | Hosted Test release (7 December 2026, `e2d7194`) | Two successful runs, [47785786700](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47785786700) and [47785728102](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47785728102), completed tests, packaging and artifact upload. The preceding [47781770064](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47781770064) also passed at `28f5a69`. These predate Liquid Glass and the legacy recovery changes; no full-suite result for the latest revision is claimed. |
 | Documentation audit (`39c985d`, 7 December 2026) | Checked 233 relative Markdown links against the repository tree; no broken paths or checked heading anchors found. Earlier audit counts below are historical. |
 | Liquid Glass (`156635c`, 7 December 2026) | Targeted mocked-DOM rendering regression passed for all three looks at 0%, 50% and 85% transparency, with and without backdrop-filter; all 39 catalogs retain 41 keys and the Liquid Glass name. Injected scripts total 45,134 bytes against the 46,000-byte limit. Full Node suite, package rebuild and real-browser visual verification remain pending for this revision. |
@@ -161,7 +162,7 @@ here once I've confirmed them on a device:
 - [ ] Verify transparency, size, double-tap timing and Dark/Light/Liquid Glass appearance settings. Check Liquid Glass at 0%, 50% and 85% over light, dark and detailed pages; verify the clear center, edge reflections, legible arrow and fallback without backdrop-filter.
 - [ ] Verify the interactive settings preview and optional vibration where supported.
 - [ ] Verify edge docking, auto-hide and waking the ball.
-- [ ] Confirm the fresh-install defaults (Liquid Glass, 32 px, 85% background transparency, 350 ms, vibration on, docking off; Follow browser). Verify an update preserves saved preferences, then use Restore defaults and confirm the six ball settings reset without resetting position or language.
+- [ ] Confirm the fresh-install defaults (Light, 32 px, 85% background transparency, 350 ms, vibration on, docking off; Follow browser). Verify an update preserves saved preferences, then use Restore defaults and confirm the six ball settings reset without resetting position or language.
 - [ ] Confirm the browser menu shows the localized name (English: `Double Tap to Refresh`) without a settings suffix and opens the options page.
 - [ ] Expand the short license notice and open the complete bundled GPLv3 license offline.
 

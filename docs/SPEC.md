@@ -96,7 +96,7 @@ The interface language is a separate local preference: Follow browser by default
 ### Floating Button
 
 - Shape: Circular.
-- Appearance: Minimalist. Dark, Light and Liquid Glass (default) looks, with the refresh arrow and a hairline ring. Liquid Glass uses a neutral tint, directional edge reflections and transparency-dependent backdrop blur where supported; the tint and reflections remain without blur support.
+- Appearance: Minimalist. Dark, Light (default) and Liquid Glass looks, with the refresh arrow and a hairline ring. Liquid Glass uses a neutral tint, directional edge reflections and transparency-dependent backdrop blur where supported; the tint and reflections remain without blur support.
 - Icon: Refresh/reload symbol (a circular arrow).
 - Position: User-controlled. Default: right edge, 70 % down.
 - Layering: Above ordinary webpage content (highest z-index) and hidden when printing.
@@ -227,7 +227,7 @@ Its central idea is simple:
 | Transparency | 85 % | 0–85 % |
 | Size | 32 px | 32–72 px |
 | Double-tap timing | 350 ms | 200–600 ms |
-| Look | Liquid Glass | Dark / Light / Liquid Glass |
+| Look | Light | Dark / Light / Liquid Glass |
 | Vibration | On | On / Off (when supported) |
 | Edge docking | Off | On / Off |
 | Hold before drag | 380 ms | fixed |

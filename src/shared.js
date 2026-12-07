@@ -36,7 +36,7 @@
     transparency: 0.85,
     size: 32,
     doubleTapMs: 350,
-    look: 'glass',
+    look: 'light',
     haptics: true, // short vibration when the ball is grabbed and when it refreshes
     dock: false, // snap to the nearest edge and tuck away when idle
   });

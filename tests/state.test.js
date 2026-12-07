@@ -60,6 +60,19 @@ function ballFixture(extra = {}, blurSupported = false) {
   return { ...h, ball, face, pointer, moves, timings, refreshes: () => refreshes };
 }
 
+test('Light is the fresh default, but saved looks remain intact until reset', () => {
+  const h = ballFixture({}, true);
+  assert.equal(h.face.style.backgroundColor, 'rgba(250, 251, 253, 0.150)');
+  assert.equal(h.face.style.backdropFilter, 'none');
+  for (const [look, fill] of [['dark', '22, 24, 29'], ['glass', '232, 239, 248']]) {
+    const saved = ballFixture({ settings: { look } }, true);
+    assert.equal(saved.face.style.backgroundColor, `rgba(${fill}, 0.150)`);
+    saved.ball.update({ settings: undefined });
+    assert.equal(saved.face.style.backgroundColor, 'rgba(250, 251, 253, 0.150)');
+    assert.equal(saved.face.style.backdropFilter, 'none');
+  }
+});
+
 test('all looks respect background transparency and Liquid Glass blur follows the slider', () => {
   for (const blurSupported of [false, true]) {
     const h = ballFixture({}, blurSupported);
@@ -103,15 +116,16 @@ test('appearance updates write dimensions and icon colors only when their settin
   assert.equal(dimensionWrites, 2);
   assert.equal(h.face.style.width, '60px');
   assert.equal(colorWrites, 0);
-  h.ball.update({ settings: { ...updated, size: 60, look: 'light' } });
+  h.ball.update({ settings: { ...updated, size: 60, look: 'glass' } });
   assert.equal(dimensionWrites, 2);
   assert.equal(colorWrites, 1);
   assert.equal(h.face.style.backdropFilter, 'none');
-  assert.match(h.face.style.backgroundColor, /250, 251, 253/);
+  assert.match(h.face.style.backgroundColor, /232, 239, 248/);
   h.ball.update({ settings: undefined });
   assert.equal(h.face.style.width, '32px');
   assert.equal(dimensionWrites, 4);
   assert.equal(colorWrites, 2);
+  assert.equal(h.face.style.backgroundColor, 'rgba(250, 251, 253, 0.150)');
 });
 
 test('fixed-ball language changes update labels without reading geometry, but mixed updates still apply', () => {
@@ -375,7 +389,7 @@ function optionsFixture(initial = {}, { vibrate = true } = {}) {
 test('options save the look and the two switches without losing the other stored settings', async () => {
   const o = optionsFixture({ size: 60, extra: true });
   await o.load();
-  assert.equal(o.looks.find((r) => r.checked).value, 'glass'); // the defaults are shown
+  assert.equal(o.looks.find((r) => r.checked).value, 'light'); // the defaults are shown
   assert.equal(o.elements.haptics.checked, true);
   assert.equal(o.elements.dock.checked, false);
 
@@ -448,7 +462,7 @@ test('language menu saves a local override, updates the preview and returns to b
   failWrite = false;
   // Restoring ball defaults must not make the interface unreadable by changing its language.
   h.elements['reset-defaults'].emit('click'); await flush();
-  assert.deepEqual(JSON.parse(JSON.stringify(stored.settings)), { transparency: 0.85, size: 32, doubleTapMs: 350, look: 'glass', haptics: true, dock: false });
+  assert.deepEqual(JSON.parse(JSON.stringify(stored.settings)), { transparency: 0.85, size: 32, doubleTapMs: 350, look: 'light', haptics: true, dock: false });
   assert.equal(stored.language, 'ar');
   assert.equal(menu.value, 'ar');
   assert.equal(h.document.documentElement.dir, 'rtl');
