@@ -29,21 +29,21 @@ For a visual walkthrough of the floating refresh button on Wikipedia, the browse
 | Size | 32–72 px | 32 px |
 | Double-tap timing (time allowed between the first tap's release and the second tap's press) | 200–600 ms | 350 ms |
 | Look | Dark / Light / Liquid Glass | Light |
-| Vibration | On / Off (when supported) | On |
+| Vibration | On / Off (where the Vibration API is available) | On when supported; otherwise off and disabled |
 | Dock to the edge | On / Off | Off |
 
 **Behavior and preview**
 
 - Light is the default on fresh installs and after Restore defaults. Existing explicitly saved Dark or Liquid Glass selections stay selected until changed or reset.
 - Liquid Glass uses a neutral tint, subtle directional edge reflections and gentle backdrop blur where supported. The tint matches the 0–85% transparency slider; blur decreases from 6 px to 0.9 px. Without backdrop-filter, the tint and edge reflections remain. Existing Glass selections keep working; the theme name is shown consistently across languages.
-- Vibration uses short pulses (15 ms for a hold, 10 ms for refresh), subject to browser support and user activation.
+- Vibration uses short pulses (15 ms for a hold, 10 ms for refresh) on compatible browsers and devices, subject to user activation and platform settings. [Firefox 129 removed `navigator.vibrate()`](https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/129), so standard Firefox 160+ on desktop and Android cannot vibrate through this extension. On browsers without the API, the switch is unchecked and disabled with a localized explanation; the saved preference is not overwritten. There is no Firefox [manifest vibration permission](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/permissions). Refreshing, dragging and visual feedback work independently of vibration.
 - Edge docking snaps to the nearer side, starts tucked on a new page, and tucks again after 2.5 seconds of idle time. Tucking reduces the whole button's opacity to 60%; reduced-motion refresh feedback briefly reduces it to 55%. The transparency slider does not change the arrow opacity. Touch, mouse hover or focus wakes the ball.
 - The preview reports successful double-tap timing and near misses. Dragging the preview saves the actual floating ball position used on webpages, not a separate preview-only position. Saved settings propagate to open pages; slider writes are debounced while dragging.
 
 **Reset controls**
 
 - *Reset position* returns the ball to its starting spot (right edge, 70 % down).
-- *Restore defaults* resets the six settings in the table to their fresh-install values without clearing the saved position or language. Existing saved settings remain in effect until you change or reset them.
+- *Restore defaults* resets the six stored settings in the table to their fresh-install values without clearing the saved position or language. The stored vibration preference defaults to on, but its switch remains off and disabled when the API is unavailable. Existing saved settings remain in effect until you change or reset them.
 
 ## Language
 

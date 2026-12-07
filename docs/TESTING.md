@@ -6,6 +6,7 @@
 
 | Check | Latest recorded result |
 |---|---|
+| Vibration availability correction (7 December 2026) | Mozilla documents removal of the API in Firefox 129; supported standard Firefox versions therefore show the switch off and disabled. Four targeted mocked-DOM tests passed for supported vibration, missing-API drag/refresh, normal settings saves and unsupported switch/preference preservation/reset. All options debug hooks matched and instrumented JavaScript parsed. Full hosted and actual-browser verification pending for this final authorized fix. |
 | Final-development integration (7 December 2026, `3369e3c`) | PR #14 merged into `updateh`; all 106 tracked file blobs match the reviewed PR head `eac5aff`. The temporary branch was deleted and no pull requests remained open at the audit. `updateh` is frozen for final verification; this is source-tree verification, not a new full-suite pass. |
 | Hosted Test release (7 December 2026, `232941a`) | [Run 47794282926](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47794282926) completed successfully: Node tests, unsigned normal/debug packaging and artifact upload. This covers the Liquid Glass and legacy-recovery changes before the Light-default PR; it is not a hosted test of the final frozen commit or live AMO signing. |
 | Final-development Light default (7 December 2026) | Three targeted mocked-DOM appearance tests passed: fresh Light default and saved-look preservation/reset, transparency and blur across all looks, and conditional dimension/icon updates. Pure settings sanitization confirmed Light as the default and all three saved looks as valid. Full Node suite, packaging and device verification remain pending. |
@@ -162,9 +163,9 @@ here once I've confirmed them on a device:
 - [ ] Verify hold-and-drag and saved position after reload and rotation.
 - [ ] Verify that Language appears immediately after the preview and before Appearance; switch between Follow browser, a manual language and an RTL language, verify the heading and tab title update, reopen settings and check that the choice persists and existing controls remain usable. Test the browser-managed name with supported and unsupported browser UI locales separately; check the debug suffix.
 - [ ] Verify transparency, size, double-tap timing and Dark/Light/Liquid Glass appearance settings. Check Liquid Glass at 0%, 50% and 85% over light, dark and detailed pages; verify the clear center, edge reflections, legible arrow and fallback without backdrop-filter.
-- [ ] Verify the interactive settings preview and optional vibration where supported.
+- [ ] Verify the interactive settings preview. In Firefox 160+ with no Vibration API, confirm the vibration switch is unchecked and disabled, the localized explanation appears, and dragging and refresh work. On Chromium with an available API and compatible device, verify optional vibration and its switch; hardware and system settings may still prevent pulses.
 - [ ] Verify edge docking, auto-hide and waking the ball.
-- [ ] Confirm the fresh-install defaults (Light, 32 px, 85% background transparency, 350 ms, vibration on, docking off; Follow browser). Verify an update preserves saved preferences, then use Restore defaults and confirm the six ball settings reset without resetting position or language.
+- [ ] Confirm the fresh-install defaults (Light, 32 px, 85% background transparency, 350 ms, stored vibration preference on (switch off/disabled when unavailable), docking off; Follow browser). Verify an update preserves saved preferences, then use Restore defaults and confirm the six ball settings reset without resetting position or language.
 - [ ] Confirm the browser menu shows the localized name (English: `Double Tap to Refresh`) without a settings suffix and opens the options page.
 - [ ] Expand the short license notice and open the complete bundled GPLv3 license offline.
 

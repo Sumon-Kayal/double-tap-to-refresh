@@ -14,6 +14,10 @@
 - Liquid Glass uses CSS tint, directional highlights and backdrop blur where supported, not optical refraction. If backdrop-filter is unavailable, the tint and highlights remain. At the default 85% transparency, the tint opacity is 15% and the blur is 0.9 px when supported. Report rendering differences with the exact browser, page background and transparency setting; real-device validation of this revision is pending.
 - Not in this version: other quick actions (including cache clearing), import/export of settings (see `docs/SPEC.md` §9).
 
+## Vibration availability
+
+Firefox removed `navigator.vibrate()` in [version 129](https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/129). The extension supports Firefox 160+, so standard Firefox desktop and Android cannot provide device vibration. A disabled, unchecked Vibration switch with the browser-unavailable message is expected, not a missing permission or malfunction. Chromium and other browsers exposing the API may vibrate if the device and system settings permit it. The extension does not add permissions or use a native companion. The saved preference is retained; refreshing, dragging and visual feedback remain functional.
+
 ## Release and listing troubleshooting
 
 - A green placeholder on the AMO product page is not evidence of a broken installed extension icon. The browser icon comes from the manifest; the AMO listing images are managed separately. See [AMO product-page images](RELEASES.md#amo-product-page-images).

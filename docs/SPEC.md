@@ -74,7 +74,7 @@ Remember user preferences across browser sessions where technically supported:
 
 - Last floating-control position, stored as two ratios (0–1) of the space the ball can travel in, so it survives rotation and resizing.
 - Transparency level.
-- Other user-configurable settings: size (32–72 px), double-tap timing, look (Dark/Light/Liquid Glass; stored as `dark`, `light`, `glass`), haptics (on by default), and edge docking (off by default). The preview supports dragging and timing feedback.
+- Other user-configurable settings: size (32–72 px), double-tap timing, look (Dark/Light/Liquid Glass; stored as `dark`, `light`, `glass`), haptics (stored preference on by default; effective only when the Vibration API is available), and edge docking (off by default). The preview supports dragging and timing feedback.
 
 The interface language is a separate local preference: Follow browser by default, or a supported manual choice. The Language selector sits directly below the live preview and timing hint, before Appearance and Behavior. The settings heading and tab title follow the selected locale; the manifest name and action title use native browser localization independently, with English fallback. Restore defaults leaves it unchanged; selecting Follow browser switches back to automatic language selection. All of it is kept in `storage.local` on the device.
 
@@ -163,6 +163,7 @@ Compatibility rules:
 ### 6.4 Firefox and Android specifics
 
 - **Manifest keys.** `browser_specific_settings.gecko` carries the add-on ID, `strict_min_version` and `data_collection_permissions: { "required": ["none"] }`, which Mozilla requires of new extensions. `gecko_android` is present so the add-on is offered on Android.
+- **Vibration.** [Firefox 129 removed `Navigator.vibrate()`](https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/129) on desktop and Android. Supported standard Firefox versions therefore have no device-vibration feedback; there is no [WebExtensions vibration permission](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/permissions). Feature detection, rather than browser-name detection, also handles forks and unsupported Chromium environments. The options switch is unchecked and disabled when the API is missing, without overwriting its stored preference; refresh, dragging and visual feedback are independent of vibration. No native companion, gamepad or notification workaround is introduced.
 - **Host access.** From Firefox 127, the `http://*/*` and `https://*/*` content-script patterns are shown in the install prompt. Users can revoke site access later, so if the ball doesn't appear, check the add-on's permissions. Firefox does not show host permissions that an update newly requests, so the match patterns should stay the same across updates.
 - **Installing.** Release and Beta builds of Firefox for Android run only signed add-ons. Development: `web-ext run --target=firefox-android` over `adb`. Distribution: the maintainer Push Mozilla AMO workflow defaults to automatic listed AMO submission with unlisted signing available explicitly. Once the public listing is approved, users can install from AMO; the signed file is also available for compatible file installation through the hidden debug menu. Mozilla says Nightly can install a zipped, unsigned file the same way. Installation steps are in [INSTALL.md](INSTALL.md); build and signing details are in [BUILDING.md](BUILDING.md).
 - **Settings.** The options page opens in a tab, reached from Add-ons → the extension → Settings. The toolbar action (shown as a menu entry on Android) opens it too. Both manifests set `name` and `action.default_title` to `__MSG_extensionName__`, with English (`en`) as the default locale. The action opens the options page and shows the browser-localized name without a settings suffix, independently of the language selected inside the extension.
@@ -228,7 +229,7 @@ Its central idea is simple:
 | Size | 32 px | 32–72 px |
 | Double-tap timing | 350 ms | 200–600 ms |
 | Look | Light | Dark / Light / Liquid Glass |
-| Vibration | On | On / Off (when supported) |
+| Vibration | Stored preference on; effective only where supported | On / Off when supported; otherwise off and disabled |
 | Edge docking | Off | On / Off |
 | Hold before drag | 380 ms | fixed |
 | Movement tolerance | 10 px | fixed |

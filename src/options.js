@@ -167,7 +167,7 @@
       f.out.textContent = f.text(shown);
       f.input.setAttribute('aria-valuetext', f.text(shown));
     }
-    for (const s of SWITCHES) s.input.checked = settings[s.key];
+    for (const s of SWITCHES) s.input.checked = settings[s.key] && (s.key !== 'haptics' || canVibrate);
     for (const r of LOOK_INPUTS) r.checked = r.value === settings.look;
   }
 

@@ -52,7 +52,7 @@ I built Double Tap to Refresh to make refreshing webpages easier, especially on 
 This development version adds browser-driven localization and separates release publication from Mozilla signing, without changing the refresh gestures or permissions:
 
 - Browser-language selection (default: Follow browser) with a manual language menu directly below the live preview and before Appearance, and draft translations across 38 languages (39 locale catalogs), including the 22 scheduled Indian languages. All 39 catalogs contain all 41 messages; the settings title follows the selected language and the browser-managed name follows supported browser UI locales; native-speaker review and device tests are pending. See [language coverage](docs/USAGE.md#language).
-- Fresh installs and **Restore defaults** use Light, 32 px, 85% background transparency, 350 ms timing, vibration on and docking off. Liquid Glass remains optional, with a neutral tint, edge highlights and adaptive blur. Existing saved looks remain compatible; language and position have separate controls.
+- Fresh installs and **Restore defaults** use Light, 32 px, 85% background transparency, 350 ms timing, vibration preference on (effective only where supported) and docking off. Liquid Glass remains optional, with a neutral tint, edge highlights and adaptive blur. Existing saved looks remain compatible; language and position have separate controls.
 - Final development for 0.1.2.1 is integrated into `updateh` through [PR #14](https://github.com/Sumon-Kayal/double-tap-to-refresh/pull/14). I freeze `updateh` for final verification; the temporary review branch has been removed. I keep `main` separately frozen at the 0.1.2 source pending AMO approval. Neither branch receives further changes without my explicit approval. See [branching workflow](docs/CONTRIBUTING.md#branching-workflow).
 - Four manual workflows: Test release, unsigned Release, Push Mozilla AMO and isolated AMO unlisted test. I select the branch and trigger time; no push or pull request automatically starts these workflows. See [release automation](docs/RELEASES.md#releases-and-automation).
 - Four local unsigned build variants, including separate diagnostic packages with a bounded exportable local log.
@@ -89,7 +89,7 @@ The [0.1.1-beta testing release](https://github.com/Sumon-Kayal/double-tap-to-re
 - **Movable control:** drag the ball to a convenient position, which is remembered across reloads, rotation and window resizing.
 - **Personalized appearance:** adjust size, transparency and Dark, Light or Liquid Glass styling. The 0.1.2.1 defaults are Light, 32 px and 85% transparency, with 350 ms double-tap timing.
 - **Interactive settings:** try gestures in a draggable live preview without refreshing the settings page.
-- **Optional docking and vibration:** tuck the ball against the edge and receive tactile feedback on supported devices.
+- **Optional docking and vibration:** tuck the ball against the edge; tactile feedback works only on browsers and devices supporting `navigator.vibrate()`. Firefox 129+ removed this API, so vibration is unavailable in supported Firefox versions. Its switch is off and disabled there; no additional manifest permission is needed.
 - **Keyboard access:** focus the ball with Tab and activate it with Enter or Space.
 - **Lightweight and private:** about 45 KB of script per page, no runtime libraries or network requests.
 

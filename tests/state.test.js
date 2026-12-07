@@ -357,6 +357,18 @@ test('the ball vibrates when the hold registers and when a refresh starts, unles
   assert.deepEqual(h.vibrations, [10]);
 });
 
+test('missing vibration API does not interrupt dragging or refresh', () => {
+  const h = ballFixture();
+  delete h.navigator.vibrate;
+  h.pointer('pointerdown'); h.tick();
+  h.pointer('pointermove', { clientX: 200, timeStamp: 1450 });
+  h.pointer('pointerup', { clientX: 200, timeStamp: 1500 });
+  assert.equal(h.moves.length, 1);
+  h.face.emit('click', { detail: 0 });
+  assert.equal(h.refreshes(), 1);
+  assert.deepEqual(h.vibrations, []);
+});
+
 test('with docking on, a dropped ball rests on the nearer edge and tucks in again after a pause', () => {
   const h = ballFixture({ settings: { dock: true } });
   assert.equal(h.face.style.opacity, '0.6'); // docking starts tucked in
@@ -400,10 +412,20 @@ test('options save the look and the two switches without losing the other stored
 });
 
 test('options turn the vibration switch off and say why when the browser cannot vibrate', async () => {
-  const o = optionsFixture({}, { vibrate: false });
-  await o.load();
-  assert.equal(o.elements.haptics.disabled, true);
-  assert.equal(o.elements['haptics-help'].textContent, 'This browser can’t vibrate.');
+  for (const haptics of [true, false]) {
+    const o = optionsFixture({ haptics }, { vibrate: false });
+    await o.load();
+    assert.equal(o.elements.haptics.disabled, true);
+    assert.equal(o.elements.haptics.checked, false);
+    assert.equal(o.elements['haptics-help'].textContent, 'This browser can’t vibrate.');
+    assert.deepEqual(o.writes, []); // capability detection never rewrites saved preferences
+    o.elements.dock.checked = true; o.elements.dock.emit('change'); await flush();
+    assert.deepEqual(o.writes.at(-1), { haptics, dock: true });
+    o.elements['reset-defaults'].emit('click'); await flush();
+    assert.equal(o.elements.haptics.checked, false);
+    assert.equal(o.elements.haptics.disabled, true);
+    assert.equal(o.writes.at(-1).haptics, true); // reset restores the portable preference, not availability
+  }
 });
 
 test('opening the static license notice does not fetch data', async () => {
