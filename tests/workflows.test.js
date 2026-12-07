@@ -312,7 +312,7 @@ test('Firefox checks the downloaded unsigned payload before using signing secret
 test('unsigned Release and AMO publish disjoint assets from the selected tag', () => {
   const unsigned = text('release.yml');
   const amo = text(AMO);
-  const assets = ['chromium.zip', 'chromium-source.tar.gz', 'firefox-unsigned.xpi', 'firefox-source.tar.gz', 'chromium-debug.zip', 'firefox-debug.xpi'];
+  const assets = ['chromium.zip', 'chromium-source.tar.gz', 'firefox-unsigned.xpi', 'firefox-source.tar.gz', 'chromium-debug.zip', 'firefox-debug.xpi', 'SHA256SUMS'];
   for (const t of [unsigned, amo]) {
     assert.ok(t.includes('git check-ref-format "refs/tags/$TAG"'));
     assert.ok(t.includes('git merge-base --is-ancestor "$expected" "$GITHUB_SHA"'));
@@ -328,6 +328,12 @@ test('unsigned Release and AMO publish disjoint assets from the selected tag', (
   assert.deepEqual(/files=\(([^)]+)\)/.exec(publishUnsigned)[1].split(/\s+/).sort(), assets.map(a => 'release/' + a).sort());
   const upload = unsigned.split(/^ {6}- name: /m).find(step => step.startsWith('Hand over unsigned release files'));
   assert.deepEqual([...upload.matchAll(/^ {12}dist\/(\S+)$/gm)].map(m => m[1]).sort(), assets.sort());
+  assert.ok(unsigned.includes('sha256sum -- chromium.zip firefox-unsigned.xpi chromium-source.tar.gz firefox-source.tar.gz chromium-debug.zip firefox-debug.xpi > SHA256SUMS'));
+  const checksumGuard = 'sha256sum -- chromium.zip firefox-unsigned.xpi chromium-source.tar.gz firefox-source.tar.gz chromium-debug.zip firefox-debug.xpi | cmp -s - SHA256SUMS';
+  assert.ok(publishUnsigned.includes(checksumGuard));
+  assert.ok(publishUnsigned.indexOf(checksumGuard) < publishUnsigned.indexOf('gh release upload'));
+  assert.ok(publishUnsigned.includes('sha256sum --check --strict SHA256SUMS'));
+  assert.doesNotMatch(amo, /SHA256SUMS/);
   assert.ok(unsigned.includes('cp dist/chromium-source.tar.gz dist/firefox-source.tar.gz'));
   assert.ok(unsigned.includes('python3 debug/build.py "$stage/source" dist/debug'));
   assert.ok(unsigned.includes('cp dist/debug/double-tap-to-refresh-chromium-debug.zip dist/chromium-debug.zip'));

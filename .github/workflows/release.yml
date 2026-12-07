@@ -1,4 +1,4 @@
-# Publish six unsigned/source assets without contacting Mozilla.
+# Publish six unsigned/source assets and their SHA256SUMS without contacting Mozilla.
 name: Release
 
 on:
@@ -102,12 +102,17 @@ jobs:
           LC_ALL=C tar --sort=name --mtime="@$epoch" --owner=0 --group=0 --numeric-owner \
             -C "$stage/source" -cf - . | gzip -n -9 > dist/chromium-source.tar.gz
           cp dist/chromium-source.tar.gz dist/firefox-source.tar.gz
+          (
+            cd dist
+            sha256sum -- chromium.zip firefox-unsigned.xpi chromium-source.tar.gz firefox-source.tar.gz chromium-debug.zip firefox-debug.xpi > SHA256SUMS
+            sha256sum --check --strict SHA256SUMS
+          )
           {
             echo '### Unsigned release assets'
             echo 'Verified extension payloads, including the bundled full GPLv3 license, against committed source.'
             echo 'Unsigned debug payloads verified against the isolated derived source; never submitted to Mozilla.'
             echo 'SHA-256 checksums:'
-            sha256sum dist/chromium.zip dist/firefox-unsigned.xpi dist/chromium-source.tar.gz dist/firefox-source.tar.gz dist/chromium-debug.zip dist/firefox-debug.xpi
+            cat dist/SHA256SUMS
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Hand over unsigned release files
@@ -121,6 +126,7 @@ jobs:
             dist/firefox-source.tar.gz
             dist/chromium-debug.zip
             dist/firefox-debug.xpi
+            dist/SHA256SUMS
           retention-days: 1
           if-no-files-found: error
 
@@ -161,10 +167,17 @@ jobs:
             echo "::error::The release tag moved after the build. Refusing to upload."
             exit 1
           fi
-          files=(release/chromium.zip release/chromium-source.tar.gz release/firefox-unsigned.xpi release/firefox-source.tar.gz release/chromium-debug.zip release/firefox-debug.xpi)
+          files=(release/chromium.zip release/chromium-source.tar.gz release/firefox-unsigned.xpi release/firefox-source.tar.gz release/chromium-debug.zip release/firefox-debug.xpi release/SHA256SUMS)
           for file in "${files[@]}"; do
             test -s "$file"
           done
+          # Compare the complete canonical manifest to the six downloaded payloads.
+          # This rejects missing, duplicate, unexpected or mismatched checksum entries.
+          (
+            cd release
+            sha256sum -- chromium.zip firefox-unsigned.xpi chromium-source.tar.gz firefox-source.tar.gz chromium-debug.zip firefox-debug.xpi | cmp -s - SHA256SUMS
+            sha256sum --check --strict SHA256SUMS
+          )
           if ! draft=$(gh release view "$TAG" --repo "$REPO" --json isDraft --jq .isDraft) || [ "$draft" != false ]; then
             echo "::error::The release is missing or is now a draft. Refusing to upload."
             exit 1
@@ -172,5 +185,6 @@ jobs:
           gh release upload "$TAG" "${files[@]}" --repo "$REPO" --clobber
           {
             echo '### Published release assets'
-            sha256sum "${files[@]}"
+            cat release/SHA256SUMS
+            sha256sum release/SHA256SUMS
           } >> "$GITHUB_STEP_SUMMARY"

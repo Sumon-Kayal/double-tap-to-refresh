@@ -14,7 +14,7 @@ Choose the package for your browser, then follow the matching installation instr
 | Firefox debug | `firefox-debug.xpi` (unsigned, diagnostic build) | [Desktop testing](#firefox-desktop) / [compatible Android installations](#firefox-for-android) |
 | Firefox signed | `firefox-signed.xpi` (normal build; pending AMO approval) | [Desktop](#firefox-desktop) / [Android](#firefox-for-android) |
 
-The complete release contains five installable packages (two Chromium and three Firefox) plus two source archives. The signed Firefox package will follow after AMO approval and verification. Both debug packages are unsigned and intended for diagnostics.
+The complete release contains five installable packages (two Chromium and three Firefox) plus two source archives and a checksum manifest. The signed Firefox package will follow after AMO approval and verification. Both debug packages are unsigned and intended for diagnostics.
 
 Get packages from [GitHub Releases][Releases-url] when available, or use [Test release](RELEASES.md#releases-and-automation) for unsigned development builds. After the public Mozilla Add-ons listing becomes available, install from AMO directly when possible; the listed 0.1.2 release is still awaiting verified publication. Open a normal HTTP(S) webpage and double-tap the floating ball. Press and hold (about 0.4 s) to move it.
 
@@ -52,8 +52,11 @@ Choose how to get the extension:
 | `chromium-source.tar.gz`, `firefox-source.tar.gz` | Identical full source archives for rebuilding either variant; not installable extensions |
 | `chromium-debug.zip` | Unsigned diagnostic variant; extract separately for testing |
 | `firefox-debug.xpi` | Unsigned diagnostic variant with a separate Gecko ID; compatible development installations only |
+| `SHA256SUMS` | SHA-256 checksums for the six unsigned/source files; not installable |
 
-The current manually published [0.1.1-beta release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.1-beta) uses three different filenames: `c54f0ed0fec84b11a04b-0.1.1.xpi` (Mozilla-signed unlisted), `double-tap-to-refresh-chromium-0.1.1-beta.zip` (unsigned), and `double-tap-to-refresh-firefox-0.1.1-unsigned.xpi`. Choose the signed XPI for regular Firefox installation; these are not the seven planned 0.1.2 assets. For `0.1.2-beta`, the unsigned normal and debug packages and both source archives are planned for initial GitHub publication. The Mozilla-signed Firefox XPI will be added to the same pre-release after official AMO approval and verification. Until then, unsigned Firefox packages require a compatible development installation; they are not a substitute for a signed XPI on standard Firefox Release or Beta. Earlier releases and test builds can use versioned filenames instead. See [Releases and automation](RELEASES.md#unified-release-workflow) for how these seven assets are produced.
+Download the six unsigned/source files and `SHA256SUMS` into the same directory, then run `sha256sum -c SHA256SUMS`. The signed XPI is verified separately; this manifest does not cover it.
+
+The current manually published [0.1.1-beta release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.1-beta) uses three different filenames: `c54f0ed0fec84b11a04b-0.1.1.xpi` (Mozilla-signed unlisted), `double-tap-to-refresh-chromium-0.1.1-beta.zip` (unsigned), and `double-tap-to-refresh-firefox-0.1.1-unsigned.xpi`. Choose the signed XPI for regular Firefox installation; these are not the eight planned 0.1.2 assets. For `0.1.2-beta`, the unsigned normal and debug packages and both source archives, together with `SHA256SUMS`, are planned for initial GitHub publication. The Mozilla-signed Firefox XPI will be added to the same pre-release after official AMO approval and verification. Until then, unsigned Firefox packages require a compatible development installation; they are not a substitute for a signed XPI on standard Firefox Release or Beta. Earlier releases and test builds can use versioned filenames instead. See [Releases and automation](RELEASES.md#unified-release-workflow) for how these eight assets are produced.
 
 **Download a test build without a computer**
 

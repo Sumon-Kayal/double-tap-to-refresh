@@ -659,7 +659,7 @@ test('test release workflow exports five payloads with debug packages in debug/ 
   assert.equal(sha(bundle), first, 'test bundle is also reproducible');
 });
 
-test('Release builds six unsigned handoff files with reproducible isolated debug packages', { skip: SKIP }, (t) => {
+test('Release builds six unsigned payloads and a verified checksum manifest with reproducible isolated debug packages', { skip: SKIP || (spawnSync('sha256sum', ['--version'], { stdio: 'ignore' }).status !== 0 ? 'needs sha256sum' : false) }, (t) => {
   const dir = scratch(t, { git: true });
   const workflow = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'release.yml'), 'utf8');
   const step = workflow.split(/^ {6}- name: /m).find(s => s.startsWith('Build and verify unsigned packages and source archives'));
@@ -671,6 +671,27 @@ test('Release builds six unsigned handoff files with reproducible isolated debug
   const dist = path.join(dir, 'dist');
   const assets = ['chromium.zip', 'firefox-unsigned.xpi', 'chromium-source.tar.gz', 'firefox-source.tar.gz', 'chromium-debug.zip', 'firefox-debug.xpi'];
   for (const asset of assets) assert.ok(fs.statSync(path.join(dist, asset)).size > 0, asset);
+  const manifestPath = path.join(dist, 'SHA256SUMS');
+  const expected = assets.map(asset => sha(path.join(dist, asset)) + '  ' + asset).join('\n') + '\n';
+  assert.equal(read(manifestPath).toString('utf8'), expected);
+  const publish = workflow.split(/^  publish:$/m)[1];
+  const guard = publish.split('          # Compare the complete canonical manifest')[1].split('          if ! draft=')[0].split('          (\n')[1].split('          )')[0].replace(/^ {12}/gm, '');
+  const verify = () => run('bash', ['-euo', 'pipefail', '-c', guard.replace(/^cd release\n/m, '')], dist);
+  assert.equal(verify().status, 0, 'publication checksum guard accepts exact payloads');
+  for (const asset of assets) {
+    const file = path.join(dist, asset);
+    const original = read(file);
+    fs.appendFileSync(file, 'tampered');
+    assert.notEqual(verify().status, 0, asset);
+    fs.writeFileSync(file, original);
+  }
+  for (const invalid of [expected.split('\n').slice(1).join('\n'), expected + expected, expected + '0'.repeat(64) + '  unexpected.zip\n']) {
+    fs.writeFileSync(manifestPath, invalid);
+    assert.notEqual(verify().status, 0, 'invalid checksum manifest must be rejected');
+  }
+  fs.writeFileSync(manifestPath, expected);
+  assert.equal(verify().status, 0);
+  assert.ok(read(path.join(dist, 'summary')).toString('utf8').includes(expected));
   assert.equal(sha(path.join(dist, assets[2])), sha(path.join(dist, assets[3])));
   const source = path.join(dist, 'rebuild');
   fs.mkdirSync(source);
