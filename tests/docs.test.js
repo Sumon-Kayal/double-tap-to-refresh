@@ -186,7 +186,7 @@ test('RELEASES describes the workflows as they are: names, jobs, secrets, artifa
   for (const job of jobs) assert.ok(RELEASES.includes(`*${job}*`), `RELEASES should name the job *${job}*`);
 
   const secrets = new Set(WORKFLOWS.flatMap((f) => [...workflow(f).matchAll(/secrets\.(\w+)/g)].map((m) => m[1])));
-  assert.deepEqual([...secrets].sort(), ['AMO_SIGNING_API_KEY', 'AMO_SIGNING_API_SECRET']);
+  assert.deepEqual([...secrets].sort(), ['WEB_EXT_API_KEY', 'WEB_EXT_API_SECRET']);
   for (const secret of secrets) assert.ok(RELEASES.includes(`\`${secret}\``), `RELEASES should name the secret ${secret}`);
 
   const release = workflow('release.yml');
