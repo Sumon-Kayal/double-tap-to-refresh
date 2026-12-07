@@ -87,7 +87,7 @@ test('Mozilla credentials exist only in the Firefox signing step', () => {
     }
     assert.equal(secrets.length, 2);
     for (const line of secrets) {
-      assert.match(line, /^\s+WEB_EXT_API_(KEY|SECRET): \$\{\{ secrets\.AMO_SIGNING_API_(KEY|SECRET) \}\}$/);
+      assert.match(line, /^\s+WEB_EXT_API_(KEY|SECRET): \$\{\{ secrets\.WEB_EXT_API_(KEY|SECRET) \}\}$/);
     }
     const sign = text(name).split(/^ {6}- name: /m).find((step) => step.startsWith('Sign with Mozilla'));
     assert.ok(sign, 'the signing step exists');
@@ -352,7 +352,7 @@ test('unlisted AMO test uses the same manual trigger, isolated identity and arti
   assert.match(workflow, /verify-package\.py firefox \. dist\/firefox-signed\.xpi --archive-name/);
   assert.match(workflow, /test "\$name" = firefox-signed\.xpi/);
   assert.match(workflow, /path: dist\/amo-unlisted-test\.xpi\n          archive: false\n          retention-days: 3/);
-  assert.equal((workflow.match(/actions\/upload-artifact@/g) || []).length, 1);
+  assert.equal((workflow.match(/actions\/upload-artifact@/g) || []).length, 2);
 });
 
 test('release workflows reject drafts before building and before publication', () => {
@@ -367,11 +367,22 @@ test('release workflows reject drafts before building and before publication', (
   }
 });
 
-test('Mozilla signing jobs use a protected environment and dedicated secret names', () => {
+test('Mozilla credentials are confined to separate signing jobs using the established secret names', () => {
   for (const name of [AMO, UNLISTED]) {
-    const job = text(name).split(/^  [a-z]+:$/m).find(part => part.includes('Sign with Mozilla'));
-    assert.ok(job);
-    assert.match(job, /^    environment: amo-signing$/m);
-    assert.doesNotMatch(text(name), /secrets\.WEB_EXT_API_/);
+    const [build, sign] = text(name).split(/^  sign:$/m);
+    assert.ok(sign);
+    assert.doesNotMatch(build, /secrets\./);
+    assert.match(sign, /needs: build/);
+    assert.match(sign, /secrets\.WEB_EXT_API_KEY/);
+    assert.match(sign, /secrets\.WEB_EXT_API_SECRET/);
+    assert.doesNotMatch(sign, /AMO_SIGNING_API_/);
+    assert.ok(sign.indexOf('Download the built extension directory') < sign.indexOf('Sign with Mozilla'));
+    assert.ok(sign.indexOf('python3 scripts/verify-package.py firefox . firefox --unsigned') < sign.indexOf('Sign with Mozilla'));
   }
+  const workflow = text(UNLISTED);
+  const sign = workflow.split(/^  sign:$/m)[1];
+  assert.match(sign, /ref: \$\{\{ github\.sha \}\}/);
+  assert.match(sign, /test "\$\(git rev-parse HEAD\)" = "\$GITHUB_SHA"/);
+  assert.doesNotMatch(sign, /bash scripts\/build\.sh|node --test/);
+  assert.equal((workflow.match(/name: AMO-Unlisted-Unsigned-Dir/g) || []).length, 2);
 });
