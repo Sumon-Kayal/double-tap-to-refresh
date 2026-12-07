@@ -13,8 +13,7 @@ permissions:
 
 jobs:
   build:
-    name: Build and sign isolated Firefox test
-    environment: amo-signing
+    name: Build and lint isolated Firefox test
     runs-on: ubuntu-latest
     timeout-minutes: 35
     steps:
@@ -77,16 +76,91 @@ jobs:
           cd "$RUNNER_TEMP/dtr-amo-test"
           web-ext lint --source-dir firefox --warnings-as-errors --no-config-discovery
 
+      - name: Hand over the verified unsigned test directory
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: AMO-Unlisted-Unsigned-Dir
+          path: ${{ runner.temp }}/dtr-amo-test/firefox
+          retention-days: 1
+          if-no-files-found: error
+
+  sign:
+    name: Sign and verify isolated Firefox test
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the verified source commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Confirm the checked-out revision
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Install web-ext
+        run: npm install --global --ignore-scripts --no-audit --no-fund web-ext@10.9.0
+
+      - name: Recreate the isolated source from the verified commit
+        run: |
+          set -euo pipefail
+          . scripts/lib.sh
+          epoch=$(source_epoch)
+          export SOURCE_DATE_EPOCH="$epoch"
+          stage="$RUNNER_TEMP/dtr-amo-test"
+          stage_source "$stage" "$epoch"
+          cd "$stage"
+          # Never consume a version or change the channel of the production add-on.
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          path = Path("manifests/firefox.json")
+          manifest = json.loads(path.read_text(encoding="utf-8"))
+          version = manifest["version"]
+          run = os.environ["GITHUB_RUN_NUMBER"]
+          if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) or not re.fullmatch(r"[1-9][0-9]*", run):
+              raise SystemExit("Expected a three-part manifest version and positive run number")
+          manifest["version"] = f"{version}.{run}"
+          manifest["browser_specific_settings"]["gecko"]["id"] = "double-tap-to-refresh-amo-test@sumon-kayal"
+          path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+          for path in Path("src/_locales").glob("*/messages.json"):
+              messages = json.loads(path.read_text(encoding="utf-8"))
+              messages["extensionName"]["message"] += " [AMO Test]"
+              path.write_text(json.dumps(messages, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          PY
+
+      - name: Download the built extension directory
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: AMO-Unlisted-Unsigned-Dir
+          path: ${{ runner.temp }}/dtr-amo-test/firefox
+
+      - name: Verify unsigned directory against the isolated source
+        run: |
+          cd "$RUNNER_TEMP/dtr-amo-test"
+          python3 scripts/verify-package.py firefox . firefox --unsigned
+
       - name: Sign with Mozilla or resume the matching submission
         env:
           FIREFOX_CHANNEL: unlisted
-          WEB_EXT_API_KEY: ${{ secrets.AMO_SIGNING_API_KEY }}
-          WEB_EXT_API_SECRET: ${{ secrets.AMO_SIGNING_API_SECRET }}
+          WEB_EXT_API_KEY: ${{ secrets.WEB_EXT_API_KEY }}
+          WEB_EXT_API_SECRET: ${{ secrets.WEB_EXT_API_SECRET }}
         run: |
           set -euo pipefail
           cd "$RUNNER_TEMP/dtr-amo-test"
           if [ -z "$WEB_EXT_API_KEY" ] || [ -z "$WEB_EXT_API_SECRET" ]; then
-            echo "::error::Configure the protected amo-signing environment secrets AMO_SIGNING_API_KEY and AMO_SIGNING_API_SECRET first."
+            echo "::error::Add the repository secrets WEB_EXT_API_KEY and WEB_EXT_API_SECRET first."
             exit 1
           fi
           if python3 scripts/resume-firefox-signing.py --channel "$FIREFOX_CHANNEL"; then
