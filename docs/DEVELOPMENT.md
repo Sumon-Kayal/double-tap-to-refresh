@@ -20,6 +20,10 @@
 I built the extension with vanilla JavaScript, HTML and CSS using native WebExtensions APIs.
 Playwright is optional and used for browser tests only; Node.js and Python are development tools.
 
+The active development branch is `updateh` (0.1.2.1 testing). I keep `main` frozen at its restored 0.1.2 source pending AMO approval; only integrate changes there with explicit maintainer approval. See [Branching workflow](CONTRIBUTING.md#branching-workflow).
+
+The preview and page button share the renderer in `src/shared.js`. Liquid Glass retains the internal `glass` setting and uses a neutral RGBA tint, directional inset highlights and slider-dependent blur/saturation. The display name is shared across all 39 options catalogs; Dark and Light are unchanged. Browsers lacking backdrop-filter retain the tint and highlights.
+
 ## Building and testing
 
 [BUILDING.md](BUILDING.md) is the single authoritative guide for building, testing and packaging both extensions,

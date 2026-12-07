@@ -6,6 +6,8 @@
 
 | Check | Latest recorded result |
 |---|---|
+| Liquid Glass (`156635c`, 7 December 2026) | Targeted mocked-DOM rendering regression passed for all three looks at 0%, 50% and 85% transparency, with and without backdrop-filter; all 39 catalogs retain 41 keys and the Liquid Glass name. Injected scripts total 45,134 bytes against the 46,000-byte limit. Full Node suite, package rebuild and real-browser visual verification remain pending for this revision. |
+| AMO freeze | `main` was restored by `d976d52` to the exact pre-hotfix tree of `1a93955`; the hotfix and Liquid Glass changes remain on `updateh`. No new AMO submission or release publication performed. |
 | Local regression audit (5 December 2026, `c4823ec`) | 93/93 Node tests passed, 0 failed, 0 skipped; 14/14 Python signing tests passed separately (Python wrapper included in Node count) |
 | Local package integrity and reproducibility | Four unsigned variants reproduced byte-for-byte; 44/44 direct tampering checks passed; five-member Test release bundle reproduced |
 | Documentation and source consistency | 226 local links and anchors checked, zero broken; exact 71-file Git tree audited; all eleven production runtime files unchanged from `main` |

@@ -4,7 +4,7 @@
 
 ## Releases and automation
 
-I use four manual workflows in `.github/workflows/`. Open **Actions → workflow → Run workflow**, choose the branch under *Use workflow from*, provide inputs where required, and click **Run workflow** when I am ready. Nothing runs on a push or pull request. Each full workflow runs `node --test` and builds with Node.js 22. Push Mozilla AMO and AMO unlisted test install pinned `web-ext` 10.9.0 for linting and signing. In PR #13, the full implementations are on `updateg`; `main` and `updateh` currently contain AMO registration placeholders and the older combined Release workflow. Branch names are a snapshot, not a restriction.
+I use four manual workflows in `.github/workflows/`. Open **Actions → workflow → Run workflow**, choose the branch under *Use workflow from*, provide inputs where required, and click **Run workflow** when I am ready. Nothing runs on a push or pull request. Each full workflow runs `node --test` and builds with Node.js 22. Push Mozilla AMO and AMO unlisted test install pinned `web-ext` 10.9.0 for linting and signing. The four full implementations are now on `updateh` (0.1.2.1 testing), after integration of PR #13. The frozen `main` branch retains the older combined Release workflow and the two fail-closed AMO registration placeholders for the pending Firefox 0.1.2 approval. Choose `updateh` for development testing; do not change `main` or use the development payload for the pending submission. Branch names are a snapshot, not a restriction.
 
 | Workflow | Purpose |
 |---|---|
@@ -94,12 +94,12 @@ file or an environment file (the list is `secret_like_files` in `scripts/lib.sh`
 The optional local `make-archive.sh` remains available for packaging one browser with its source. It produces `chromium-<branch>-<mode>-<version>.tar.gz` or `firefox-<branch>-<mode>-<version>.tar.gz`, containing `extension/` and `source/` (with `source/.source-date-epoch`). This format is distinct from the workflows' outputs. The package inside `extension/` is named `chromium.zip`, `firefox-unsigned.xpi` or `firefox-signed.xpi` based on verified payload and signature-file presence, not the input filename. Incomplete signature sets are rejected; this is not cryptographic signature verification. The branch is sanitized and truncated to 80 characters. To make a local archive, commit your changes (`make-archive.sh` refuses to run with uncommitted changes, so the
 package payload is checked against the committed source), then run:
 
-The command syntax is `bash scripts/make-archive.sh <chromium|firefox> <development|release> <branch> <package>`. For example, from a clean PR #13 `updateg` checkout, run:
+The command syntax is `bash scripts/make-archive.sh <chromium|firefox> <development|release> <branch> <package>`. For example, from a clean `updateh` checkout, run:
 
 ```sh
 bash scripts/build.sh
-bash scripts/make-archive.sh chromium development updateg dist/double-tap-to-refresh-chromium-0.1.2.1-testing.zip
-bash scripts/make-archive.sh firefox development updateg dist/double-tap-to-refresh-firefox-0.1.2.1.xpi
+bash scripts/make-archive.sh chromium development updateh dist/double-tap-to-refresh-chromium-0.1.2.1-testing.zip
+bash scripts/make-archive.sh firefox development updateh dist/double-tap-to-refresh-firefox-0.1.2.1.xpi
 ```
 
 For a different revision, use its branch label and the actual filenames printed by the build. The branch argument labels the archive; it does not check out a branch. To archive a Mozilla-signed package, supply its actual XPI and matching committed source/build epoch instead.

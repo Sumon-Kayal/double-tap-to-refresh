@@ -25,7 +25,7 @@ update → updatea → updateb → … → updatez
 - Once the cycle is ready, review and test the integration branch, then merge it into `main` through its own pull request.
 - Use the next alphabetical integration branch for the following cycle. Use release tags to reproduce published builds.
 
-Find the active integration branch in the [open pull requests](https://github.com/Sumon-Kayal/double-tap-to-refresh/pulls) targeting `main`, or ask me if no integration pull request is open or the active cycle is unclear. Do not assume that a particular suffix is permanent. For PR #13, `updateg` targets `updateh`, which is based on `main`; use the PR's actual base when reviewing this snapshot.
+As of 7 December 2026, `updateh` is the active integration branch for 0.1.2.1 testing. PR #13 has been integrated and `updateg` is no longer an active branch. I keep `main` at the restored 0.1.2 source while Mozilla reviews the pending public AMO submission; do not merge or commit development changes to `main` without my explicit approval. I may commit focused fixes directly to `updateh`; contributors should continue targeting that integration branch with pull requests. For future cycles, check the [open pull requests](https://github.com/Sumon-Kayal/double-tap-to-refresh/pulls) or ask me if the active branch is unclear.
 
 ## Development setup
 

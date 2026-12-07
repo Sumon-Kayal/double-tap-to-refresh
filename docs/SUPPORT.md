@@ -11,6 +11,7 @@
 - Firefox lets you revoke an add-on's site access. If the ball disappears everywhere, check Add-ons → Double Tap to Refresh →
   Permissions. Keep the match patterns the same in updates: Firefox does not show newly requested host permissions on update.
 - I haven't tested screen-reader activation (for example TalkBack's double-tap).
+- Liquid Glass uses CSS tint, directional highlights and backdrop blur where supported, not optical refraction. If backdrop-filter is unavailable, the tint and highlights remain. At the default 85% transparency, the tint opacity is 15% and the blur is 0.9 px when supported. Report rendering differences with the exact browser, page background and transparency setting; real-device validation of this revision is pending.
 - Not in this version: other quick actions (including cache clearing), import/export of settings (see `docs/SPEC.md` §9).
 
 ## Release and listing troubleshooting
