@@ -87,7 +87,7 @@ test('Mozilla credentials exist only in the Firefox signing step', () => {
     }
     assert.equal(secrets.length, 2);
     for (const line of secrets) {
-      assert.match(line, /^\s+WEB_EXT_API_(KEY|SECRET): \$\{\{ secrets\.WEB_EXT_API_(KEY|SECRET) \}\}$/);
+      assert.match(line, /^\s+WEB_EXT_API_(KEY|SECRET): \$\{\{ secrets\.AMO_SIGNING_API_(KEY|SECRET) \}\}$/);
     }
     const sign = text(name).split(/^ {6}- name: /m).find((step) => step.startsWith('Sign with Mozilla'));
     assert.ok(sign, 'the signing step exists');
@@ -364,5 +364,14 @@ test('release workflows reject drafts before building and before publication', (
     assert.equal(publish.split(guard).length - 1, 1);
     assert.ok(build.indexOf(guard) < build.indexOf('Set up Node.js'));
     assert.ok(publish.indexOf(guard) < publish.indexOf('gh release upload'));
+  }
+});
+
+test('Mozilla signing jobs use a protected environment and dedicated secret names', () => {
+  for (const name of [AMO, UNLISTED]) {
+    const job = text(name).split(/^  [a-z]+:$/m).find(part => part.includes('Sign with Mozilla'));
+    assert.ok(job);
+    assert.match(job, /^    environment: amo-signing$/m);
+    assert.doesNotMatch(text(name), /secrets\.WEB_EXT_API_/);
   }
 });
