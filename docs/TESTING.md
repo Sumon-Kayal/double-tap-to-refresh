@@ -22,7 +22,7 @@
 | Local archive naming and build guide maintenance | Added regression coverage for unsigned, complete signature-file sets and incomplete signature-file sets; signature-file inspection is not cryptographic authentication. Fresh full-suite and package verification pending. |
 | `0.1.3-dev` rendering optimization | Added three targeted regression tests for conditional dimension/color writes, language-only and mixed updates, and single-snapshot viewport layout. Fresh automated and browser verification pending. |
 | Chromium and Firefox unsigned packages | Built and payload-verified |
-| Shared source archive and test bundle | Earlier hosted upload succeeded; latest local bundle reproduced and five members verified |
+| Shared source archive and test bundle | Earlier five-member bundle reproduced. New six-member layout (five root payloads plus SHA256SUMS) has regression coverage for filenames, individual digests, tampering and reproducibility; fresh hosted verification pending. |
 | Android browser testing | Maintainer reported 10 of 10 tested Android browsers working on 5 December 2026; Opera excluded |
 | Native Termux build | Successful maintainer-reported build and Waterfox and Cromite functionality tests on 4 December 2026 |
 | Chromium browser end-to-end suite | Earlier development run; latest revision not rerun |

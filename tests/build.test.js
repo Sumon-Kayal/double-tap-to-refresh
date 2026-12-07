@@ -571,7 +571,7 @@ test('the unsigned Firefox signing directory must contain the unchanged license 
   assert.match(verify().stderr, /empty license in source/);
 });
 
-test('test release workflow makes one source archive and both packages rebuild byte-identically', { skip: SKIP }, (t) => {
+test('test release workflow exports five root payloads with individual checksums and reproducible packages', { skip: SKIP || (spawnSync('sha256sum', ['--version'], { stdio: 'ignore' }).status !== 0 ? 'needs sha256sum' : false) }, (t) => {
   const dir = scratch(t, { git: true });
   const workflow = fs.readFileSync(path.join(ROOT, '.github', 'workflows', 'test release.yml'), 'utf8');
   const body = workflow.split('id: build\n        run: |\n')[1].split('\n      # archive:')[0];
@@ -583,9 +583,39 @@ test('test release workflow makes one source archive and both packages rebuild b
   assert.equal(result.status, 0, result.stderr);
   const bundle = path.join(dir, 'dist', 'test-release-bundle.tar.gz');
   const names = tarList(bundle);
-  assert.equal(names.length, 5);
-  assert.ok(names.includes('source.tar.gz'));
-  for (const name of ['debug/double-tap-to-refresh-chromium-debug.zip', 'debug/double-tap-to-refresh-firefox-debug.xpi']) assert.ok(names.includes(name), name);
+  const chromeName = 'double-tap-to-refresh-chromium-' + label(json(path.join(dir, 'manifests', 'chromium.json'))) + '.zip';
+  const firefoxName = 'double-tap-to-refresh-firefox-' + label(json(path.join(dir, 'manifests', 'firefox.json'))) + '.xpi';
+  const exports = new Map([
+    [chromeName.replace(/\.zip$/, '-unsigned.zip'), chromeName],
+    [firefoxName.replace(/\.xpi$/, '-unsigned.xpi'), firefoxName],
+    ['double-tap-to-refresh-chromium-debug-unsigned.zip', 'debug/double-tap-to-refresh-chromium-debug.zip'],
+    ['double-tap-to-refresh-firefox-debug-unsigned.xpi', 'debug/double-tap-to-refresh-firefox-debug.xpi'],
+    ['source.tar.gz', 'source.tar.gz'],
+  ]);
+  assert.deepEqual(names.sort(), [...exports.keys(), 'SHA256SUMS'].sort());
+  const extracted = path.join(dir, 'dist', 'bundle-extracted');
+  fs.mkdirSync(extracted);
+  assert.equal(run('tar', ['-xzf', bundle, '-C', extracted], dir).status, 0);
+  const checksums = read(path.join(extracted, 'SHA256SUMS')).toString('utf8').trim().split('\n');
+  assert.equal(checksums.length, 5);
+  const expected = [...exports].map(([name, local]) => {
+    const digest = sha(path.join(extracted, name));
+    assert.equal(digest, sha(path.join(dir, 'dist', local)), name + ' matches local payload');
+    return digest + '  ' + name;
+  });
+  assert.deepEqual(checksums.sort(), expected.sort());
+  assert.equal(run('sha256sum', ['--check', '--strict', 'SHA256SUMS'], extracted).status, 0);
+  const summary = read(path.join(dir, 'dist', 'summary')).toString('utf8');
+  for (const line of checksums) assert.ok(summary.includes(line), line);
+  assert.ok(summary.includes(sha(bundle) + '  dist/test-release-bundle.tar.gz'));
+  for (const name of exports.keys()) {
+    const file = path.join(extracted, name);
+    const original = read(file);
+    fs.appendFileSync(file, 'tampered');
+    assert.notEqual(run('sha256sum', ['--check', '--strict', 'SHA256SUMS'], extracted).status, 0, name);
+    fs.writeFileSync(file, original);
+  }
+  assert.equal(run('sha256sum', ['--check', '--strict', 'SHA256SUMS'], extracted).status, 0);
   const source = path.join(dir, 'dist', 'extracted');
   fs.mkdirSync(source);
   assert.equal(run('tar', ['-xzf', path.join(dir, 'dist', 'source.tar.gz'), '-C', source], dir).status, 0);
@@ -596,8 +626,9 @@ test('test release workflow makes one source archive and both packages rebuild b
   assert.equal(rebuilt.status, 0, rebuilt.stderr);
   const debug = run('python3', ['debug/build.py', '.', 'dist/debug'], source, env);
   assert.equal(debug.status, 0, debug.stderr);
-  for (const name of names.filter(n => n !== 'source.tar.gz')) {
-    assert.equal(sha(path.join(source, 'dist', name)), sha(path.join(dir, 'dist', name)), name);
+  for (const [name, local] of exports) {
+    if (name === 'source.tar.gz') continue;
+    assert.equal(sha(path.join(source, 'dist', local)), sha(path.join(extracted, name)), name);
   }
   for (const [browser, ext] of [['chromium', 'zip'], ['firefox', 'xpi']]) {
     const pkg = 'dist/debug/double-tap-to-refresh-' + browser + '-debug.' + ext;

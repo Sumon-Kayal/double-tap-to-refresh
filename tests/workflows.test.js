@@ -254,11 +254,20 @@ test('the test release packs both extensions and one epoch-preserving committed 
   for (const browser of ['chromium', 'firefox']) {
     assert.ok(t.includes(`python3 scripts/verify-package.py ${browser} "$stage/source" "$${browser}" --unsigned`));
   }
-  for (const member of ['$chromium', '$firefox', '$source']) {
-    assert.ok(t.includes(`"$(basename "${member}")"`), `${member} goes into the bundle`);
-  }
+  assert.ok(t.includes('chromium_name="$(basename "$chromium" .zip)-unsigned.zip"'));
+  assert.ok(t.includes('firefox_name="$(basename "$firefox" .xpi)-unsigned.xpi"'));
   assert.ok(t.includes('python3 debug/build.py "$stage/source" dist/debug'));
-  for (const name of ['debug/double-tap-to-refresh-chromium-debug.zip', 'debug/double-tap-to-refresh-firefox-debug.xpi']) assert.ok(t.includes(name));
+  for (const [browser, ext, variable] of [['chromium', 'zip', 'chrome_debug'], ['firefox', 'xpi', 'firefox_debug']]) {
+    assert.ok(t.includes(variable + '="double-tap-to-refresh-' + browser + '-debug-unsigned.' + ext + '"'));
+    assert.ok(t.includes('cp dist/debug/double-tap-to-refresh-' + browser + '-debug.' + ext + ' "$export_dir/$' + variable + '"'));
+  }
+  assert.ok(t.includes('cp "$source" "$export_dir/source.tar.gz"'));
+  assert.ok(t.includes('members=("$chromium_name" "$firefox_name" "$chrome_debug" "$firefox_debug" source.tar.gz)'));
+  assert.ok(t.includes('sha256sum -- "${members[@]}" > SHA256SUMS'));
+  assert.ok(t.includes('sha256sum --check --strict SHA256SUMS'));
+  assert.ok(t.includes('-C "$export_dir" -cf - "${members[@]}" SHA256SUMS'));
+  assert.ok(t.includes('cat "$export_dir/SHA256SUMS"'));
+  assert.ok(t.includes('sha256sum "$bundle"'));
   assert.ok(text('release.yml').includes('python3 debug/build.py "$stage/source" dist/debug'));
   assert.equal((t.match(/upload-artifact@/g) || []).length, 1);
   const upload = t.split(/^ {6}- name: /m).find((step) => step.startsWith('Upload test release tarball'));

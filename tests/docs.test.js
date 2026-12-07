@@ -208,7 +208,7 @@ test('RELEASES describes the workflows as they are: names, jobs, secrets, artifa
   const testRelease = workflow('test release.yml');
   const days = Number(/retention-days: (\d+)/.exec(testRelease)[1]);
   assert.ok(RELEASES.includes(`kept ${days} days`), 'RELEASES should give the retention of the test release');
-  for (const file of ['test-release-bundle.tar.gz', 'source.tar.gz']) {
+  for (const file of ['test-release-bundle.tar.gz', 'source.tar.gz', 'SHA256SUMS']) {
     assert.ok(testRelease.includes(file) && RELEASES.includes(file), `${file} is made by the test release and named in RELEASES`);
   }
   assert.match(release, /^ {6}tag:\n {8}description: Release tag[^\n]*\n {8}required: true/m);
