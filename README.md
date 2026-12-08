@@ -38,7 +38,7 @@
 I built Double Tap to Refresh to make refreshing webpages easier, especially on Android. Inspired by MIUI Quick Ball, it puts a movable refresh control within easy reach.
 
 > [!NOTE]
-> **Current version: 0.1.2-beta (Firefox 0.1.2).** As of 8 December 2026 (IST), my first public [Mozilla Add-ons (AMO) listing][Firefox-url] is available. Firefox users can install directly from AMO. The [0.1.2-beta GitHub release][Current-release-url] is published. The [Mozilla-distributed Firefox XPI][Signed-xpi-url] has been uploaded manually; the six unsigned/source assets are published separately by Release. Independent signed-payload verification remains separate. See [testing results](docs/TESTING.md) and [release automation](docs/RELEASES.md).
+> **Current version: 0.1.2-beta (Firefox 0.1.2).** As of 8 December 2026 (IST), my first public [Mozilla Add-ons (AMO) listing][Firefox-url] is available. Firefox users can install directly from AMO. The [0.1.2-beta GitHub release][Current-release-url] is published. All seven release assets are available: the manually uploaded [Mozilla-distributed Firefox XPI][Signed-xpi-url] and six unsigned/source assets published by [Release #4](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47999332843). Independent signed-payload verification remains separate. See [testing results](docs/TESTING.md) and [release automation](docs/RELEASES.md).
 
 | Property | Value |
 |---|---|
@@ -54,7 +54,7 @@ This release improves distribution and testing without changing the production r
 
 - Public AMO distribution and signed-package integrity checks, with GitHub release uploads independent of Mozilla signing.
 - Four local unsigned build variants, including separate diagnostic packages with a bounded exportable local log.
-- Seven planned GitHub release assets: four unsigned packages, two source archives and the verified Mozilla-signed Firefox XPI.
+- Seven published GitHub release assets: four unsigned packages, two source archives and the manually uploaded Mozilla-distributed Firefox XPI.
 - Expanded Android compatibility records, screenshots and platform build instructions.
 
 See the [changelog](docs/CHANGELOG.md) and [local regression audit](docs/TESTING.md#local-regression-audit-5-december-2026) for the recorded results and remaining checks.
@@ -71,7 +71,7 @@ Install directly from [Mozilla Add-ons (AMO)][Firefox-url] on Firefox desktop or
 | Firefox debug | `firefox-debug.xpi` (unsigned, diagnostic build) | [Desktop testing](docs/INSTALL.md#firefox-desktop) / [compatible Android installations](docs/INSTALL.md#firefox-for-android) |
 | Firefox signed | [`double_tap_to_refresh-0.1.2.xpi`][Signed-xpi-url] (Mozilla-signed package; manually uploaded) | [Desktop](docs/INSTALL.md#firefox-desktop) / [Android](docs/INSTALL.md#firefox-for-android) |
 
-The complete seven-asset release is designed to contain five installable packages (two Chromium and three Firefox), plus two source archives. The unified Release workflow publishes six verified unsigned/source assets; I upload the Mozilla-signed XPI separately, after checking its provenance and version. The current signed file is already available; independent payload verification has not been recorded. These are the GitHub release asset names; earlier releases and test bundles may use different filenames. Official Firefox Release and Beta require a signed XPI for permanent installation. The two source archives are buildable source, not installable extensions. See the [installation guide](docs/INSTALL.md) for details.
+The complete seven-asset release contains five installable packages (two Chromium and three Firefox), plus two source archives. The unified Release workflow publishes six verified unsigned/source assets; I upload the Mozilla-signed XPI separately, after checking its provenance and version. The current signed file is already available; independent payload verification has not been recorded. These are the GitHub release asset names; earlier releases and test bundles may use different filenames. Official Firefox Release and Beta require a signed XPI for permanent installation. The two source archives are buildable source, not installable extensions. See the [installation guide](docs/INSTALL.md) for details.
 
 For browser compatibility testing, Test release includes separate unsigned debug packages with a local exportable event log. The unified Release workflow publishes six assets: four normal unsigned extension/source assets plus `chromium-debug.zip` and `firefox-debug.xpi` (both unsigned). Build them locally with `bash scripts/build.sh --debug`, or build normal and debug variants together with `bash scripts/build.sh --with-debug`. See [local build options](docs/BUILDING.md#local-build-options) and [Debug builds](debug/README.md). Normal release packages do not include the logger.
 
@@ -79,7 +79,7 @@ For browser compatibility testing, Test release includes separate unsigned debug
 
 On 5 December 2026 (IST), I reported successful functionality tests on ten Android browsers using their latest installed versions: Waterfox, Cromite, Fennec F-Droid, Iceraven, Vivaldi, Titanium, Firefox, Edge Canary, Lemur Browser and Firefox Nightly. Opera was excluded. See the [compatibility matrix and test scope](docs/TESTING.md#android-browser-testing). The current development revision and debug variants still require package-specific verification.
 
-The [0.1.1-beta testing release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.1-beta) is available with three manually uploaded packages, including the Mozilla-signed unlisted XPI. For [0.1.2-beta][Current-release-url], I have published the release and manually uploaded the [Mozilla-distributed XPI][Signed-xpi-url]. Release is configured to add the other six assets without replacing it. See the [release checklist](docs/RELEASES.md#release-checklist-012-beta).
+The [0.1.1-beta testing release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.1-beta) is available with three manually uploaded packages, including the Mozilla-signed unlisted XPI. For [0.1.2-beta][Current-release-url], I have published the release and manually uploaded the [Mozilla-distributed XPI][Signed-xpi-url]. [Release #4](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47999332843) successfully published the other six assets without replacing it. See the [release checklist](docs/RELEASES.md#release-checklist-012-beta).
 
 ## Features
 
