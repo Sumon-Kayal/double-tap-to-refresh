@@ -19,6 +19,8 @@ Restart if Windows asks, then open **Ubuntu** from the Start menu and create a u
 
 ## 2. Install the tools and build
 
+For optional package tracking and cleanup inside Ubuntu WSL, see [tracked dependency installation and cleanup](../BUILDING.md#tracked-dependency-installation-and-cleanup).
+
 Inside the Ubuntu window, follow the [Ubuntu section of the Linux guide](linux.md#ubuntu) and then
 [Build and test](linux.md#build-and-test). In short:
 
@@ -32,6 +34,8 @@ cd double-tap-to-refresh
 bash scripts/build.sh
 node --test
 ```
+
+For the frozen 0.1.2.1 testing snapshot, use `git clone --branch updateh https://github.com/Sumon-Kayal/double-tap-to-refresh.git` in a directory without an existing checkout. In an existing clean checkout, use `git fetch origin`, `git switch updateh` and `git pull --ff-only` before building. Use `updateh` for final verification builds, not new development; do not commit or merge to it without explicit maintainer approval. The separate `main` branch remains frozen with the published Firefox 0.1.2 runtime and release records. Ask the maintainer which branch to use for subsequent development.
 
 To build both diagnostic variants locally (Python 3 required), use `bash scripts/build.sh --debug`. To build both normal and debug variants together, use `bash scripts/build.sh --with-debug`. For one browser, for example `bash scripts/build.sh firefox --debug`. The debug packages go to `dist/debug/`; see [all local build options](../BUILDING.md#local-build-options).
 

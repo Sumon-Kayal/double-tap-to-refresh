@@ -12,10 +12,16 @@ const chromium = read('manifests/chromium.json');
 const firefox = read('manifests/firefox.json');
 
 test('both manifests share the same identity and behaviour', () => {
-  for (const key of ['manifest_version', 'name', 'version', 'description', 'icons', 'permissions', 'content_scripts', 'action', 'options_ui']) {
+  for (const key of ['manifest_version', 'name', 'default_locale', 'version', 'description', 'icons', 'permissions', 'content_scripts', 'action', 'options_ui']) {
     assert.deepEqual(firefox[key], chromium[key], key);
   }
   assert.equal(chromium.manifest_version, 3);
+  for (const m of [chromium, firefox]) {
+    assert.equal(m.default_locale, 'en');
+    assert.equal(m.name, '__MSG_extensionName__');
+    assert.equal(m.action.default_title, m.name);
+    assert.equal(read('src/_locales/en/messages.json').extensionName.message, 'Double Tap to Refresh');
+  }
   assert.match(chromium.version, /^\d+(\.\d+){0,3}$/);
 });
 
@@ -41,6 +47,9 @@ test('least privilege: storage only, http(s) pages only, top frame only', () => 
   for (const cs of [...chromium.content_scripts, ...firefox.content_scripts]) {
     assert.deepEqual(cs.matches, ['http://*/*', 'https://*/*']);
     assert.notEqual(cs.all_frames, true);
+    assert.ok(cs.js.includes('locale.js'), 'locale.js must be present');
+    assert.ok(cs.js.indexOf('locale.js') < cs.js.indexOf('shared.js'), 'locale labels must load before shared.js');
+    assert.ok(!cs.js.includes('locales.js'), 'full translation catalog is options-only');
     assert.ok(cs.js.includes('shared.js'), 'shared.js must be present');
     assert.ok(cs.js.includes('content.js'), 'content.js must be present');
     assert.ok(cs.js.indexOf('shared.js') < cs.js.indexOf('content.js'), 'shared.js must load first');

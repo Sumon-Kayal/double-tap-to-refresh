@@ -1,17 +1,207 @@
-# Register manual dispatch on the default branch; use the full development workflow.
+# Manually sign an isolated Firefox test variant without publishing a release.
 name: AMO unlisted test
 
 on:
   workflow_dispatch:
 
+concurrency:
+  group: double-tap-to-refresh-amo
+  cancel-in-progress: false
+
 permissions:
   contents: read
 
 jobs:
-  registration:
+  build:
+    name: Build and lint isolated Firefox test
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     steps:
-      - name: Select the development workflow
+      - name: Check out the source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Run the tests
+        run: node --test
+
+      - name: Install web-ext
+        run: npm install --global --ignore-scripts --no-audit --no-fund web-ext@10.9.0
+
+      - name: Derive and verify isolated Firefox test
         run: |
-          echo "::error::Select a branch containing the full AMO unlisted test workflow (currently 0.1.3-dev). This default-branch registration does not build or sign."
-          exit 1
+          set -euo pipefail
+          . scripts/lib.sh
+          epoch=$(source_epoch)
+          export SOURCE_DATE_EPOCH="$epoch"
+          stage="$RUNNER_TEMP/dtr-amo-test"
+          stage_source "$stage" "$epoch"
+          cd "$stage"
+          # Never consume a version or change the channel of the production add-on.
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          path = Path("manifests/firefox.json")
+          manifest = json.loads(path.read_text(encoding="utf-8"))
+          version = manifest["version"]
+          run = os.environ["GITHUB_RUN_NUMBER"]
+          if not re.fullmatch(r"(0|[1-9][0-9]{0,8})(\.(0|[1-9][0-9]{0,8})){2,3}", version) or not re.fullmatch(r"[1-9][0-9]{0,8}", run):
+              raise SystemExit("Expected a three- or four-part manifest version and positive AMO-compatible run number")
+          # Use the first three components plus the run number; never emit five parts.
+          base = ".".join(version.split(".")[:3])
+          manifest["version"] = f"{base}.{run}"
+          manifest["browser_specific_settings"]["gecko"]["id"] = "double-tap-to-refresh-amo-test@sumon-kayal"
+          path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+          for path in Path("src/_locales").glob("*/messages.json"):
+              messages = json.loads(path.read_text(encoding="utf-8"))
+              messages["extensionName"]["message"] += " [AMO Test]"
+              path.write_text(json.dumps(messages, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          PY
+          bash scripts/build.sh firefox
+          python3 scripts/verify-package.py firefox . firefox --unsigned
+          {
+            echo '### AMO unlisted test'
+            echo 'Verified extension payloads, including the bundled full GPLv3 license, against the isolated source derived from the committed revision.'
+            echo 'Only the isolated manifest identity, version and native extension name were derived for testing.'
+            echo "Source commit: $GITHUB_SHA"
+            python3 -c 'import json; m=json.load(open("firefox/manifest.json")); print("Test ID:", m["browser_specific_settings"]["gecko"]["id"]); print("Test version:", m["version"])'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Lint Firefox
+        run: |
+          cd "$RUNNER_TEMP/dtr-amo-test"
+          web-ext lint --source-dir firefox --warnings-as-errors --no-config-discovery
+
+      - name: Hand over the verified unsigned test directory
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: AMO-Unlisted-Unsigned-Dir
+          path: ${{ runner.temp }}/dtr-amo-test/firefox
+          retention-days: 1
+          if-no-files-found: error
+
+  sign:
+    name: Sign and verify isolated Firefox test
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the verified source commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Confirm the checked-out revision
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+
+      - name: Install web-ext
+        run: npm install --global --ignore-scripts --no-audit --no-fund web-ext@10.9.0
+
+      - name: Recreate the isolated source from the verified commit
+        run: |
+          set -euo pipefail
+          . scripts/lib.sh
+          epoch=$(source_epoch)
+          export SOURCE_DATE_EPOCH="$epoch"
+          stage="$RUNNER_TEMP/dtr-amo-test"
+          stage_source "$stage" "$epoch"
+          cd "$stage"
+          # Never consume a version or change the channel of the production add-on.
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          path = Path("manifests/firefox.json")
+          manifest = json.loads(path.read_text(encoding="utf-8"))
+          version = manifest["version"]
+          run = os.environ["GITHUB_RUN_NUMBER"]
+          if not re.fullmatch(r"(0|[1-9][0-9]{0,8})(\.(0|[1-9][0-9]{0,8})){2,3}", version) or not re.fullmatch(r"[1-9][0-9]{0,8}", run):
+              raise SystemExit("Expected a three- or four-part manifest version and positive AMO-compatible run number")
+          # Use the first three components plus the run number; never emit five parts.
+          base = ".".join(version.split(".")[:3])
+          manifest["version"] = f"{base}.{run}"
+          manifest["browser_specific_settings"]["gecko"]["id"] = "double-tap-to-refresh-amo-test@sumon-kayal"
+          path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+          for path in Path("src/_locales").glob("*/messages.json"):
+              messages = json.loads(path.read_text(encoding="utf-8"))
+              messages["extensionName"]["message"] += " [AMO Test]"
+              path.write_text(json.dumps(messages, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          PY
+
+      - name: Download the built extension directory
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: AMO-Unlisted-Unsigned-Dir
+          path: ${{ runner.temp }}/dtr-amo-test/firefox
+
+      - name: Verify unsigned directory against the isolated source
+        run: |
+          cd "$RUNNER_TEMP/dtr-amo-test"
+          python3 scripts/verify-package.py firefox . firefox --unsigned
+
+      - name: Sign with Mozilla or resume the matching submission
+        env:
+          FIREFOX_CHANNEL: unlisted
+          WEB_EXT_API_KEY: ${{ secrets.WEB_EXT_API_KEY }}
+          WEB_EXT_API_SECRET: ${{ secrets.WEB_EXT_API_SECRET }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/dtr-amo-test"
+          if [ -z "$WEB_EXT_API_KEY" ] || [ -z "$WEB_EXT_API_SECRET" ]; then
+            echo "::error::Add the repository secrets WEB_EXT_API_KEY and WEB_EXT_API_SECRET first."
+            exit 1
+          fi
+          if python3 scripts/resume-firefox-signing.py --channel "$FIREFOX_CHANNEL"; then
+            echo "Reused the matching Mozilla submission."
+          else
+            status=$?
+            [ "$status" -eq 3 ] || exit "$status"
+            submit_dir=$(mktemp -d)
+            trap 'rm -rf "$submit_dir"' EXIT
+            cp -a firefox/. "$submit_dir/"
+            web-ext sign --source-dir "$submit_dir" --artifacts-dir web-ext-artifacts \
+              --channel "$FIREFOX_CHANNEL" --approval-timeout 0 --no-config-discovery
+            if python3 scripts/resume-firefox-signing.py --channel "$FIREFOX_CHANNEL"; then
+              echo "Retrieved the approved Mozilla submission."
+            else
+              status=$?
+              if [ "$status" -eq 3 ]; then
+                echo "::error::Submitted version not visible yet. Re-run this same workflow run to recover it."
+              fi
+              exit "$status"
+            fi
+          fi
+
+      - name: Verify signed Firefox test package
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/dtr-amo-test"
+          name=$(python3 scripts/verify-package.py firefox . dist/firefox-signed.xpi --archive-name)
+          test "$name" = firefox-signed.xpi
+          mkdir -p "$GITHUB_WORKSPACE/dist"
+          cp dist/firefox-signed.xpi "$GITHUB_WORKSPACE/dist/amo-unlisted-test.xpi"
+          sha256sum "$GITHUB_WORKSPACE/dist/amo-unlisted-test.xpi" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload signed test XPI
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: dist/amo-unlisted-test.xpi
+          archive: false
+          retention-days: 3
+          if-no-files-found: error

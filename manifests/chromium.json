@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Double Tap to Refresh",
-  "version": "0.1.2",
-  "version_name": "0.1.2-beta",
+  "name": "__MSG_extensionName__",
+  "default_locale": "en",
+  "version": "0.1.2.1",
+  "version_name": "0.1.2.1-testing",
   "description": "A floating, draggable refresh button. Double-tap it to reload the page.",
   "minimum_chrome_version": "152",
   "icons": {
@@ -17,12 +18,12 @@
   "content_scripts": [
     {
       "matches": ["http://*/*", "https://*/*"],
-      "js": ["shared.js", "content.js"],
+      "js": ["locale.js", "shared.js", "content.js"],
       "run_at": "document_idle"
     }
   ],
   "action": {
-    "default_title": "Double Tap to Refresh",
+    "default_title": "__MSG_extensionName__",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",

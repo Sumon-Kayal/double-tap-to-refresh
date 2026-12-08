@@ -6,6 +6,8 @@ installation commands on a fresh install of each distribution, so tell me if a p
 Pick your distribution, install the tools, then go to [Build and test](#build-and-test). `bash`, GNU `tar`, `gzip`, `find`,
 `sed` and the other basics are already installed on all of them.
 
+For Ubuntu, Debian and Linux Mint, the optional [tracked dependency installation and cleanup](../BUILDING.md#tracked-dependency-installation-and-cleanup) mode records missing packages installed by the build and supports safe cleanup. The following manual installation commands remain available.
+
 ## Ubuntu
 
 ```sh
@@ -24,8 +26,7 @@ sudo apt update
 sudo apt install git zip unzip python3 nodejs
 ```
 
-If `sudo` is not installed, become root with `su -` and run the same lines without `sudo`. Debian's own `nodejs` is enough
-for the tests (Node 18 or newer).
+If `sudo` is not installed, become root with `su -` and run the same lines without `sudo`. Check `node --version`: Debian releases may package different Node versions. The tests require Node 18 or newer. If yours is older, follow the [Node.js installation instructions](https://nodejs.org/en/download) and check again before running tests.
 
 ## openSUSE
 
@@ -57,6 +58,8 @@ cd double-tap-to-refresh
 bash scripts/build.sh
 node --test
 ```
+
+For the frozen 0.1.2.1 testing snapshot, use `git clone --branch updateh https://github.com/Sumon-Kayal/double-tap-to-refresh.git` in a directory without an existing checkout. In an existing clean checkout, use `git fetch origin`, `git switch updateh` and `git pull --ff-only` before building. Use `updateh` for final verification builds, not new development; do not commit or merge to it without explicit maintainer approval. The separate `main` branch remains frozen with the published Firefox 0.1.2 runtime and release records. Ask the maintainer which branch to use for subsequent development.
 
 To build both diagnostic variants locally (Python 3 required), use `bash scripts/build.sh --debug`. To build both normal and debug variants together, use `bash scripts/build.sh --with-debug`. For one browser, for example `bash scripts/build.sh firefox --debug`. The debug packages go to `dist/debug/`; see [all local build options](../BUILDING.md#local-build-options).
 

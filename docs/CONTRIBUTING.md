@@ -25,7 +25,7 @@ update → updatea → updateb → … → updatez
 - Once the cycle is ready, review and test the integration branch, then merge it into `main` through its own pull request.
 - Use the next alphabetical integration branch for the following cycle. Use release tags to reproduce published builds.
 
-Find the active integration branch in the [open pull requests](https://github.com/Sumon-Kayal/double-tap-to-refresh/pulls) targeting `main`, or ask me if no integration pull request is open or the active cycle is unclear. Do not assume that a particular suffix is permanent.
+As of 7 December 2026, `updateh` contains the final 0.1.2.1 development snapshot. [PR #14](https://github.com/Sumon-Kayal/double-tap-to-refresh/pull/14) is merged, and its temporary source branch has been removed. I freeze `updateh` for final verification: no further commits, merges or feature development on this branch without my explicit approval. Manual Test release builds and device tests are permitted; a confirmed release-blocking defect requires an explicitly authorized fix and fresh verification. The published 0.1.2 tag remains fixed; the newer testing branch is separate. Do not merge `updateh` into `main` during the freeze. This is a maintainer freeze policy, not a claim of GitHub-enforced branch protection. For subsequent development, ask me which branch to target; do not assume a new integration cycle has begun.
 
 ## Development setup
 
