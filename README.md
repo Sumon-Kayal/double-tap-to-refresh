@@ -31,7 +31,7 @@
 [![Download from GitHub][Download button]][Stable-release-url]
 [![Development builds][Actions button]][Actions-url]
 
-[Install](#install) · [Features](#features) · [Screenshots](#screenshots) · [Documentation](#documentation) · [Testing](docs/TESTING.md) · [Contributing](docs/CONTRIBUTING.md)
+[Install](#install) · [Features](#features) · [Screenshots](#screenshots) · [Documentation](#documentation) · [FAQ](docs/FAQ.md) · [Testing](docs/TESTING.md) · [Contributing](docs/CONTRIBUTING.md)
 
 </div>
 
@@ -116,6 +116,7 @@ I captured these five original screenshots on Firefox Nightly for Android on 6 D
 |---|---|
 | [Installation](docs/INSTALL.md) | Downloads, compatibility and browser-specific steps |
 | [Usage and settings](docs/USAGE.md) | Gestures, preferences and privacy |
+| [Frequently asked questions](docs/FAQ.md) | Tablet use, installation, privacy and development |
 | [BUILDING.md](docs/BUILDING.md) | Local builds and platform setup |
 | [Development](docs/DEVELOPMENT.md) | Project layout, tools and versioning |
 | [Releases](docs/RELEASES.md) | CI, signing, packages and reproducibility |

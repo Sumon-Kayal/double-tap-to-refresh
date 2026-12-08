@@ -48,6 +48,7 @@ debug/              test-only logger, instrumentation hooks and isolated debug b
 docs/README.md      documentation index
 docs/INSTALL.md     package downloads, compatibility and installation
 docs/USAGE.md       gestures, settings and privacy overview
+docs/FAQ.md         frequently asked questions about use, privacy and development
 docs/DEVELOPMENT.md development tools, layout and versioning
 amo-metadata.json   public AMO listing, version and reviewer notes
 docs/RELEASES.md    workflows, signing and reproducibility

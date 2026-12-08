@@ -1,6 +1,6 @@
 # Troubleshooting and support
 
-[Documentation index](README.md) · [Project home](../README.md)
+[Documentation index](README.md) · [Project home](../README.md) · [Frequently asked questions](FAQ.md)
 
 ## Known limitations
 

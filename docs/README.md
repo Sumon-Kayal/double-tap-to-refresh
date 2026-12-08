@@ -6,6 +6,7 @@
 
 - [Installation and compatibility](INSTALL.md) — download, supported browsers and installation steps.
 - [Usage and settings](USAGE.md) — gestures, configuration, language coverage and local privacy.
+- [Frequently asked questions](FAQ.md) — everyday use, compatibility, privacy and AI-assisted development.
 - [Screenshots](../Screenshots/README.md) — Five original Firefox Nightly Android 0.1.2 captures in timestamp order: Wikipedia refresh button, extension menu, appearance, behavior and license notice.
 - [Testing results](TESTING.md) — verified builds, Android browsers and the manual checklist.
 - [Troubleshooting and support](SUPPORT.md) — limitations and bug reports.
