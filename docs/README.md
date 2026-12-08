@@ -1,6 +1,6 @@
 # Documentation
 
-[Project home](../README.md) · [Public AMO listing](https://addons.mozilla.org/en-US/firefox/addon/double-tap-to-refresh/) · [0.1.2-beta release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.2-beta)
+[Project home](../README.md) · [Install from Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/double-tap-to-refresh/) · [0.1.2-beta GitHub release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.2-beta) · [Download signed Firefox XPI](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/download/0.1.2-beta/double_tap_to_refresh-0.1.2.xpi)
 
 ## Using the extension
 

@@ -149,7 +149,7 @@ For a tagged GitHub Release, Release builds and publishes six unsigned/source pa
 |---|---|
 | `chromium.zip` | Normal unsigned Chromium ZIP |
 | `chromium-source.tar.gz` | Full tagged source archive |
-| `firefox-signed.xpi` | Normal Firefox XPI signed by Mozilla (listed by default) |
+| `firefox-signed.xpi` (generic name; published asset [`double_tap_to_refresh-0.1.2.xpi`](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/download/0.1.2-beta/double_tap_to_refresh-0.1.2.xpi)) | Normal Firefox XPI signed by Mozilla, uploaded manually for 0.1.2; separate signing workflow for compatible future releases |
 | `firefox-unsigned.xpi` | Normal unsigned Firefox XPI |
 | `firefox-source.tar.gz` | Identical full tagged source archive |
 | `chromium-debug.zip` | Unsigned Chromium diagnostic ZIP |
@@ -162,7 +162,7 @@ Compare the six release payloads against the GitHub-recorded SHA-256 digests or 
 bash scripts/build.sh --with-debug
 ```
 
-This reproduces the four unsigned packages (with local filenames and debug files in `dist/debug/`) when using the same toolchain. The signed XPI is obtained from Mozilla, not reproduced by a local unsigned build. Debug payload verification happens in the isolated derived source tree; the ordinary production-source verifier rejects debug variants. The debug XPI is never submitted to AMO. See the [release guide](RELEASES.md#unified-release-workflow).
+This reproduces the four unsigned packages (with local filenames and debug files in `dist/debug/`) when using the same toolchain. The signed XPI is obtained from Mozilla, not reproduced by a local unsigned build. For normal Firefox use, install from [Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/double-tap-to-refresh/) or the [published 0.1.2 XPI](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/download/0.1.2-beta/double_tap_to_refresh-0.1.2.xpi). The [0.1.2-beta release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.2-beta) already has all seven assets; [Release #4](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47999332843) successfully published the six unsigned/source files without replacing the manually uploaded signed XPI. Independent signed-payload verification remains separate. Debug payload verification happens in the isolated derived source tree; the ordinary production-source verifier rejects debug variants. The debug XPI is never submitted to AMO. See the [release guide](RELEASES.md#unified-release-workflow).
 
 ## Verify a local package
 

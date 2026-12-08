@@ -2,6 +2,8 @@
 
 [Documentation index](README.md) · [Project home](../README.md)
 
+> This guide describes the 0.1.2.1 testing snapshot, including its changed defaults and language selector. For the published 0.1.2 settings, see the [tagged usage guide](https://github.com/Sumon-Kayal/double-tap-to-refresh/blob/0.1.2-beta/docs/USAGE.md). The public extension remains available from [Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/double-tap-to-refresh/).
+
 ## Using it
 
 | You do | It does |

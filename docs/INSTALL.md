@@ -12,7 +12,7 @@ Choose the package for your browser, then follow the matching installation instr
 | Chromium debug (desktop or compatible Android fork) | `chromium-debug.zip` (unsigned, diagnostic) | [Extract separately and load unpacked](#chromium) |
 | Firefox | `firefox-unsigned.xpi` (unsigned, normal build) | [Desktop testing](#firefox-desktop) / [compatible Android installations](#firefox-for-android) |
 | Firefox debug | `firefox-debug.xpi` (unsigned, diagnostic build) | [Desktop testing](#firefox-desktop) / [compatible Android installations](#firefox-for-android) |
-| Firefox signed | `firefox-signed.xpi` (normal build; future testing-version release) | [Desktop](#firefox-desktop) / [Android](#firefox-for-android) |
+| Firefox signed | [`double_tap_to_refresh-0.1.2.xpi`](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/download/0.1.2-beta/double_tap_to_refresh-0.1.2.xpi) (published 0.1.2); `firefox-signed.xpi` (future signed releases) | [Desktop](#firefox-desktop) / [Android](#firefox-for-android) |
 
 The complete release contains five installable packages (two Chromium and three Firefox) plus two source archives. Future signed packages follow separate approval and verification. The published 0.1.2-beta already contains all seven assets. Both debug packages are unsigned and intended for diagnostics.
 
@@ -56,6 +56,8 @@ Choose how to get the extension:
 | `SHA256SUMS` | Included inside Test release bundles only; not a GitHub Release asset |
 
 For published release assets, compare SHA-256 digests with the GitHub release metadata or Actions summary. For Test release bundles, verify the included checksum manifest after extraction.
+
+The earlier manually published [0.1.1-beta release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.1-beta) uses three different filenames: `c54f0ed0fec84b11a04b-0.1.1.xpi` (Mozilla-signed unlisted), `double-tap-to-refresh-chromium-0.1.1-beta.zip` (unsigned), and `double-tap-to-refresh-firefox-0.1.1-unsigned.xpi`. These are not the seven published 0.1.2-beta assets.
 
 The published [0.1.2-beta release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.2-beta) contains six unsigned/source assets and the manually uploaded [`double_tap_to_refresh-0.1.2.xpi`](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/download/0.1.2-beta/double_tap_to_refresh-0.1.2.xpi). [Release #4](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47999332843) passed. Independent signed-payload verification remains separate. Unsigned Firefox packages are for compatible development installations, not a substitute for a signed XPI on standard Firefox Release or Beta. See [Releases and automation](RELEASES.md#unified-release-workflow).
 
