@@ -54,7 +54,7 @@ Choose how to get the extension:
 | `chromium-debug.zip` | Unsigned diagnostic variant; extract separately for testing |
 | `firefox-debug.xpi` | Unsigned diagnostic variant with a separate Gecko ID; compatible development installations only |
 
-The earlier manually published [0.1.1-beta release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.1-beta) uses three different filenames: `c54f0ed0fec84b11a04b-0.1.1.xpi` (Mozilla-signed unlisted), `double-tap-to-refresh-chromium-0.1.1-beta.zip` (unsigned), and `double-tap-to-refresh-firefox-0.1.1-unsigned.xpi`. Choose the signed XPI for regular Firefox installation; these are not the seven planned 0.1.2 assets. For [0.1.2-beta][Current-release-url], the four unsigned normal/debug packages, both source archives and the verified Mozilla-signed Firefox XPI are planned for publication. The six unsigned/source assets may be uploaded first if needed. Unsigned Firefox packages require a compatible development installation; they are not a substitute for a signed XPI on standard Firefox Release or Beta. Earlier releases and test builds can use versioned filenames instead. See [Releases and automation](RELEASES.md#unified-release-workflow) for how these seven assets are produced.
+The earlier manually published [0.1.1-beta release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.1-beta) uses three different filenames: `c54f0ed0fec84b11a04b-0.1.1.xpi` (Mozilla-signed unlisted), `double-tap-to-refresh-chromium-0.1.1-beta.zip` (unsigned), and `double-tap-to-refresh-firefox-0.1.1-unsigned.xpi`. Choose the signed XPI for regular Firefox installation; these are not the seven planned 0.1.2 assets. For [0.1.2-beta][Current-release-url], the four unsigned normal/debug packages, both source archives and the verified Mozilla-signed Firefox XPI are planned for publication. Release uploads the six unsigned/source assets; the maintainer uploads the verified signed XPI separately. Unsigned Firefox packages require a compatible development installation; they are not a substitute for a signed XPI on standard Firefox Release or Beta. Earlier releases and test builds can use versioned filenames instead. See [Releases and automation](RELEASES.md#unified-release-workflow) for how the six automated assets and manual signed package are published.
 
 **Download a test build without a computer**
 
@@ -135,7 +135,7 @@ Only if you need to sign your own independent build, follow steps 1 and 2 first:
    ```
 
    Replace the placeholders with keys from your own addons.mozilla.org developer account. This writes a signed `.xpi` to `web-ext-artifacts/`.
-   The maintainer's [Release workflow](RELEASES.md#unified-release-workflow) instead defaults to automated **listed** submission, with an explicit **unlisted** option and signing keys stored as GitHub secrets.
+   The maintainer's [Release workflow](RELEASES.md#unified-release-workflow) publishes unsigned/source assets only. The official signed XPI is obtained separately from Mozilla and uploaded manually.
 3. On the phone: *Settings → About Firefox*, tap the Firefox logo five times to enable the debug menu, then go back to
    Settings, copy or download the XPI from your computer to your phone, and choose **Install extension from file**. (Mozilla's bug tracker says that option needs Android 10 or newer.)
 

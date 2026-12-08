@@ -180,16 +180,16 @@ test('RELEASES describes the workflows as they are: names, jobs, secrets, artifa
   }
 
   const jobs = [...workflow('release.yml').matchAll(/^ {2}[\w-]+:\n {4}name: (.+)$/gm)].map((m) => m[1]);
-  assert.equal(jobs.length, 3, 'the Release workflow has three jobs');
+  assert.equal(jobs.length, 2, 'the Release workflow has two jobs');
   for (const job of jobs) assert.ok(RELEASES.includes(`*${job}*`), `RELEASES should name the job *${job}*`);
 
   const secrets = new Set(WORKFLOWS.flatMap((f) => [...workflow(f).matchAll(/secrets\.(\w+)/g)].map((m) => m[1])));
-  assert.deepEqual([...secrets].sort(), ['WEB_EXT_API_KEY', 'WEB_EXT_API_SECRET']);
+  assert.deepEqual([...secrets].sort(), []);
   for (const secret of secrets) assert.ok(RELEASES.includes(`\`${secret}\``), `RELEASES should name the secret ${secret}`);
 
   const release = workflow('release.yml');
   const uploads = release.split(/^ {6}- name: /m).filter((step) => step.includes('uses: actions/upload-artifact@'));
-  for (const artifact of ['Unified-Unsigned-Files', 'Unified-Firefox-Unsigned-Dir', 'Unified-Firefox-Signed']) {
+  for (const artifact of ['Unified-Unsigned-Files']) {
     const upload = uploads.find((step) => step.includes('name: ' + artifact + '\n'));
     assert.ok(upload && /retention-days: 1/.test(upload), artifact);
     assert.ok(RELEASES.includes(artifact), `RELEASES should name ${artifact}`);

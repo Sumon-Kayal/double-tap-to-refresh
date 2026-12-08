@@ -86,38 +86,14 @@ test('permissions: read-only by default, and write access only in the publish jo
   }
 });
 
-test('Mozilla credentials exist only in the Firefox signing step', () => {
+test('release never signs, submits to AMO or uses Mozilla credentials', () => {
   for (const name of NAMES) {
-    const secrets = logicalLines(name).filter((l) => l.includes('secrets.'));
-    if (name !== 'release.yml') {
-      assert.deepEqual(secrets, [], `${name}: must not touch secrets`);
-      assert.doesNotMatch(text(name), /WEB_EXT_|web-ext (sign|lint|build)|npm install/, `${name}: no web-ext, no Mozilla variables`);
-      continue;
-    }
-    assert.equal(secrets.length, 2);
-    for (const line of secrets) {
-      assert.match(line, /^\s+WEB_EXT_API_(KEY|SECRET): \$\{\{ secrets\.WEB_EXT_API_(KEY|SECRET) \}\}$/);
-    }
-    const sign = text(name).split(/^ {6}- name: /m).find((step) => step.startsWith('Sign with Mozilla'));
-    assert.ok(sign, 'the signing step exists');
-    assert.equal((sign.match(/secrets\./g) || []).length, 2, 'both secrets sit inside that one step');
-    assert.match(sign, /--channel "\$FIREFOX_CHANNEL" --approval-timeout 0/);
-    const recover = 'python3 scripts/resume-firefox-signing.py --channel "$FIREFOX_CHANNEL"';
-    assert.equal(sign.split(recover).length - 1, 2, 'recover before submission and after submission');
-    assert.ok(sign.indexOf(recover) < sign.indexOf('web-ext sign'));
-    assert.ok(sign.includes('cp -a firefox/. "$submit_dir/"'));
-    assert.ok(sign.includes('web-ext sign --source-dir "$submit_dir"'));
-    assert.ok(sign.indexOf('web-ext sign') < sign.lastIndexOf(recover));
-    const guard = sign.indexOf('[ "$status" -eq 3 ] || exit "$status"');
-    const submit = sign.indexOf('web-ext sign');
-    assert.ok(guard >= 0 && submit >= 0 && guard < submit);
-    assert.match(sign, /if \[ "\$FIREFOX_CHANNEL" = listed \]; then/);
-    assert.match(sign, /--amo-metadata amo-metadata\.json --upload-source-code dist\/firefox-source\.tar\.gz/);
-    assert.match(text(name), /default: listed/);
-    assert.match(text(name), /concurrency:\n  group: double-tap-to-refresh-release\n  cancel-in-progress: false/);
+    assert.doesNotMatch(text(name), /secrets\.|WEB_EXT_|web-ext sign|firefox_channel|^  sign:$/m);
   }
+  assert.doesNotMatch(text('test release.yml'), /web-ext (lint|build)|npm install/);
+  assert.match(text('release.yml'), /web-ext lint/);
+  assert.match(text('release.yml'), /concurrency:\n  group: double-tap-to-refresh-release\n  cancel-in-progress: false/);
 });
-
 test('typed or branch-controlled values reach scripts only through env, never through ${{ }} in a script', () => {
   for (const name of NAMES) {
     for (const script of runScripts(name)) {
@@ -140,65 +116,49 @@ test('release validates its tag and existing release before building', () => {
   assert.doesNotMatch(t, /gh release create|gh release edit|gh release delete/);
 });
 
-test('release rejects tags with missing or different signing helpers before building', (t) => {
+test('release rejects tags outside the selected branch and accepts reachable tags', (t) => {
   const workflow = text('release.yml');
-  const step = workflow.split(/^ {6}- name: /m).find((s) => s.startsWith('Confirm the tag belongs to the selected branch'));
+  const step = workflow.split(/^ {6}- name: /m).find(s => s.startsWith('Confirm the tag belongs to the selected branch'));
   assert.ok(step);
-  const guard = step.indexOf('git diff --quiet --no-ext-diff --no-textconv');
-  const output = step.indexOf('echo "sha=$expected"');
-  assert.ok(guard >= 0 && output > guard);
   assert.ok(workflow.indexOf('Confirm the tag belongs to the selected branch') < workflow.indexOf('Set up Node.js'));
   const script = step.split('        run: |\n')[1];
-  assert.ok(script);
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dtr-channel-'));
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'dtr-tag-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
   git('init', '-q');
   git('config', 'user.name', 'Test');
   git('config', 'user.email', 'test@example.test');
   git('config', 'commit.gpgsign', 'false');
-  fs.mkdirSync(path.join(root, 'scripts'));
-  const helper = path.join(root, 'scripts/resume-firefox-signing.py');
-  const integrity = path.join(root, 'scripts/package_integrity.py');
-  const commit = (tag) => {
+  const commit = tag => {
+    fs.writeFileSync(path.join(root, 'README.md'), tag);
     git('add', '.');
     git('commit', '-qm', tag);
     git('tag', tag);
   };
-  fs.writeFileSync(helper, 'legacy helper without channel support');
-  commit('legacy');
-  fs.writeFileSync(helper, 'channel-aware helper');
-  commit('missing-integrity');
-  fs.writeFileSync(integrity, 'old integrity helper');
-  commit('different-integrity');
-  fs.writeFileSync(integrity, 'current integrity helper');
-  commit('compatible');
-  fs.writeFileSync(path.join(root, 'README.md'), 'unrelated change');
+  commit('base');
   commit('current');
   const sha = git('rev-parse', 'HEAD');
+  git('checkout', '-q', '--detach', 'base');
+  commit('unrelated');
   const out = path.join(root, 'output');
-  for (const [tag, allowed] of [['legacy', false], ['missing-integrity', false], ['different-integrity', false], ['compatible', true], ['current', true]]) {
+  for (const [tag, allowed] of [['base', true], ['current', true], ['unrelated', false]]) {
     git('checkout', '-q', '--detach', tag);
     fs.writeFileSync(out, '');
     const result = spawnSync('bash', ['-c', script], {
       cwd: root, encoding: 'utf8', env: { ...process.env, TAG: tag, GITHUB_SHA: sha, GITHUB_OUTPUT: out },
     });
-    assert.equal(result.status, allowed ? 0 : 1, `${tag}: ${result.stdout} ${result.stderr}`);
-    if (allowed) assert.equal(fs.readFileSync(out, 'utf8').trim(), `sha=${git('rev-parse', 'HEAD')}`);
-    else {
-      assert.match(result.stdout, /different Firefox signing helpers/);
-      assert.equal(fs.readFileSync(out, 'utf8'), '');
-    }
+    assert.equal(result.status, allowed ? 0 : 1, result.stdout + result.stderr);
+    if (allowed) assert.equal(fs.readFileSync(out, 'utf8').trim(), 'sha=' + git('rev-parse', 'HEAD'));
+    else assert.equal(fs.readFileSync(out, 'utf8'), '');
   }
 });
-
 test('release handoff artifacts have a one-day retention and matching download names', () => {
   const t = text('release.yml');
-  const names = ['Unified-Unsigned-Files', 'Unified-Firefox-Unsigned-Dir', 'Unified-Firefox-Signed'];
+  const names = ['Unified-Unsigned-Files'];
   const uploads = t.split(/^ {6}- name: /m).filter((step) => step.includes('uses: actions/upload-artifact@'));
   const downloads = t.split(/^ {6}- name: /m).filter((step) => step.includes('uses: actions/download-artifact@'));
   assert.equal(uploads.length, names.length);
-  assert.equal(downloads.length, names.length + 1); // listed signing also downloads the tagged source archive
+  assert.equal(downloads.length, names.length);
   for (const name of names) {
     const upload = uploads.find((step) => step.includes('name: ' + name + '\n'));
     assert.ok(upload, name);
@@ -208,14 +168,7 @@ test('release handoff artifacts have a one-day retention and matching download n
   }
 });
 
-test('listed submissions use tracked metadata and the tagged source archive', () => {
-  const t = text('release.yml');
-  const sign = t.split(/^  sign:$/m)[1].split(/^  publish:$/m)[0];
-  const download = sign.split(/^ {6}- name: /m).find((step) => step.startsWith('Download the tagged source archive'));
-  assert.ok(download);
-  assert.match(download, /if: inputs\.firefox_channel == 'listed'/);
-  assert.match(download, /name: Unified-Unsigned-Files\n          path: dist/);
-  assert.ok(sign.indexOf('Download the tagged source archive') < sign.indexOf('Sign with Mozilla'));
+test('tracked AMO metadata remains consistent with the Firefox manifest', () => {
   const root = path.join(DIR, '..', '..');
   const metadata = JSON.parse(fs.readFileSync(path.join(root, 'amo-metadata.json'), 'utf8'));
   const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifests', 'firefox.json'), 'utf8'));
@@ -269,60 +222,46 @@ test('local archive verifies payload before packaging for both browsers', () => 
   assert.ok(script.indexOf('verify-package.py') < script.indexOf('tar --sort=name'));
 });
 
-test('Firefox signing uses the verified build commit, even if the release tag moves', () => {
+test('publication uses the verified build commit and rechecks the tag', () => {
   const t = text('release.yml');
   assert.match(t, /sha: \$\{\{ steps\.revision\.outputs\.sha \}\}/);
   assert.match(t, /id: revision/);
   assert.match(t, /echo "sha=\$expected" >> "\$GITHUB_OUTPUT"/);
-  const sign = t.split(/^  sign:$/m)[1].split(/^  publish:$/m)[0];
-  assert.match(sign, /ref: \$\{\{ needs\.build\.outputs\.sha \}\}/);
-  assert.match(sign, /EXPECTED_SHA: \$\{\{ needs\.build\.outputs\.sha \}\}/);
-  assert.match(sign, /git rev-parse HEAD\)" != "\$EXPECTED_SHA"/);
-  assert.doesNotMatch(sign, /refs\/tags/);
+  const publish = t.split(/^  publish:$/m)[1];
+  assert.match(publish, /EXPECTED_SHA: \$\{\{ needs\.build\.outputs\.sha \}\}/);
+  assert.match(publish, /"\$sha" != "\$EXPECTED_SHA"/);
 });
-
-
-test('Firefox checks the downloaded unsigned payload before using signing secrets', () => {
-  const sign = text('release.yml').split(/^  sign:$/m)[1].split(/^  publish:$/m)[0];
-  const verify = 'python3 scripts/verify-package.py firefox . firefox --unsigned';
-  assert.ok(sign.indexOf(verify) > sign.indexOf('Download the built extension directory'));
-  assert.ok(sign.indexOf(verify) < sign.indexOf('Sign with Mozilla'));
+test('both workflows verify unsigned payloads against committed source', () => {
   for (const name of NAMES) {
     assert.match(text(name), /Verified extension payloads, including the bundled full GPLv3 license, against committed source\./);
   }
+  assert.match(text('release.yml'), /python3 scripts\/verify-package\.py firefox "\$stage\/source" dist\/firefox-unsigned\.xpi --unsigned/);
 });
-
-test('unified release requires a tag on the selected branch and publishes all seven assets after signing', () => {
+test('unified release requires a tag on the selected branch and publishes only six unsigned/source assets', () => {
   const t = text('release.yml');
   assert.match(t, /tag:\n        description: Release tag[^\n]*\n        required: true/);
   assert.match(t, /git check-ref-format "refs\/tags\/\$TAG"/);
   assert.match(t, /git merge-base --is-ancestor "\$expected" "\$GITHUB_SHA"/);
   assert.match(t, /git rev-parse "refs\/tags\/\$TAG\^\{commit\}"/);
-  assert.match(t, /ref: \$\{\{ needs\.build\.outputs\.sha \}\}/);
-  assert.match(t, /python3 scripts\/verify-package\.py firefox \. firefox --unsigned/);
-  assert.ok(t.indexOf('python3 scripts/verify-package.py firefox . firefox --unsigned') < t.indexOf('Sign with Mozilla'));
-  assert.match(t, /python3 scripts\/verify-package\.py firefox \. dist\/firefox-signed\.xpi/);
   assert.match(t, /cp dist\/chromium-source\.tar\.gz dist\/firefox-source\.tar\.gz/);
   assert.match(t, /stage_source "\$stage\/source" "\$epoch"/);
   const publish = t.split(/^  publish:$/m)[1];
-  assert.match(publish, /needs:\n      - build\n      - sign/);
+  assert.match(publish, /needs: build/);
+  assert.doesNotMatch(publish, /firefox-signed\.xpi|gh release delete-asset/);
   assert.match(publish, /gh api "repos\/\$REPO\/git\/ref\/tags\/\$TAG"/);
   assert.match(publish, /"\$sha" != "\$EXPECTED_SHA"/);
-  const assets = ['chromium.zip', 'chromium-source.tar.gz', 'firefox-signed.xpi', 'firefox-unsigned.xpi', 'firefox-source.tar.gz', 'chromium-debug.zip', 'firefox-debug.xpi'];
+  const assets = ['chromium.zip', 'chromium-source.tar.gz', 'firefox-unsigned.xpi', 'firefox-source.tar.gz', 'chromium-debug.zip', 'firefox-debug.xpi'];
   assert.deepEqual(/files=\(([^)]+)\)/.exec(publish)[1].split(/\s+/).sort(), assets.map(a => 'release/' + a).sort());
   assert.match(publish, /for file in "\$\{files\[@\]\}"; do\n\s+test -s "\$file"/);
   const unsigned = t.split(/^ {6}- name: /m).find(step => step.startsWith('Hand over unsigned release files'));
   assert.ok(unsigned);
-  assert.deepEqual([...unsigned.matchAll(/^ {12}dist\/(\S+)$/gm)].map(m => m[1]).sort(), assets.filter(a => a !== 'firefox-signed.xpi').sort());
-  const build = t.split(/^  sign:$/m)[0];
+  assert.deepEqual([...unsigned.matchAll(/^ {12}dist\/(\S+)$/gm)].map(m => m[1]).sort(), assets.sort());
+  const build = t.split(/^  publish:$/m)[0];
   const debug = build.indexOf('python3 debug/build.py "$stage/source" dist/debug');
   const staged = build.indexOf('stage_source "$stage/source" "$epoch"');
   assert.ok(staged >= 0 && debug > staged);
   assert.ok(build.includes('cp dist/debug/double-tap-to-refresh-chromium-debug.zip dist/chromium-debug.zip'));
   assert.ok(build.includes('cp dist/debug/double-tap-to-refresh-firefox-debug.xpi dist/firefox-debug.xpi'));
-  const sign = t.split(/^  sign:$/m)[1].split(/^  publish:$/m)[0];
-  assert.doesNotMatch(sign, /debug\/build\.py|dist\/debug|chromium-debug\.zip|firefox-debug\.xpi/);
-  assert.match(sign, /cp -a firefox\/\. "\$submit_dir\/"/);
   assert.match(publish, /gh release upload "\$TAG" "\$\{files\[@\]\}" --repo "\$REPO" --clobber/);
   assert.doesNotMatch(t, /gh release create|gh release edit|gh release delete/);
 });

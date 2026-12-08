@@ -17,7 +17,7 @@
 - Platform setup: [Linux](building/linux.md), [macOS](building/macos.md), [Windows](building/windows.md), [Termux](building/termux.md).
 - [Development](DEVELOPMENT.md) — tools, repository layout and versioning.
 - [Specification](SPEC.md) — design and architecture.
-- [Releases and automation](RELEASES.md) — seven release assets, automatic listed/unlisted signing, tag safeguards and retry guidance.
+- [Releases and automation](RELEASES.md) — six automated release assets, manual signed XPI upload and tag safeguards.
 - [Contributing](CONTRIBUTING.md) — branch workflow, tests and pull requests.
 - [Changelog](CHANGELOG.md) — release history and development record.
 - [License notice](LICENSE-NOTICE.md) and [full GPLv3 license](../LICENSE.md).

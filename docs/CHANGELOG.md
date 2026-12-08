@@ -8,6 +8,8 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+- **8 December 2026 (IST):** Simplified the manual Release workflow to build, lint, verify and upload six unsigned/source assets to an existing tagged release. Removed the listed/unlisted input, automated signing job and its handoff artifacts. The verified Mozilla-signed XPI is uploaded manually and preserved on workflow reruns. Updated workflow regression checks and documentation; no production runtime, manifest or signing-helper changes. Fresh hosted verification remains pending.
+
 - **7 December 2026 (IST):** Removed the obsolete Slint experiment workflow after deleting its target branch. Registered manual AMO unlisted test and Push Mozilla AMO dispatch entry points; the default-branch placeholders fail closed, and the full implementations remain on development branches pending integration. Updated workflow inventory tests and docs. No production source, manifest or existing release workflow changes.
 
 - **8 December 2026 (IST) — Public AMO listing:** My [Double Tap to Refresh listing](https://addons.mozilla.org/en-US/firefox/addon/double-tap-to-refresh/) is now publicly available for direct Firefox installation. The [0.1.2-beta GitHub pre-release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.2-beta) is the planned download page and is not yet published. GitHub assets and signed-payload verification remain separate.

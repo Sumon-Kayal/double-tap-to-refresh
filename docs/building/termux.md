@@ -61,7 +61,7 @@ Only copy the packages you just built; earlier files may still be present.
 
 For Chromium, extract the ZIP and load the resulting directory using the browser’s extension manager. For Firefox forks that permit unsigned local installation, select the XPI using their extension manager. How to install it, and which browsers can, is in
 the [installation guide](../INSTALL.md#install); in short, official release and Beta Firefox only run signed add-ons, and the `.xpi`
-that `build.sh` makes is not signed. The maintainer's [Release workflow](../RELEASES.md#unified-release-workflow) submits or recovers a Mozilla-signed XPI (listed by default) and publishes it after successful verification. For normal Firefox use, install from the [public AMO listing](https://addons.mozilla.org/en-US/firefox/addon/double-tap-to-refresh/) or install the signed release unchanged from the [0.1.2-beta GitHub pre-release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.2-beta) once published. Local unsigned testing does not require AMO submission.
+that `build.sh` makes is not signed. The maintainer's [Release workflow](../RELEASES.md#unified-release-workflow) publishes six unsigned/source assets. The signed XPI is obtained from Mozilla, verified and uploaded separately. For normal Firefox use, install from the [public AMO listing](https://addons.mozilla.org/en-US/firefox/addon/double-tap-to-refresh/) or install the signed release unchanged from the [0.1.2-beta GitHub pre-release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.2-beta) once published. Local unsigned testing does not require AMO submission.
 
 ## Optional: redraw the icons
 
