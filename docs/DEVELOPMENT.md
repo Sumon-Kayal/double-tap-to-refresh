@@ -115,7 +115,7 @@ Chromium shows the version as `0.1.2-beta`; Firefox shows `0.1.2`. The beta labe
 4. Document the release in [CHANGELOG.md](CHANGELOG.md), record only verified results in [TESTING.md](TESTING.md), and check the [screenshot gallery](../Screenshots/README.md) for outdated UI or version labels.
 5. Commit the changes, review and integrate the release revision, and create the unprefixed tag and its published, non-draft GitHub Release (mark beta releases as pre-releases). Keep the release mutable; do not create a duplicate or move the tag.
 6. Start the [unified Release workflow](RELEASES.md#unified-release-workflow), select the branch containing the tagged commit and enter the tag. It builds and publishes six unsigned/source assets without Mozilla signing. Test release is optional for unsigned development and pre-merge verification.
-7. Download the matching Mozilla-signed XPI separately, verify it against the tagged source and manually upload it as `firefox-signed.xpi` to the same GitHub release. See [Firefox signing](RELEASES.md#firefox-signing). Confirm all seven assets and the AMO version before recording publication or device-test success.
+7. Download the matching Mozilla-signed XPI separately, verify it against the tagged source and manually upload it to the same GitHub release (for 0.1.2-beta, the existing asset is `double_tap_to_refresh-0.1.2.xpi`; a generic filename is `firefox-signed.xpi`). See [Firefox signing](RELEASES.md#firefox-signing). Confirm all seven assets and the AMO version before recording publication or device-test success.
 
 [JavaScript]: https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black
 [JavaScript-url]: https://developer.mozilla.org/docs/Web/JavaScript

@@ -131,7 +131,7 @@ For a tagged GitHub Release, the six unsigned/source assets are built and verifi
 |---|---|
 | `chromium.zip` | Normal unsigned Chromium ZIP |
 | `chromium-source.tar.gz` | Full tagged source archive |
-| `firefox-signed.xpi` | Normal Firefox XPI signed by Mozilla (listed by default) |
+| `firefox-signed.xpi` (generic name; current asset [`double_tap_to_refresh-0.1.2.xpi`](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/download/0.1.2-beta/double_tap_to_refresh-0.1.2.xpi)) | Normal Mozilla-signed Firefox XPI, uploaded manually |
 | `firefox-unsigned.xpi` | Normal unsigned Firefox XPI |
 | `firefox-source.tar.gz` | Identical full tagged source archive |
 | `chromium-debug.zip` | Unsigned Chromium diagnostic ZIP |
@@ -143,7 +143,7 @@ Both source archives contain the debug builder and original build epoch. Extract
 bash scripts/build.sh --with-debug
 ```
 
-This reproduces the four unsigned packages (with local filenames and debug files in `dist/debug/`) when using the same toolchain. The signed XPI is obtained from Mozilla, not reproduced by a local unsigned build. For normal Firefox installation use the [public AMO listing](https://addons.mozilla.org/en-US/firefox/addon/double-tap-to-refresh/); the [0.1.2-beta GitHub pre-release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.2-beta) will contain the verified signed package and other build assets once published. Debug payload verification happens in the isolated derived source tree; the ordinary production-source verifier rejects debug variants. The debug XPI is never submitted to AMO. See the [release guide](RELEASES.md#unified-release-workflow).
+This reproduces the four unsigned packages (with local filenames and debug files in `dist/debug/`) when using the same toolchain. The signed XPI is obtained from Mozilla, not reproduced by a local unsigned build. For normal Firefox installation use the [public AMO listing](https://addons.mozilla.org/en-US/firefox/addon/double-tap-to-refresh/); the [0.1.2-beta GitHub release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.2-beta) already contains the manually uploaded [Mozilla-distributed XPI](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/download/0.1.2-beta/double_tap_to_refresh-0.1.2.xpi); the six automated assets are added separately. Independent signed-payload verification remains outstanding. Debug payload verification happens in the isolated derived source tree; the ordinary production-source verifier rejects debug variants. The debug XPI is never submitted to AMO. See the [release guide](RELEASES.md#unified-release-workflow).
 
 ## Verify a local package
 
