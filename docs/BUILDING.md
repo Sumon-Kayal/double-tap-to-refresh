@@ -143,7 +143,7 @@ Both source archives contain the debug builder and original build epoch. Extract
 bash scripts/build.sh --with-debug
 ```
 
-This reproduces the four unsigned packages (with local filenames and debug files in `dist/debug/`) when using the same toolchain. The signed XPI is obtained from Mozilla, not reproduced by a local unsigned build. Debug payload verification happens in the isolated derived source tree; the ordinary production-source verifier rejects debug variants. The debug XPI is never submitted to AMO. See the [release guide](RELEASES.md#unified-release-workflow).
+This reproduces the four unsigned packages (with local filenames and debug files in `dist/debug/`) when using the same toolchain. The signed XPI is obtained from Mozilla, not reproduced by a local unsigned build. For normal Firefox installation use the [public AMO listing](https://addons.mozilla.org/en-US/firefox/addon/double-tap-to-refresh/); the [0.1.2-beta GitHub pre-release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.2-beta) will contain the verified signed package and other build assets once published. Debug payload verification happens in the isolated derived source tree; the ordinary production-source verifier rejects debug variants. The debug XPI is never submitted to AMO. See the [release guide](RELEASES.md#unified-release-workflow).
 
 ## Verify a local package
 

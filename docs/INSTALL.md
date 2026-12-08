@@ -16,7 +16,7 @@ For Firefox desktop or Android, open the [official Mozilla Add-ons listing][AMO-
 
 The complete release contains five installable packages (two Chromium and three Firefox) plus two source archives. The signed Firefox package on GitHub will follow after signed-payload verification. Both debug packages are unsigned and intended for diagnostics.
 
-Get packages from [GitHub Releases][Releases-url] when available, or use [Test release](RELEASES.md#releases-and-automation) for unsigned development builds. Install directly from [Mozilla Add-ons][AMO-url] when possible; the public listing is available as of 8 December 2026 (IST). GitHub release assets are tracked separately. Open a normal HTTP(S) webpage and double-tap the floating ball. Press and hold (about 0.4 s) to move it.
+Get packages from the [0.1.2-beta GitHub pre-release][Current-release-url] once published, browse [all GitHub releases][Releases-url], or use [Test release](RELEASES.md#releases-and-automation) for unsigned development builds. Install directly from [Mozilla Add-ons][AMO-url] when possible; the public listing is available as of 8 December 2026 (IST). GitHub release assets are tracked separately. Open a normal HTTP(S) webpage and double-tap the floating ball. Press and hold (about 0.4 s) to move it.
 
 ## Compatibility
 
@@ -38,7 +38,8 @@ Choose how to get the extension:
 | Source | When to use it |
 |---|---|
 | [Mozilla Add-ons (AMO)][AMO-url] | Recommended for direct Firefox desktop and Android installation |
-| [GitHub Releases][Releases-url] | Published packages, when available |
+| [0.1.2-beta GitHub pre-release][Current-release-url] | Current-version packages after publication |
+| [All GitHub releases][Releases-url] | Other published versions |
 | [GitHub Actions][Actions-url] | Development builds without a local build environment |
 | [Build from source](DEVELOPMENT.md#building-and-testing) | Local development or reproducing a specific revision |
 
@@ -53,7 +54,7 @@ Choose how to get the extension:
 | `chromium-debug.zip` | Unsigned diagnostic variant; extract separately for testing |
 | `firefox-debug.xpi` | Unsigned diagnostic variant with a separate Gecko ID; compatible development installations only |
 
-The current manually published [0.1.1-beta release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.1-beta) uses three different filenames: `c54f0ed0fec84b11a04b-0.1.1.xpi` (Mozilla-signed unlisted), `double-tap-to-refresh-chromium-0.1.1-beta.zip` (unsigned), and `double-tap-to-refresh-firefox-0.1.1-unsigned.xpi`. Choose the signed XPI for regular Firefox installation; these are not the seven planned 0.1.2 assets. For `0.1.2-beta`, the unsigned normal and debug packages and both source archives are planned for initial GitHub publication. The Mozilla-signed Firefox XPI will be added to the same pre-release after retrieval and verification. Unsigned Firefox packages require a compatible development installation; they are not a substitute for a signed XPI on standard Firefox Release or Beta. Earlier releases and test builds can use versioned filenames instead. See [Releases and automation](RELEASES.md#unified-release-workflow) for how these seven assets are produced.
+The earlier manually published [0.1.1-beta release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.1-beta) uses three different filenames: `c54f0ed0fec84b11a04b-0.1.1.xpi` (Mozilla-signed unlisted), `double-tap-to-refresh-chromium-0.1.1-beta.zip` (unsigned), and `double-tap-to-refresh-firefox-0.1.1-unsigned.xpi`. Choose the signed XPI for regular Firefox installation; these are not the seven planned 0.1.2 assets. For [0.1.2-beta][Current-release-url], the four unsigned normal/debug packages, both source archives and the verified Mozilla-signed Firefox XPI are planned for publication. The six unsigned/source assets may be uploaded first if needed. Unsigned Firefox packages require a compatible development installation; they are not a substitute for a signed XPI on standard Firefox Release or Beta. Earlier releases and test builds can use versioned filenames instead. See [Releases and automation](RELEASES.md#unified-release-workflow) for how these seven assets are produced.
 
 **Download a test build without a computer**
 
@@ -153,3 +154,4 @@ For unsigned testing in Firefox Nightly on Android, open `about:config` and set 
 [Actions-url]: https://github.com/Sumon-Kayal/double-tap-to-refresh/actions
 
 [AMO-url]: https://addons.mozilla.org/en-US/firefox/addon/double-tap-to-refresh/
+[Current-release-url]: https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.2-beta

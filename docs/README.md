@@ -1,6 +1,6 @@
 # Documentation
 
-[Project home](../README.md)
+[Project home](../README.md) · [Install from Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/double-tap-to-refresh/) · [0.1.2-beta GitHub pre-release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.2-beta) (after publication)
 
 ## Using the extension
 

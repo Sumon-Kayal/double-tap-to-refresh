@@ -28,17 +28,17 @@
 [![Privacy][Privacy]][Privacy-url]
 
 [![Add to Firefox][AMO button]][Firefox-url]
-[![Download from GitHub][Download button]][Releases-url]
+[![Download from GitHub][Download button]][Current-release-url]
 [![Development builds][Actions button]][Actions-url]
 
-[Install](#install) · [Features](#features) · [Screenshots](#screenshots) · [Documentation](#documentation) · [Testing](docs/TESTING.md) · [Contributing](docs/CONTRIBUTING.md)
+[0.1.2-beta release][Current-release-url] · [Install](#install) · [Features](#features) · [Screenshots](#screenshots) · [Documentation](#documentation) · [Testing](docs/TESTING.md) · [Contributing](docs/CONTRIBUTING.md)
 
 </div>
 
 I built Double Tap to Refresh to make refreshing webpages easier, especially on Android. Inspired by MIUI Quick Ball, it puts a movable refresh control within easy reach.
 
 > [!NOTE]
-> **Current version: 0.1.2-beta (Firefox 0.1.2).** As of 8 December 2026 (IST), my first public [Mozilla Add-ons (AMO) listing][Firefox-url] is available. Firefox users can install directly from AMO. GitHub release asset publication and signed-package verification are separate steps. See [testing results](docs/TESTING.md) and [release automation](docs/RELEASES.md).
+> **Current version: 0.1.2-beta (Firefox 0.1.2).** As of 8 December 2026 (IST), my first public [Mozilla Add-ons (AMO) listing][Firefox-url] is available. Firefox users can install directly from AMO. The [0.1.2-beta GitHub pre-release][Current-release-url] is the planned download location; the link becomes available once I publish the release. GitHub asset publication and signed-package verification are separate steps. See [testing results](docs/TESTING.md) and [release automation](docs/RELEASES.md).
 
 | Property | Value |
 |---|---|
@@ -54,14 +54,14 @@ This release improves distribution and testing without changing the production r
 
 - Automatic listed AMO submission and recovery, with stricter signed-package integrity checks.
 - Four local unsigned build variants, including separate diagnostic packages with a bounded exportable local log.
-- Seven planned GitHub release assets in two stages: six unsigned/source assets first, followed by the Mozilla-signed Firefox XPI after approval.
+- Seven planned GitHub release assets: four unsigned packages, two source archives and the verified Mozilla-signed Firefox XPI.
 - Expanded Android compatibility records, screenshots and platform build instructions.
 
 See the [changelog](docs/CHANGELOG.md) and [local regression audit](docs/TESTING.md#local-regression-audit-5-december-2026) for the recorded results and remaining checks.
 
 ## Install
 
-Install directly from [Mozilla Add-ons (AMO)][Firefox-url] on Firefox desktop or Android, or download a package from [GitHub Releases][Releases-url] or [development builds][Actions-url].
+Install directly from [Mozilla Add-ons (AMO)][Firefox-url] on Firefox desktop or Android, or get a package from the [0.1.2-beta GitHub pre-release][Current-release-url] once published. See [all releases][Releases-url] or [development builds][Actions-url] for other builds.
 
 | Browser | Package | Installation |
 |---|---|---|
@@ -71,7 +71,7 @@ Install directly from [Mozilla Add-ons (AMO)][Firefox-url] on Firefox desktop or
 | Firefox debug | `firefox-debug.xpi` (unsigned, diagnostic build) | [Desktop testing](docs/INSTALL.md#firefox-desktop) / [compatible Android installations](docs/INSTALL.md#firefox-for-android) |
 | Firefox signed | `firefox-signed.xpi` (normal build; GitHub publication pending) | [Desktop](docs/INSTALL.md#firefox-desktop) / [Android](docs/INSTALL.md#firefox-for-android) |
 
-There are five installable packages in total (two Chromium and three Firefox), plus two source archives. Four unsigned packages are planned for initial publication; the signed Firefox package will follow after signed-payload verification. These are the unified Release workflow's asset names; earlier releases and test bundles may use different filenames. Official Firefox Release and Beta require a signed XPI for permanent installation. The two source archives are buildable source, not installable extensions. See the [installation guide](docs/INSTALL.md) for details.
+There are five installable packages in total (two Chromium and three Firefox), plus two source archives. The unified Release workflow publishes all seven assets after verification; optional manual publication of the six unsigned/source assets can precede the signed package. These are the unified Release workflow's asset names; earlier releases and test bundles may use different filenames. Official Firefox Release and Beta require a signed XPI for permanent installation. The two source archives are buildable source, not installable extensions. See the [installation guide](docs/INSTALL.md) for details.
 
 For browser compatibility testing, Test release includes separate unsigned debug packages with a local exportable event log. The unified Release workflow is configured to publish seven assets: the five normal extension/source assets plus `chromium-debug.zip` and `firefox-debug.xpi` (both unsigned). Build them locally with `bash scripts/build.sh --debug`, or build normal and debug variants together with `bash scripts/build.sh --with-debug`. See [local build options](docs/BUILDING.md#local-build-options) and [Debug builds](debug/README.md). Normal release packages do not include the logger.
 
@@ -79,7 +79,7 @@ For browser compatibility testing, Test release includes separate unsigned debug
 
 On 5 December 2026 (IST), I reported successful functionality tests on ten Android browsers using their latest installed versions: Waterfox, Cromite, Fennec F-Droid, Iceraven, Vivaldi, Titanium, Firefox, Edge Canary, Lemur Browser and Firefox Nightly. Opera was excluded. See the [compatibility matrix and test scope](docs/TESTING.md#android-browser-testing). The current development revision and debug variants still require package-specific verification.
 
-The [0.1.1-beta testing release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.1-beta) is available with three manually uploaded packages, including the Mozilla-signed unlisted XPI. For `0.1.2-beta`, I will publish the unsigned and source assets first and add `firefox-signed.xpi` to the same GitHub pre-release after retrieving and verifying the Mozilla-signed payload. See the [release checklist](docs/RELEASES.md#release-checklist-012-beta).
+The [0.1.1-beta testing release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.1-beta) is available with three manually uploaded packages, including the Mozilla-signed unlisted XPI. For [0.1.2-beta][Current-release-url], I will publish the verified packages to the same GitHub pre-release using the listed Release workflow. The unsigned/source assets can also be published separately before the signed XPI is verified. See the [release checklist](docs/RELEASES.md#release-checklist-012-beta).
 
 ## Features
 
@@ -142,6 +142,7 @@ Copyright (C) 2026 Sumon Kayal. Released under [GPL-3.0-only](LICENSE.md). See t
 
 [Release]: https://img.shields.io/github/v/release/Sumon-Kayal/double-tap-to-refresh?include_prereleases&style=flat&logo=github
 [Releases-url]: https://github.com/Sumon-Kayal/double-tap-to-refresh/releases
+[Current-release-url]: https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.2-beta
 [Downloads]: https://img.shields.io/github/downloads/Sumon-Kayal/double-tap-to-refresh/total?style=flat&logo=github&label=release%20downloads
 [License]: https://img.shields.io/badge/license-GPL--3.0--only-blue?style=flat
 [License-url]: LICENSE.md
@@ -160,7 +161,7 @@ Copyright (C) 2026 Sumon Kayal. Released under [GPL-3.0-only](LICENSE.md). See t
 [Chromium-url]: https://www.chromium.org/
 [Privacy]: https://img.shields.io/badge/privacy-local%20only-2E7D32?style=flat
 [Privacy-url]: docs/PRIVACY.md
-[Download button]: https://img.shields.io/badge/Download-GitHub%20Releases-24292F?style=for-the-badge&logo=github&logoColor=white
+[Download button]: https://img.shields.io/badge/Download-0.1.2--beta-24292F?style=for-the-badge&logo=github&logoColor=white
 [Actions button]: https://img.shields.io/badge/Development%20builds-GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white
 [Actions-url]: https://github.com/Sumon-Kayal/double-tap-to-refresh/actions
 [Issues-url]: https://github.com/Sumon-Kayal/double-tap-to-refresh/issues

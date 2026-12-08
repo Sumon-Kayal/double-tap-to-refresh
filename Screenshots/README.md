@@ -2,7 +2,7 @@
 
 [Project home](../README.md) · [Documentation](../docs/README.md) · [Usage and settings](../docs/USAGE.md)
 
-I captured these five original screenshots on Firefox Nightly for Android on 6 December 2026 with Double Tap to Refresh 0.1.2 (the Firefox version of 0.1.2-beta). They retain their original device-generated JPEG filenames and are presented in ascending capture-timestamp order (IST). They document the visible interface, not a complete regression test or public Mozilla listing approval.
+I captured these five original screenshots on Firefox Nightly for Android on 6 December 2026 with Double Tap to Refresh 0.1.2 (the Firefox version of 0.1.2-beta). They retain their original device-generated JPEG filenames and are presented in ascending capture-timestamp order (IST). They document the visible interface, not a complete regression test or evidence of store publication. The [public Mozilla Add-ons listing](https://addons.mozilla.org/en-US/firefox/addon/double-tap-to-refresh/) became available on 8 December 2026 (IST).
 
 ## 1. Floating refresh button on Wikipedia
 
