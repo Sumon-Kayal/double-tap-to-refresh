@@ -199,7 +199,7 @@ test('RELEASES describes the workflows as they are: names, jobs, secrets, artifa
 
   const release = workflow('release.yml');
   const uploads = ['release.yml', 'push_mozilla_AMO.yml'].flatMap(file => workflow(file).split(/^ {6}- name: /m).filter(step => step.includes('uses: actions/upload-artifact@')));
-  for (const artifact of ['Release-Unsigned-Files', 'AMO-Firefox-Source', 'AMO-Firefox-Unsigned-Dir', 'AMO-Firefox-Signed']) {
+  for (const artifact of ['Unified-Unsigned-Files', 'AMO-Firefox-Source', 'AMO-Firefox-Unsigned-Dir', 'AMO-Firefox-Signed']) {
     const upload = uploads.find((step) => step.includes('name: ' + artifact + '\n'));
     assert.ok(upload && /retention-days: 1/.test(upload), artifact);
     assert.ok(RELEASES.includes(artifact), `RELEASES should name ${artifact}`);

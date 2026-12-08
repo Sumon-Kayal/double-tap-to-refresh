@@ -54,7 +54,7 @@ cd double-tap-to-refresh
 bash scripts/build.sh
 ```
 
-For the frozen 0.1.2.1 testing snapshot, use `git clone --branch updateh https://github.com/Sumon-Kayal/double-tap-to-refresh.git` in a directory without an existing checkout. In an existing clean checkout, use `git fetch origin`, `git switch updateh` and `git pull --ff-only` before building. Use `updateh` for final verification builds, not new development; do not commit or merge to it without explicit maintainer approval. The separate `main` branch remains frozen for the pending Firefox 0.1.2 AMO approval. Ask the maintainer which branch to use for subsequent development.
+For the frozen 0.1.2.1 testing snapshot, use `git clone --branch updateh https://github.com/Sumon-Kayal/double-tap-to-refresh.git` in a directory without an existing checkout. In an existing clean checkout, use `git fetch origin`, `git switch updateh` and `git pull --ff-only` before building. Use `updateh` for final verification builds, not new development; do not commit or merge to it without explicit maintainer approval. The separate `main` branch retains the published Firefox 0.1.2 runtime. Ask the maintainer which branch to use for subsequent development.
 
 Run the scripts with `bash`: a fresh clone may not have the executable bit set, and then `./scripts/build.sh` says
 `Permission denied`. The build prints one line per browser, for example
@@ -133,7 +133,7 @@ Run only the extraction commands for the browser you built. For Chromium, select
 ## Source archives, signing and releases
 
 `bash scripts/make-archive.sh <chromium|firefox> <development|release> <branch> <package>` packs a package together with
-the committed source, after checking every payload file with `scripts/verify-package.py`. The package is stored in `extension/` as `chromium.zip`, `firefox-unsigned.xpi` (no Mozilla signature files), or `firefox-signed.xpi` (complete recognized Mozilla signature-file set). Incomplete signature sets are rejected; the input filename is not trusted. The signed filename indicates the presence of signature files, not cryptographic authentication. Obtain signed builds from Mozilla and verify installation through Firefox. The archive needs a git checkout with nothing uncommitted. The GitHub workflows build their own source archives and release bundles rather than invoking `make-archive.sh`; the separate Push Mozilla AMO workflow handles Mozilla signing. See [Releases and automation](RELEASES.md#releases-and-automation). For publishing both browsers together, use the [Release workflow](RELEASES.md#unified-release-workflow) for six unsigned/source payloads and `SHA256SUMS`, followed independently by [Push Mozilla AMO](RELEASES.md#firefox-signing) for the signed XPI. A separate Test release run is optional. Approval is controlled by Mozilla.
+the committed source, after checking every payload file with `scripts/verify-package.py`. The package is stored in `extension/` as `chromium.zip`, `firefox-unsigned.xpi` (no Mozilla signature files), or `firefox-signed.xpi` (complete recognized Mozilla signature-file set). Incomplete signature sets are rejected; the input filename is not trusted. The signed filename indicates the presence of signature files, not cryptographic authentication. Obtain signed builds from Mozilla and verify installation through Firefox. The archive needs a git checkout with nothing uncommitted. The GitHub workflows build their own source archives and release bundles rather than invoking `make-archive.sh`; the separate Push Mozilla AMO workflow handles Mozilla signing. See [Releases and automation](RELEASES.md#releases-and-automation). For publishing both browsers together, use the [Release workflow](RELEASES.md#unified-release-workflow) for six unsigned/source payloads, followed independently by [Push Mozilla AMO](RELEASES.md#firefox-signing) for the signed XPI. A separate Test release run is optional. Approval is controlled by Mozilla.
 
 If the script reports uncommitted changes, commit or stash them, then run `bash scripts/build.sh` from the final clean
 checkout. Replace the old package with the rebuilt one (sign the rebuilt package again if signing is required), then
@@ -143,7 +143,7 @@ The manual **Test release** workflow produces `test-release-bundle.tar.gz` with 
 
 ### Unified Release outputs
 
-For a tagged GitHub Release, Release builds and publishes six unsigned/source payloads and `SHA256SUMS`; Push Mozilla AMO separately verifies and adds the eighth asset, `firefox-signed.xpi`, after approval:
+For a tagged GitHub Release, Release builds and publishes six unsigned/source payloads; Push Mozilla AMO separately verifies and adds the seventh asset, `firefox-signed.xpi`, after approval:
 
 | Asset | Purpose |
 |---|---|
@@ -154,9 +154,9 @@ For a tagged GitHub Release, Release builds and publishes six unsigned/source pa
 | `firefox-source.tar.gz` | Identical full tagged source archive |
 | `chromium-debug.zip` | Unsigned Chromium diagnostic ZIP |
 | `firefox-debug.xpi` | Unsigned Firefox diagnostic XPI, separate Gecko ID |
-| `SHA256SUMS` | Six SHA-256 entries for the unsigned/source payloads |
+| `SHA256SUMS` | Test release bundle only; not a published Release asset |
 
-To verify the six unsigned/source payloads, download them with `SHA256SUMS` to one directory and run `sha256sum -c SHA256SUMS`. The publication job checks the manifest before uploading. The signed XPI is not covered by this manifest. Both source archives contain the debug builder and original build epoch. Extract either archive, then run:
+Compare the six release payloads against the GitHub-recorded SHA-256 digests or the workflow summary. Test release bundles instead include their own checksum manifest. Both source archives contain the debug builder and original build epoch. Extract either archive, then run:
 
 ```sh
 bash scripts/build.sh --with-debug

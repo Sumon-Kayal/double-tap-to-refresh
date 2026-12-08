@@ -8,6 +8,8 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+- **8 December 2026 (IST):** Reconciled PR #15 with the published 0.1.2-beta baseline; retained the exact six-asset Release workflow from `updateh-1` and its Firefox lint step. Test release retains its own checksum manifest; the separate signing workflows remain available. All seven existing release assets remain untouched. Updated regression expectations and documentation; final testing of the 0.1.2.1 integration remains pending.
+
 - **7 December 2026 (IST) — Firefox-only vibration removal:** Removed active vibration and its settings control from all Firefox-target variants, including debug and isolated AMO test variants and forks that expose the API. Chromium retains vibration and capability checks. Target detection uses the installed manifest; shared source and stored preference remain compatible with existing package verification. Six targeted mocked-DOM regressions passed; debug hook counts and instrumented syntax verified. Updated documentation and future AMO metadata. No manifest, permission, version, workflow or release changes. `main` remains untouched; re-freeze `updateh` after this authorized correction. Full hosted and actual-device verification pending.
 
 - **7 December 2026 (IST) — authorized freeze correction:** Confirmed Mozilla removed `navigator.vibrate()` in Firefox 129 and provides no vibration manifest permission. Show the Vibration switch unchecked and disabled when the API is unavailable, while retaining the stored preference and Chromium support. Corrected README, guides, test expectations and future Firefox AMO metadata. Four targeted mocked-DOM regressions passed; all options debug hooks matched and instrumented JavaScript parsed. Full hosted and device verification remain pending. No manifest, workflow, version or permission changes; no new release/submission. Re-freeze `updateh` after this correction; `main` remains untouched.
@@ -58,7 +60,7 @@ I release this project under **GPL-3.0-only**.
 
 - Split Release into six unsigned/source assets published independently of Mozilla, and Push Mozilla AMO for submission/recovery and signed-XPI-only publication. No runtime or submitted 0.1.2 package changes in this workflow refactor. Hosted verification pending.
 
-- **6 December 2026 — AMO status:** I am awaiting official Mozilla Add-ons approval for Firefox `0.1.2` (`0.1.2-beta`). I plan to create the `0.1.2-beta` GitHub pre-release and publish six verified unsigned/source assets first, followed by the Mozilla-signed Firefox XPI on the same tag after AMO approval and payload verification. These are planned stages, not a claim that the assets have already been uploaded.
+- **6 December 2026 — historical AMO status:** The 0.1.2 submission was awaiting review then. On 8 December the [public listing](https://addons.mozilla.org/en-US/firefox/addon/double-tap-to-refresh/) and [seven-asset GitHub release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.2-beta) became available; [Release #4](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47999332843) passed. Independent signed-payload verification remains separate.
 
 - Reconcile the release and development guides with the unprefixed `0.1.2-beta` tag convention and non-draft release requirement; clarify local archive tooling, privacy, preview position persistence, accessibility verification and license-header scope. No runtime, manifest or workflow changes.
 

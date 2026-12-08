@@ -82,7 +82,8 @@ test('Mozilla credentials exist only in the Firefox signing step', () => {
     const secrets = logicalLines(name).filter((l) => l.includes('secrets.'));
     if (name !== AMO && name !== UNLISTED) {
       assert.deepEqual(secrets, [], `${name}: must not touch secrets`);
-      assert.doesNotMatch(text(name), /WEB_EXT_|web-ext (sign|lint|build)|npm install/, `${name}: no web-ext, no Mozilla variables`);
+      assert.doesNotMatch(text(name), /WEB_EXT_|web-ext sign/, `${name}: no signing or Mozilla credentials`);
+      if (name === 'test release.yml') assert.doesNotMatch(text(name), /web-ext (lint|build)|npm install/);
       continue;
     }
     assert.equal(secrets.length, 2);
@@ -203,7 +204,7 @@ test('AMO rejects incompatible helpers except the exact frozen listed recovery v
 });
 
 test('each workflow has independent one-day handoffs with matching artifact names', () => {
-  for (const [workflow, names] of [['release.yml', ['Release-Unsigned-Files']], [AMO, ['AMO-Firefox-Source', 'AMO-Firefox-Unsigned-Dir', 'AMO-Firefox-Signed']]]) {
+  for (const [workflow, names] of [['release.yml', ['Unified-Unsigned-Files']], [AMO, ['AMO-Firefox-Source', 'AMO-Firefox-Unsigned-Dir', 'AMO-Firefox-Signed']]]) {
     const t = text(workflow);
     const uploads = t.split(/^ {6}- name: /m).filter(step => step.includes('uses: actions/upload-artifact@'));
     const downloads = t.split(/^ {6}- name: /m).filter(step => step.includes('uses: actions/download-artifact@'));
@@ -320,7 +321,7 @@ test('Firefox checks the downloaded unsigned payload before using signing secret
 test('unsigned Release and AMO publish disjoint assets from the selected tag', () => {
   const unsigned = text('release.yml');
   const amo = text(AMO);
-  const assets = ['chromium.zip', 'chromium-source.tar.gz', 'firefox-unsigned.xpi', 'firefox-source.tar.gz', 'chromium-debug.zip', 'firefox-debug.xpi', 'SHA256SUMS'];
+  const assets = ['chromium.zip', 'chromium-source.tar.gz', 'firefox-unsigned.xpi', 'firefox-source.tar.gz', 'chromium-debug.zip', 'firefox-debug.xpi'];
   for (const t of [unsigned, amo]) {
     assert.ok(t.includes('git check-ref-format "refs/tags/$TAG"'));
     assert.ok(t.includes('git merge-base --is-ancestor "$expected" "$GITHUB_SHA"'));
@@ -330,17 +331,14 @@ test('unsigned Release and AMO publish disjoint assets from the selected tag', (
     assert.ok(t.includes('stage_source "$stage/source" "$epoch"'));
     assert.doesNotMatch(t, /gh release create|gh release edit|gh release delete/);
   }
-  assert.doesNotMatch(unsigned, /firefox_channel|^  sign:|WEB_EXT_|web-ext|firefox-signed\.xpi/m);
+  assert.doesNotMatch(unsigned, /firefox_channel|^  sign:|WEB_EXT_|web-ext sign|firefox-signed\.xpi/m);
   const publishUnsigned = unsigned.split(/^  publish:$/m)[1];
-  assert.match(publishUnsigned, /needs:\n      - build\n/);
+  assert.match(publishUnsigned, /needs: build/);
   assert.deepEqual(/files=\(([^)]+)\)/.exec(publishUnsigned)[1].split(/\s+/).sort(), assets.map(a => 'release/' + a).sort());
   const upload = unsigned.split(/^ {6}- name: /m).find(step => step.startsWith('Hand over unsigned release files'));
   assert.deepEqual([...upload.matchAll(/^ {12}dist\/(\S+)$/gm)].map(m => m[1]).sort(), assets.sort());
-  assert.ok(unsigned.includes('sha256sum -- chromium.zip firefox-unsigned.xpi chromium-source.tar.gz firefox-source.tar.gz chromium-debug.zip firefox-debug.xpi > SHA256SUMS'));
-  const checksumGuard = 'sha256sum -- chromium.zip firefox-unsigned.xpi chromium-source.tar.gz firefox-source.tar.gz chromium-debug.zip firefox-debug.xpi | cmp -s - SHA256SUMS';
-  assert.ok(publishUnsigned.includes(checksumGuard));
-  assert.ok(publishUnsigned.indexOf(checksumGuard) < publishUnsigned.indexOf('gh release upload'));
-  assert.ok(publishUnsigned.includes('sha256sum --check --strict SHA256SUMS'));
+  assert.doesNotMatch(unsigned, /SHA256SUMS/);
+  assert.match(unsigned, /web-ext lint/);
   assert.doesNotMatch(amo, /SHA256SUMS/);
   assert.ok(unsigned.includes('cp dist/chromium-source.tar.gz dist/firefox-source.tar.gz'));
   assert.ok(unsigned.includes('python3 debug/build.py "$stage/source" dist/debug'));
@@ -357,7 +355,7 @@ test('unsigned Release and AMO publish disjoint assets from the selected tag', (
   assert.ok(signStep.indexOf('if [ "$LEGACY_RECOVERY" = true ]; then') < signStep.indexOf('web-ext sign'));
   assert.match(signStep, /if \[ "\$LEGACY_RECOVERY" = true \]; then[\s\S]*?exit 1\n\s+fi/);
   assert.ok(amo.includes('test "$name" = firefox-signed.xpi'));
-  assert.doesNotMatch(amo, /debug\/build\.py|dist\/debug|chromium-debug\.zip|firefox-debug\.xpi|Release-Unsigned-Files/);
+  assert.doesNotMatch(amo, /debug\/build\.py|dist\/debug|chromium-debug\.zip|firefox-debug\.xpi|Unified-Unsigned-Files/);
   const publishAMO = amo.split(/^  publish:$/m)[1];
   assert.match(publishAMO, /needs:\n      - build\n      - sign/);
   assert.equal(/files=\(([^)]+)\)/.exec(publishAMO)[1], 'release/firefox-signed.xpi');
@@ -387,8 +385,8 @@ test('unlisted AMO test uses the same manual trigger, isolated identity and arti
   assert.equal((workflow.match(/actions\/upload-artifact@/g) || []).length, 2);
 });
 
-test('release workflows reject drafts before building and before publication', () => {
-  for (const name of ['release.yml', AMO]) {
+test('AMO rejects drafts before building and before publication', () => {
+  for (const name of [AMO]) {
     const workflow = text(name);
     const guard = 'if ! draft=$(gh release view "$TAG" --repo "$REPO" --json isDraft --jq .isDraft) || [ "$draft" != false ]; then';
     const [build, publish] = workflow.split(/^  publish:$/m);

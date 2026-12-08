@@ -1,4 +1,6 @@
-# Publish six unsigned/source assets and their SHA256SUMS without contacting Mozilla.
+# Manual unified release: one tagged source, both browser builds, six unsigned/source assets.
+# Choose a branch under "Use workflow from" and enter the existing release tag.
+# The tag must be reachable from that branch. Only the final job can publish assets.
 name: Release
 
 on:
@@ -8,9 +10,10 @@ on:
         description: Release tag (must already have a GitHub Release)
         required: true
         type: string
-# Serialize unsigned publication.
+
+# One release at a time: avoid concurrent asset uploads.
 concurrency:
-  group: double-tap-to-refresh-unsigned-release
+  group: double-tap-to-refresh-release
   cancel-in-progress: false
 
 permissions:
@@ -18,7 +21,7 @@ permissions:
 
 jobs:
   build:
-    name: Test and build unsigned extensions
+    name: Test, build and lint both extensions
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
@@ -44,8 +47,8 @@ jobs:
             echo "::error::Enter a valid release tag."
             exit 1
           fi
-          if ! draft=$(gh release view "$TAG" --repo "$REPO" --json isDraft --jq .isDraft) || [ "$draft" != false ]; then
-            echo "::error::Create a published, non-draft GitHub Release for this tag first."
+          if ! gh release view "$TAG" --repo "$REPO" > /dev/null 2>&1; then
+            echo "::error::Create the GitHub Release for this tag first."
             exit 1
           fi
           { echo "tag=$TAG"; echo "ref=refs/tags/$TAG"; } >> "$GITHUB_OUTPUT"
@@ -80,6 +83,9 @@ jobs:
       - name: Run the tests
         run: node --test
 
+      - name: Install web-ext
+        run: npm install --global --ignore-scripts --no-audit --no-fund web-ext@10.9.0
+
       - name: Build and verify unsigned packages and source archives
         run: |
           set -euo pipefail
@@ -102,23 +108,21 @@ jobs:
           LC_ALL=C tar --sort=name --mtime="@$epoch" --owner=0 --group=0 --numeric-owner \
             -C "$stage/source" -cf - . | gzip -n -9 > dist/chromium-source.tar.gz
           cp dist/chromium-source.tar.gz dist/firefox-source.tar.gz
-          (
-            cd dist
-            sha256sum -- chromium.zip firefox-unsigned.xpi chromium-source.tar.gz firefox-source.tar.gz chromium-debug.zip firefox-debug.xpi > SHA256SUMS
-            sha256sum --check --strict SHA256SUMS
-          )
           {
             echo '### Unsigned release assets'
             echo 'Verified extension payloads, including the bundled full GPLv3 license, against committed source.'
             echo 'Unsigned debug payloads verified against the isolated derived source; never submitted to Mozilla.'
             echo 'SHA-256 checksums:'
-            cat dist/SHA256SUMS
+            sha256sum dist/chromium.zip dist/firefox-unsigned.xpi dist/chromium-source.tar.gz dist/firefox-source.tar.gz dist/chromium-debug.zip dist/firefox-debug.xpi
           } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Lint Firefox
+        run: web-ext lint --source-dir firefox --warnings-as-errors --no-config-discovery
 
       - name: Hand over unsigned release files
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Release-Unsigned-Files
+          name: Unified-Unsigned-Files
           path: |
             dist/chromium.zip
             dist/firefox-unsigned.xpi
@@ -126,15 +130,12 @@ jobs:
             dist/firefox-source.tar.gz
             dist/chromium-debug.zip
             dist/firefox-debug.xpi
-            dist/SHA256SUMS
           retention-days: 1
           if-no-files-found: error
 
-
   publish:
-    name: Publish unsigned release assets
-    needs:
-      - build
+    name: Publish six unsigned and source assets
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -143,7 +144,7 @@ jobs:
       - name: Download unsigned release files
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: Release-Unsigned-Files
+          name: Unified-Unsigned-Files
           path: release
 
       - name: Upload to the existing release
@@ -167,24 +168,14 @@ jobs:
             echo "::error::The release tag moved after the build. Refusing to upload."
             exit 1
           fi
-          files=(release/chromium.zip release/chromium-source.tar.gz release/firefox-unsigned.xpi release/firefox-source.tar.gz release/chromium-debug.zip release/firefox-debug.xpi release/SHA256SUMS)
+          files=(release/chromium.zip release/chromium-source.tar.gz release/firefox-unsigned.xpi release/firefox-source.tar.gz release/chromium-debug.zip release/firefox-debug.xpi)
           for file in "${files[@]}"; do
             test -s "$file"
           done
-          # Compare the complete canonical manifest to the six downloaded payloads.
-          # This rejects missing, duplicate, unexpected or mismatched checksum entries.
-          (
-            cd release
-            sha256sum -- chromium.zip firefox-unsigned.xpi chromium-source.tar.gz firefox-source.tar.gz chromium-debug.zip firefox-debug.xpi | cmp -s - SHA256SUMS
-            sha256sum --check --strict SHA256SUMS
-          )
-          if ! draft=$(gh release view "$TAG" --repo "$REPO" --json isDraft --jq .isDraft) || [ "$draft" != false ]; then
-            echo "::error::The release is missing or is now a draft. Refusing to upload."
-            exit 1
-          fi
+          gh release view "$TAG" --repo "$REPO" > /dev/null
+          # Leave any manually uploaded Mozilla-signed XPI untouched.
           gh release upload "$TAG" "${files[@]}" --repo "$REPO" --clobber
           {
             echo '### Published release assets'
-            cat release/SHA256SUMS
-            sha256sum release/SHA256SUMS
+            sha256sum "${files[@]}"
           } >> "$GITHUB_STEP_SUMMARY"

@@ -20,7 +20,7 @@ Firefox removed `navigator.vibrate()` in [version 129](https://developer.mozilla
 
 ## Release and listing troubleshooting
 
-- A green placeholder on the AMO product page is not evidence of a broken installed extension icon. The browser icon comes from the manifest; the AMO listing images are managed separately. See [AMO product-page images](RELEASES.md#amo-product-page-images).
+- A green placeholder on the [AMO product page](https://addons.mozilla.org/en-US/firefox/addon/double-tap-to-refresh/) is not evidence of a broken installed extension icon. The browser icon comes from the manifest; the AMO listing images are managed separately. See [AMO product-page images](RELEASES.md#amo-product-page-images).
 - If the release stops on an incompatible tag, select a tag and workflow branch with matching signing helpers; do not move an existing release tag to bypass the check. For the frozen 0.1.2 listed submission, follow the narrowly scoped recovery-only path in [the release checklist](RELEASES.md#release-checklist-012-beta). A missing submission stops instead of creating a replacement.
 - If signing succeeds but verification fails, retain the error and exact tag. Do not upload the signed file manually to bypass the integrity check. For pending approval or channel mismatch, follow [Firefox signing](RELEASES.md#firefox-signing). For isolated signed development tests, re-run the same [AMO unlisted test](RELEASES.md#amo-unlisted-test) run to recover its allocated version. Select a branch containing the full workflow, not a default-branch registration placeholder.
 

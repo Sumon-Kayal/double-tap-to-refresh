@@ -27,7 +27,8 @@
 [![Chromium][Chromium]][Chromium-url]
 [![Privacy][Privacy]][Privacy-url]
 
-[![Download from GitHub][Download button]][Releases-url]
+[![Add to Firefox][AMO button]][Firefox-url]
+[![Download from GitHub][Download button]][Stable-release-url]
 [![Development builds][Actions button]][Actions-url]
 
 [Install](#install) · [Features](#features) · [Screenshots](#screenshots) · [Documentation](#documentation) · [Testing](docs/TESTING.md) · [Contributing](docs/CONTRIBUTING.md)
@@ -37,7 +38,7 @@
 I built Double Tap to Refresh to make refreshing webpages easier, especially on Android. Inspired by MIUI Quick Ball, it puts a movable refresh control within easy reach.
 
 > [!NOTE]
-> **Development version: 0.1.2.1-testing (Firefox 0.1.2.1). Testing builds only; the earlier Firefox 0.1.2 submission is awaiting official Mozilla Add-ons (AMO) approval.** I am awaiting Mozilla's review of the first public listing. I plan to publish the unsigned Chromium and Firefox packages, their debug builds and source archives first on GitHub under `0.1.2-beta`. Once Mozilla approves the submission, I will add the verified Mozilla-signed Firefox XPI to the same release. The add-on is not yet confirmed as publicly available on AMO. See [testing results](docs/TESTING.md) and [release automation](docs/RELEASES.md).
+> **Development version: 0.1.2.1-testing (Firefox 0.1.2.1). Testing builds only.** The separate public Firefox 0.1.2 is available on [Mozilla Add-ons][Firefox-url] and [GitHub Releases][Stable-release-url]. All seven assets of 0.1.2-beta were published on 8 December 2026 (IST); the [Mozilla-distributed XPI][Stable-xpi-url] was manually uploaded and Release #4 published the other six. Independent signed-payload verification remains separate. The newer testing source is not the released 0.1.2 payload. See [testing results](docs/TESTING.md) and [release automation](docs/RELEASES.md).
 
 | Property | Value |
 |---|---|
@@ -53,17 +54,17 @@ This development version adds browser-driven localization and separates release 
 
 - Browser-language selection (default: Follow browser) with a manual language menu directly below the live preview and before Appearance, and draft translations across 38 languages (39 locale catalogs), including the 22 scheduled Indian languages. All 39 catalogs contain all 41 messages; the settings title follows the selected language and the browser-managed name follows supported browser UI locales; native-speaker review and device tests are pending. See [language coverage](docs/USAGE.md#language).
 - Fresh installs and **Restore defaults** use Light, 32 px, 85% background transparency, 350 ms timing, vibration preference on for compatible Chromium devices (not available in Firefox) and docking off. Liquid Glass remains optional, with a neutral tint, edge highlights and adaptive blur. Existing saved looks remain compatible; language and position have separate controls.
-- Final development for 0.1.2.1 is integrated into `updateh` through [PR #14](https://github.com/Sumon-Kayal/double-tap-to-refresh/pull/14). I freeze `updateh` for final verification; the temporary review branch has been removed. I keep `main` separately frozen at the 0.1.2 source pending AMO approval. Neither branch receives further changes without my explicit approval. See [branching workflow](docs/CONTRIBUTING.md#branching-workflow).
+- Final development for 0.1.2.1 is integrated into `updateh` through [PR #14](https://github.com/Sumon-Kayal/double-tap-to-refresh/pull/14). I freeze `updateh` for final verification; the temporary review branch has been removed. The published 0.1.2 tag remains fixed; `main` retains its released runtime and publication records. Neither branch receives further changes without my explicit approval. See [branching workflow](docs/CONTRIBUTING.md#branching-workflow).
 - Four manual workflows: Test release, unsigned Release, Push Mozilla AMO and isolated AMO unlisted test. I select the branch and trigger time; no push or pull request automatically starts these workflows. See [release automation](docs/RELEASES.md#releases-and-automation).
 - Four local unsigned build variants, including separate diagnostic packages with a bounded exportable local log.
-- Eight planned GitHub release assets in two stages: six unsigned/source payloads and `SHA256SUMS` first, followed by the Mozilla-signed Firefox XPI after approval.
+- Seven GitHub release assets in two stages: six unsigned/source payloads first, followed by the separate Mozilla-signed Firefox XPI.
 - Storage-race fixes, less redundant floating-ball rendering, opt-in Termux/Debian build-dependency tracking and cleanup, and expanded Android compatibility records. Unsupported Shahmukhi Punjabi falls back to English; Gurmukhi remains available.
 
 See the [changelog](docs/CHANGELOG.md) and [local regression audit](docs/TESTING.md#local-regression-audit-5-december-2026) for the recorded results and remaining checks.
 
 ## Install
 
-Download a package from [GitHub Releases][Releases-url] or [development builds][Actions-url]. Once the public AMO listing is approved and available, Firefox users can also install it directly from Mozilla Add-ons.
+Download a package from [GitHub Releases][Releases-url] or [development builds][Actions-url]. For the published 0.1.2, install directly from [Mozilla Add-ons][Firefox-url] or download from the [0.1.2-beta release][Stable-release-url].
 
 | Browser | Package | Installation |
 |---|---|---|
@@ -71,17 +72,17 @@ Download a package from [GitHub Releases][Releases-url] or [development builds][
 | Chromium debug | `chromium-debug.zip` (unsigned, diagnostic build) | [Extract separately and load unpacked](docs/INSTALL.md#chromium) |
 | Firefox | `firefox-unsigned.xpi` (unsigned, normal build) | [Desktop testing](docs/INSTALL.md#firefox-desktop) / [compatible Android installations](docs/INSTALL.md#firefox-for-android) |
 | Firefox debug | `firefox-debug.xpi` (unsigned, diagnostic build) | [Desktop testing](docs/INSTALL.md#firefox-desktop) / [compatible Android installations](docs/INSTALL.md#firefox-for-android) |
-| Firefox signed | `firefox-signed.xpi` (normal build; pending AMO approval) | [Desktop](docs/INSTALL.md#firefox-desktop) / [Android](docs/INSTALL.md#firefox-for-android) |
+| Firefox signed | `firefox-signed.xpi` (normal build; future testing-version release) | [Desktop](docs/INSTALL.md#firefox-desktop) / [Android](docs/INSTALL.md#firefox-for-android) |
 
-There are five installable packages in total (two Chromium and three Firefox), plus two source archives and a checksum manifest. Four unsigned packages are planned for initial publication; the signed Firefox package will follow after AMO approval and verification. These are the release workflows' asset names; earlier releases and test bundles may use different filenames. Official Firefox Release and Beta require a signed XPI for permanent installation. The two source archives are buildable source, not installable extensions. See the [installation guide](docs/INSTALL.md) for details.
+There are five installable packages (two Chromium and three Firefox) plus two source archives. Release uploads six unsigned/source files and the signed Firefox XPI is handled separately. Test release alone includes a downloadable checksum manifest. Official Firefox Release and Beta require a signed XPI for permanent installation. The source archives are buildable source, not installable extensions. See the [installation guide](docs/INSTALL.md).
 
-For browser compatibility testing, Test release bundles four explicitly unsigned packages, with the two normal packages, shared source archive and `SHA256SUMS` at the archive root and the two diagnostic packages in `debug/`. Each of the five payloads has its own SHA-256 digest; debug packages include a local exportable event log. Release publishes six unsigned/source payloads, including `chromium-debug.zip` and `firefox-debug.xpi`, plus a downloadable `SHA256SUMS` manifest with six entries; Push Mozilla AMO independently adds the verified signed Firefox XPI. Build them locally with `bash scripts/build.sh --debug`, or build normal and debug variants together with `bash scripts/build.sh --with-debug`. See [local build options](docs/BUILDING.md#local-build-options) and [Debug builds](debug/README.md). Normal release packages do not include the logger. For a signed Firefox-only development build, I use the separate [AMO unlisted test workflow](docs/RELEASES.md#amo-unlisted-test), which produces an isolated signed test XPI without publishing a release.
+For browser compatibility testing, Test release bundles four explicitly unsigned packages, with the two normal packages, shared source archive and `SHA256SUMS` at the archive root and the two diagnostic packages in `debug/`. Each of the five payloads has its own SHA-256 digest; debug packages include a local exportable event log. Release publishes six unsigned/source payloads, including `chromium-debug.zip` and `firefox-debug.xpi`, and records their SHA-256 digests in the Actions summary; Push Mozilla AMO independently adds the verified signed Firefox XPI. Build them locally with `bash scripts/build.sh --debug`, or build normal and debug variants together with `bash scripts/build.sh --with-debug`. See [local build options](docs/BUILDING.md#local-build-options) and [Debug builds](debug/README.md). Normal release packages do not include the logger. For a signed Firefox-only development build, I use the separate [AMO unlisted test workflow](docs/RELEASES.md#amo-unlisted-test), which produces an isolated signed test XPI without publishing a release.
 
 ## Android compatibility testing
 
 On 5 December 2026 (IST), I reported successful functionality tests on ten Android browsers using their latest installed versions: Waterfox, Cromite, Fennec F-Droid, Iceraven, Vivaldi, Titanium, Firefox, Edge Canary, Lemur Browser and Firefox Nightly. Opera was excluded. See the [compatibility matrix and test scope](docs/TESTING.md#android-browser-testing). The current development revision and debug variants still require package-specific verification.
 
-The [0.1.1-beta testing release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.1-beta) is available with three manually uploaded packages, including the Mozilla-signed unlisted XPI. For `0.1.2-beta`, I will publish the unsigned and source assets first and add `firefox-signed.xpi` to the same GitHub pre-release after official Mozilla AMO approval and payload verification. See the [release checklist](docs/RELEASES.md#release-checklist-012-beta).
+The [0.1.2-beta release][Stable-release-url] has all seven assets, including the manually uploaded [Mozilla-distributed XPI][Stable-xpi-url]. [Release #4](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47999332843) completed successfully. See the [release checklist](docs/RELEASES.md#release-checklist-012-beta).
 
 ## Features
 
@@ -156,7 +157,10 @@ Copyright (C) 2026 Sumon Kayal. Released under [GPL-3.0-only](LICENSE.md). See t
 [Release build]: https://img.shields.io/github/actions/workflow/status/Sumon-Kayal/double-tap-to-refresh/release.yml?branch=main&style=flat&label=Release%20build
 [Release build-url]: https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/workflows/release.yml
 [Firefox]: https://img.shields.io/badge/Firefox-160%2B-FF7139?style=flat&logo=firefoxbrowser&logoColor=white
-[Firefox-url]: https://www.mozilla.org/firefox/
+[Firefox-url]: https://addons.mozilla.org/en-US/firefox/addon/double-tap-to-refresh/
+[Stable-release-url]: https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.2-beta
+[Stable-xpi-url]: https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/download/0.1.2-beta/double_tap_to_refresh-0.1.2.xpi
+[AMO button]: https://img.shields.io/badge/Add%20to%20Firefox-Mozilla%20Add--ons-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white
 [Chromium]: https://img.shields.io/badge/Chromium-152%2B-4285F4?style=flat&logo=chromium&logoColor=white
 [Chromium-url]: https://www.chromium.org/
 [Privacy]: https://img.shields.io/badge/privacy-local%20only-2E7D32?style=flat

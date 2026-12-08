@@ -12,11 +12,11 @@ Choose the package for your browser, then follow the matching installation instr
 | Chromium debug (desktop or compatible Android fork) | `chromium-debug.zip` (unsigned, diagnostic) | [Extract separately and load unpacked](#chromium) |
 | Firefox | `firefox-unsigned.xpi` (unsigned, normal build) | [Desktop testing](#firefox-desktop) / [compatible Android installations](#firefox-for-android) |
 | Firefox debug | `firefox-debug.xpi` (unsigned, diagnostic build) | [Desktop testing](#firefox-desktop) / [compatible Android installations](#firefox-for-android) |
-| Firefox signed | `firefox-signed.xpi` (normal build; pending AMO approval) | [Desktop](#firefox-desktop) / [Android](#firefox-for-android) |
+| Firefox signed | `firefox-signed.xpi` (normal build; future testing-version release) | [Desktop](#firefox-desktop) / [Android](#firefox-for-android) |
 
-The complete release contains five installable packages (two Chromium and three Firefox) plus two source archives and a checksum manifest. The signed Firefox package will follow after AMO approval and verification. Both debug packages are unsigned and intended for diagnostics.
+The complete release contains five installable packages (two Chromium and three Firefox) plus two source archives. Future signed packages follow separate approval and verification. The published 0.1.2-beta already contains all seven assets. Both debug packages are unsigned and intended for diagnostics.
 
-Get packages from [GitHub Releases][Releases-url] when available, or use [Test release](RELEASES.md#releases-and-automation) for unsigned development builds. After the public Mozilla Add-ons listing becomes available, install from AMO directly when possible; the listed 0.1.2 release is still awaiting verified publication. Open a normal HTTP(S) webpage and double-tap the floating ball. Press and hold (about 0.4 s) to move it.
+Get packages from [GitHub Releases][Releases-url] when available, or use [Test release](RELEASES.md#releases-and-automation) for unsigned development builds. Install the published 0.1.2 directly from [Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/double-tap-to-refresh/) or [GitHub](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.2-beta); all seven assets are available. Open a normal HTTP(S) webpage and double-tap the floating ball. Press and hold (about 0.4 s) to move it.
 
 ## Compatibility
 
@@ -37,7 +37,8 @@ Choose how to get the extension:
 
 | Source | When to use it |
 |---|---|
-| Mozilla Add-ons (AMO) | Direct Firefox installation once the planned public listing is available |
+| [Mozilla Add-ons (AMO)](https://addons.mozilla.org/en-US/firefox/addon/double-tap-to-refresh/) | Recommended for public Firefox 0.1.2 |
+| [0.1.2-beta GitHub release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.2-beta) | All seven published assets |
 | [GitHub Releases][Releases-url] | Published packages, when available |
 | [GitHub Actions][Actions-url] | Development builds without a local build environment |
 | [Build from source](DEVELOPMENT.md#building-and-testing) | Local development or reproducing a specific revision |
@@ -52,11 +53,11 @@ Choose how to get the extension:
 | `chromium-source.tar.gz`, `firefox-source.tar.gz` | Identical full source archives for rebuilding either variant; not installable extensions |
 | `chromium-debug.zip` | Unsigned diagnostic variant; extract separately for testing |
 | `firefox-debug.xpi` | Unsigned diagnostic variant with a separate Gecko ID; compatible development installations only |
-| `SHA256SUMS` | SHA-256 checksums for the six unsigned/source files; not installable |
+| `SHA256SUMS` | Included inside Test release bundles only; not a GitHub Release asset |
 
-Download the six unsigned/source files and `SHA256SUMS` into the same directory, then run `sha256sum -c SHA256SUMS`. The signed XPI is verified separately; this manifest does not cover it.
+For published release assets, compare SHA-256 digests with the GitHub release metadata or Actions summary. For Test release bundles, verify the included checksum manifest after extraction.
 
-The current manually published [0.1.1-beta release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.1-beta) uses three different filenames: `c54f0ed0fec84b11a04b-0.1.1.xpi` (Mozilla-signed unlisted), `double-tap-to-refresh-chromium-0.1.1-beta.zip` (unsigned), and `double-tap-to-refresh-firefox-0.1.1-unsigned.xpi`. Choose the signed XPI for regular Firefox installation; these are not the eight planned 0.1.2 assets. For `0.1.2-beta`, the unsigned normal and debug packages and both source archives, together with `SHA256SUMS`, are planned for initial GitHub publication. The Mozilla-signed Firefox XPI will be added to the same pre-release after official AMO approval and verification. Until then, unsigned Firefox packages require a compatible development installation; they are not a substitute for a signed XPI on standard Firefox Release or Beta. Earlier releases and test builds can use versioned filenames instead. See [Releases and automation](RELEASES.md#unified-release-workflow) for how these eight assets are produced.
+The published [0.1.2-beta release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.2-beta) contains six unsigned/source assets and the manually uploaded [`double_tap_to_refresh-0.1.2.xpi`](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/download/0.1.2-beta/double_tap_to_refresh-0.1.2.xpi). [Release #4](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47999332843) passed. Independent signed-payload verification remains separate. Unsigned Firefox packages are for compatible development installations, not a substitute for a signed XPI on standard Firefox Release or Beta. See [Releases and automation](RELEASES.md#unified-release-workflow).
 
 **Download a test build without a computer**
 
@@ -122,7 +123,7 @@ Uses `web-ext` over `adb`. On the development computer, build the Firefox varian
 
 #### 2. Install it for good
 
-Once the public listing is available, prefer installing from Mozilla Add-ons. Otherwise, use the maintainer's `firefox-signed.xpi` from a successful GitHub Release and follow the device installation instructions in step 3 below. You do not need a Mozilla developer account or a new add-on ID for an already signed maintainer release.
+Prefer installing the published 0.1.2 from [Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/double-tap-to-refresh/) or download its [signed XPI](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/download/0.1.2-beta/double_tap_to_refresh-0.1.2.xpi). Otherwise, use the maintainer's `firefox-signed.xpi` from a successful GitHub Release and follow the device installation instructions in step 3 below. You do not need a Mozilla developer account or a new add-on ID for an already signed maintainer release.
 
 Only if you need to sign your own independent build, follow steps 1 and 2 first:
 
