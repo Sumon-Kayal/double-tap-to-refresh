@@ -245,6 +245,13 @@ test('listed submissions use tracked metadata and the tagged source archive', ()
   assert.equal(metadata.version.license, 'GPL-3.0-only');
   assert.ok(metadata.version.release_notes['en-US'].includes(manifest.version));
   assert.ok(metadata.version.approval_notes.includes('bash scripts/build.sh firefox'));
+  // Reviewer URLs must remain valid when an integration branch is deleted.
+  const repository = 'https://github.com/Sumon-Kayal/double-tap-to-refresh';
+  for (const guide of ['BUILDING.md', 'PRIVACY.md']) {
+    assert.ok(metadata.version.approval_notes.includes(`${repository}/blob/main/docs/${guide}`), `AMO reviewer link: ${guide}`);
+    assert.ok(fs.existsSync(path.join(root, 'docs', guide)), `AMO reviewer guide: ${guide}`);
+  }
+  assert.doesNotMatch(metadata.version.approval_notes, /\/blob\/update[a-z]*\//);
 });
 
 test('the test release packs both extensions and one epoch-preserving committed source archive', () => {

@@ -4,7 +4,7 @@ What problem does this change solve?
 
 ## Verification
 
-- [ ] The PR base matches the integration branch used for development, or this is an integration-cycle PR targeting `main`.
+- [ ] The PR base matches the active integration branch, or the maintainer explicitly authorized an integration-cycle or documentation-only PR targeting `main`.
 - [ ] Ran `node --test`, or explained why it could not run.
 - [ ] Tested affected browser behavior, or noted what remains untested.
 - [ ] Updated relevant documentation and regression tests where needed.

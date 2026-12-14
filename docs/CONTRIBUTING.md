@@ -56,7 +56,7 @@ If you cannot test a browser or platform, say so in your pull request. A local b
 
 ## Submitting a pull request
 
-- Push your contribution branch to your fork (`git push -u origin my-change`), then select the same upstream integration branch you fetched during setup as the PR base. Only the integration-cycle PR targets `main`.
+- Push your contribution branch to your fork (`git push -u origin my-change`), then select the same upstream integration branch you fetched during setup as the PR base. Only the integration-cycle PR or a maintainer-authorized exception targets `main`.
 - If the integration cycle has already merged, rebase or recreate your change on the next active integration branch and verify the diff before submitting.
 - Use the [pull request template](../.github/pull_request_template.md) to describe the problem, the change and how you verified it.
 - Include screenshots for visible UI changes where useful. Keep original documentation captures in `Screenshots/` with their device-generated filenames where practical; update the README and gallery links when replacing them. Disclose any edits and distinguish visual evidence from full device-test results. Prefer unedited captures of the submitted build for AMO.
