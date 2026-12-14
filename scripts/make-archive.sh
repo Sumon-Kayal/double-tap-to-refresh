@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Pack a Chromium ZIP or signed Firefox XPI with its committed source.
+# Pack a Chromium ZIP or Firefox XPI with its committed source.
 # Usage: scripts/make-archive.sh <chromium|firefox> <development|release> <branch> <package>
 # Prints the archive path; needs Git, GNU tar, gzip and Python 3. See docs/BUILDING.md.
 set -euo pipefail
@@ -20,8 +20,7 @@ cd "$root"
 . scripts/lib.sh
 
 case $browser in
-  chromium) packaged_as=chromium.zip ;;
-  firefox) packaged_as=firefox-signed.xpi ;;
+  chromium | firefox) ;;
   *) usage ;;
 esac
 case $mode in
@@ -50,8 +49,9 @@ stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 stage_source "$stage/source" "$epoch"
 mkdir "$stage/extension"
-cp "$package" "$stage/extension/$packaged_as"
-python3 scripts/verify-package.py "$browser" "$stage/source" "$stage/extension/$packaged_as"
+cp "$package" "$stage/extension/package"
+packaged_as=$(python3 scripts/verify-package.py "$browser" "$stage/source" "$stage/extension/package" --archive-name)
+mv -- "$stage/extension/package" "$stage/extension/$packaged_as"
 
 chmod -R u=rwX,go=rX "$stage" # modes must not depend on the umask of whoever runs this
 mkdir -p "$out_dir"

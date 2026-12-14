@@ -70,6 +70,42 @@ class SigningTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'distribution channel'):
             signing.resume(self.source, self.dest, fetch=listed)
 
+    def test_listed_missing_source_is_attached_once_before_approval(self):
+        archive = Path(self.temp.name) / 'firefox-source.tar.gz'
+        archive.write_bytes(b'source')
+        attached = []
+        def fetch(url):
+            if url.endswith('.xpi'):
+                return self.payload
+            version = json.loads(self.version())
+            version.update(channel='listed', source='https://example.test/source' if attached else None,
+                           is_source_editable=True)
+            return json.dumps(version).encode()
+        def upload(url, path):
+            self.assertIn('/versions/1.2.3/', url)
+            self.assertEqual(path, archive)
+            attached.append(path)
+        self.assertTrue(signing.resume(self.source, self.dest, fetch=fetch, channel='listed',
+                                       source_archive=archive, upload_source=upload))
+        self.assertEqual(attached, [archive])
+        self.assertTrue(signing.resume(self.source, self.dest, fetch=fetch, channel='listed',
+                                       source_archive=archive, upload_source=upload))
+        self.assertEqual(attached, [archive])
+
+    def test_source_recovery_fails_closed_on_unknown_or_uneditable_source(self):
+        for extra in [{}, {'source': None, 'is_source_editable': False}]:
+            def fetch(url):
+                if url.endswith('.xpi'):
+                    return self.payload
+                version = json.loads(self.version())
+                version.update(channel='listed', **extra)
+                return json.dumps(version).encode()
+            with self.assertRaisesRegex(ValueError, 'source attachment'):
+                signing.resume(self.source, self.dest, fetch=fetch, channel='listed',
+                               source_archive=Path('source.tar.gz'),
+                               upload_source=lambda *_: self.fail('must not upload'))
+        self.assertFalse(self.dest.exists())
+
     def test_version_without_a_dot_is_looked_up_by_number(self):
         self.manifest['version'] = '7'
         (self.source / 'manifest.json').write_text(json.dumps(self.manifest))

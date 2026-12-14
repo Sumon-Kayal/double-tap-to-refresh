@@ -27,6 +27,8 @@ SIGNATURES = {"META-INF/manifest.mf", "META-INF/mozilla.sf", "META-INF/mozilla.r
 
 class SafeRedirect(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if req.get_method() == "PATCH":
+            raise ValueError("Refusing a Mozilla source upload redirect")
         if urlparse(newurl).scheme != "https":
             raise ValueError("Refusing an insecure Mozilla download redirect")
         redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
@@ -58,6 +60,25 @@ def request(url, *, authenticated=True):
         return response.read()
 
 
+def attach_source(url, archive):
+    """Attach a missing source archive to the authenticated version endpoint."""
+    parsed = urlparse(url)
+    if parsed.scheme != "https" or parsed.netloc != "addons.mozilla.org":
+        raise ValueError("Refusing to upload source outside the Mozilla API")
+    data = archive.read_bytes()
+    if not data:
+        raise ValueError("Source archive is empty")
+    boundary = secrets.token_hex(24)
+    body = (f'--{boundary}\r\nContent-Disposition: form-data; name="source"; '
+            'filename="firefox-source.tar.gz"\r\nContent-Type: application/gzip\r\n\r\n').encode()
+    body += data + f'\r\n--{boundary}--\r\n'.encode()
+    headers = {"Authorization": "JWT " + jwt_token(),
+               "Content-Type": "multipart/form-data; boundary=" + boundary}
+    with build_opener(SafeRedirect()).open(
+            Request(url, data=body, headers=headers, method="PATCH"), timeout=60) as response:
+        return response.read()
+
+
 def verify_payload(data, source):
     expected = {p.relative_to(source).as_posix(): p.read_bytes()
                 for p in source.rglob("*") if p.is_file()}
@@ -79,9 +100,12 @@ def verify_payload(data, source):
 
 
 def resume(source=Path("firefox"), destination=Path("dist/firefox-signed.xpi"),
-           fetch=request, sleep=time.sleep, clock=time.monotonic, *, channel="unlisted"):
+           fetch=request, sleep=time.sleep, clock=time.monotonic, *, channel="unlisted",
+           source_archive=None, upload_source=attach_source):
     if channel not in {"listed", "unlisted"}:
         raise ValueError("Invalid Mozilla distribution channel")
+    if source_archive is not None and channel != "listed":
+        raise ValueError("Source attachment recovery requires the listed channel")
     manifest = json.loads((source / "manifest.json").read_text())
     addon = manifest["browser_specific_settings"]["gecko"]["id"]
     # The API reads a version without a dot as an id; a "v" prefix makes it a lookup by number.
@@ -106,6 +130,17 @@ def resume(source=Path("firefox"), destination=Path("dist/firefox-signed.xpi"),
             raise ValueError("Cannot verify the existing Mozilla submission: no file URL")
         data = fetch(file["url"])
         verify_payload(data, source)
+        if source_archive is not None:
+            if "source" not in version:
+                raise ValueError("Cannot determine existing Mozilla source attachment")
+            if not version["source"]:
+                if version.get("is_source_editable") is not True:
+                    raise ValueError("Mozilla source attachment is missing and cannot be edited")
+                upload_source(url, source_archive)
+                version = json.loads(fetch(url))
+                if not version.get("source"):
+                    raise ValueError("Mozilla did not confirm the source attachment; retry recovery")
+                continue
         if file.get("status") == "public":
             destination.parent.mkdir(parents=True, exist_ok=True)
             destination.write_bytes(data)
@@ -119,8 +154,9 @@ def resume(source=Path("firefox"), destination=Path("dist/firefox-signed.xpi"),
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--channel", choices=("listed", "unlisted"), default="unlisted")
+    parser.add_argument("--source-archive", type=Path, help="Verified archive for new listed version recovery")
     args = parser.parse_args()
     try:
-        raise SystemExit(0 if resume(channel=args.channel) else 3)
+        raise SystemExit(0 if resume(channel=args.channel, source_archive=args.source_archive) else 3)
     except Exception as error:
         raise SystemExit(f"Signing resume failed: {error}") from None

@@ -6,6 +6,8 @@ Termux has the GNU `touch`, `tar` and `bash` the scripts want, so no extra setup
 
 ## 1. Install the tools
 
+To track packages installed specifically for this project, install only Git first if needed to clone, then use the optional [tracked dependency installation and cleanup](../BUILDING.md#tracked-dependency-installation-and-cleanup) mode instead of the manual package-install command below. Packages installed before the tracked build are preserved.
+
 Use the Termux build from F-Droid or GitHub, and run:
 
 ```sh
@@ -30,6 +32,8 @@ bash scripts/build.sh
 node --test
 ```
 
+For the frozen 0.1.2.1 testing snapshot, start with a clean checkout of the repository (clone it first if needed). Run `git fetch https://github.com/Sumon-Kayal/double-tap-to-refresh.git refs/heads/updateh` and `git switch --detach FETCH_HEAD` before building. This selects the fetched upstream commit, even in a fork or when a local branch is ahead. Use the snapshot for verification, not new development. See the [branching workflow](../CONTRIBUTING.md#branching-workflow) for the freeze policy and ask the maintainer which branch to use for further development.
+
 To build both diagnostic variants locally (Python 3 required), use `bash scripts/build.sh --debug`. To build both normal and debug variants together, use `bash scripts/build.sh --with-debug`. For one browser, for example `bash scripts/build.sh firefox --debug`. The debug packages go to `dist/debug/`; see [all local build options](../BUILDING.md#local-build-options).
 
 The build creates `chromium/`, `firefox/` and `dist/`; the build guide explains what is in them. `node --test` takes no folder
@@ -46,22 +50,26 @@ For contributions, follow the fork-based setup in [CONTRIBUTING.md](../CONTRIBUT
 Termux files are private to Termux, so copy the packages to your Downloads folder. Run `termux-setup-storage` once and allow
 the permission, then:
 
+For version 0.1.2.1, run only the command for each normal browser package you just built:
+
 ```sh
-cp dist/*.xpi dist/*.zip ~/storage/downloads/
+cp dist/double-tap-to-refresh-chromium-0.1.2.1-testing.zip ~/storage/downloads/
+cp dist/double-tap-to-refresh-firefox-0.1.2.1.xpi ~/storage/downloads/
 ```
 
-For a debug-only build, copy the selected debug packages instead (the folder keeps them separate from normal downloads):
+For a debug-only or combined build, create a separate download folder and run only the copy command for each debug variant you just built:
 
 ```sh
 mkdir -p ~/storage/downloads/dtr-debug
-find dist/debug -maxdepth 1 -type f \( -name '*.xpi' -o -name '*.zip' \) -exec cp {} ~/storage/downloads/dtr-debug/ \;
+cp dist/debug/double-tap-to-refresh-chromium-debug.zip ~/storage/downloads/dtr-debug/
+cp dist/debug/double-tap-to-refresh-firefox-debug.xpi ~/storage/downloads/dtr-debug/
 ```
 
-Only copy the packages you just built; earlier files may still be present.
+Use the filenames printed by your successful build if the version changes. Do not copy a package for an unselected browser or mode: previous files may still be present.
 
 For Chromium, extract the ZIP and load the resulting directory using the browser’s extension manager. For Firefox forks that permit unsigned local installation, select the XPI using their extension manager. How to install it, and which browsers can, is in
 the [installation guide](../INSTALL.md#install); in short, official release and Beta Firefox only run signed add-ons, and the `.xpi`
-that `build.sh` makes is not signed. The maintainer's [Release workflow](../RELEASES.md#unified-release-workflow) publishes six unsigned/source assets. The signed XPI is obtained from Mozilla and uploaded separately; independent verification remains separate. For normal Firefox use, install from the [public AMO listing](https://addons.mozilla.org/en-US/firefox/addon/double-tap-to-refresh/) or install the [uploaded signed XPI](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/download/0.1.2-beta/double_tap_to_refresh-0.1.2.xpi) unchanged from the [0.1.2-beta GitHub release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.2-beta). Local unsigned testing does not require AMO submission.
+that `build.sh` makes is not signed. The maintainer's [Release workflow](../RELEASES.md#unified-release-workflow) publishes six unsigned/source assets. The signed XPI is obtained from Mozilla and uploaded separately; independent verification remains separate. For normal Firefox use, install from the [public AMO listing](https://addons.mozilla.org/en-US/firefox/addon/double-tap-to-refresh/) or install the [uploaded signed XPI](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/download/0.1.2-beta/double_tap_to_refresh-0.1.2.xpi) unchanged from the [0.1.2-beta GitHub release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.2-beta). Local unsigned testing does not require AMO submission. For compatible future releases, the separate [Push Mozilla AMO workflow](../RELEASES.md#firefox-signing) handles submission and recovery after explicit maintainer approval.
 
 ## Optional: redraw the icons
 

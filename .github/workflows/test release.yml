@@ -53,10 +53,29 @@ jobs:
           LC_ALL=C tar --sort=name --mtime="@$epoch" --owner=0 --group=0 --numeric-owner \
             -C "$stage/source" -cf - . | gzip -n -9 > "$source"
 
+          # Keep local build filenames unchanged; name the exported packages explicitly.
+          export_dir="$stage/bundle"
+          mkdir -p "$export_dir/debug"
+          chromium_name="$(basename "$chromium" .zip)-unsigned.zip"
+          firefox_name="$(basename "$firefox" .xpi)-unsigned.xpi"
+          chrome_debug="debug/double-tap-to-refresh-chromium-debug-unsigned.zip"
+          firefox_debug="debug/double-tap-to-refresh-firefox-debug-unsigned.xpi"
+          cp "$chromium" "$export_dir/$chromium_name"
+          cp "$firefox" "$export_dir/$firefox_name"
+          cp dist/debug/double-tap-to-refresh-chromium-debug.zip "$export_dir/$chrome_debug"
+          cp dist/debug/double-tap-to-refresh-firefox-debug.xpi "$export_dir/$firefox_debug"
+          cp "$source" "$export_dir/source.tar.gz"
+
+          # Hash exactly the five exported payloads using their final archive-relative paths.
+          members=("$chromium_name" "$firefox_name" "$chrome_debug" "$firefox_debug" source.tar.gz)
+          (
+            cd "$export_dir"
+            sha256sum -- "${members[@]}" > SHA256SUMS
+            sha256sum --check --strict SHA256SUMS
+          )
           bundle="dist/test-release-bundle.tar.gz"
           LC_ALL=C tar --sort=name --mtime="@$epoch" --owner=0 --group=0 --numeric-owner \
-            -C dist -cf - "$(basename "$chromium")" "$(basename "$firefox")" "$(basename "$source")" \
-              debug/double-tap-to-refresh-chromium-debug.zip debug/double-tap-to-refresh-firefox-debug.xpi \
+            -C "$export_dir" -cf - "${members[@]}" SHA256SUMS \
             | gzip -n -9 > "$bundle"
 
           echo "bundle=$bundle" >> "$GITHUB_OUTPUT"
@@ -66,7 +85,8 @@ jobs:
             echo 'Verified extension payloads, including the bundled full GPLv3 license, against committed source.'
             echo
             echo '```'
-            sha256sum "$chromium" "$firefox" "$source" dist/debug/*.zip dist/debug/*.xpi "$bundle"
+            cat "$export_dir/SHA256SUMS"
+            sha256sum "$bundle"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
