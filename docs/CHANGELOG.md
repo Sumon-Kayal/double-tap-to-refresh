@@ -8,6 +8,8 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+- **14 December 2026 (IST):** Reorganized the README around installation, features, compatibility and usage; retained detailed documentation in the existing docs directory. Recorded the maintainer-reported Mozilla approval notification for Firefox 0.1.2 (automated screening passed; tentative public approval, subject to later human review). No runtime, manifest or workflow changes.
+
 - **8 December 2026 (IST):** Simplified the manual Release workflow to build, lint, verify and upload six unsigned/source assets to an existing tagged release. Removed the listed/unlisted input, automated signing job and its handoff artifacts. The Mozilla-signed XPI is uploaded manually and preserved on workflow reruns; independent payload verification remains separate. Updated workflow regression checks and documentation; no production runtime, manifest or signing-helper changes. The subsequent Release #4 completed successfully with tests from the tagged snapshot; the later main-branch test changes were not exercised by that run.
 
 - **7 December 2026 (IST):** Removed the obsolete Slint experiment workflow after deleting its target branch. Registered manual AMO unlisted test and Push Mozilla AMO dispatch entry points; the default-branch placeholders fail closed, and the full implementations remain on development branches pending integration. Updated workflow inventory tests and docs. No production source, manifest or existing release workflow changes.
