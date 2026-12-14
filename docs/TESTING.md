@@ -4,6 +4,8 @@
 
 ## Testing status
 
+**Mozilla approval notification (reported by the maintainer on 14 December 2026, IST):** Firefox 0.1.2 passed automated screening and is tentatively approved for public distribution. Mozilla may conduct a human review later, request changes or remove the add-on. This notification is separate from independent signed-payload verification, which remains outstanding. Automated screening is not a substitute for browser or device regression tests.
+
 | Check | Latest recorded result |
 |---|---|
 | Firefox vibration removal (7 December 2026) | Six targeted mocked-DOM tests passed, including actual Firefox/Chromium manifest selection, zero Firefox vibration calls even with a mock API, hidden Firefox setting without a change handler, preserved preferences, Chromium vibration and missing-API behavior. Shared/options debug hooks matched and instrumented JavaScript parsed. Injected scripts total 45,396 bytes of the 46,000-byte budget. Full hosted and real-browser verification pending. |

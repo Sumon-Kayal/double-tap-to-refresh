@@ -61,6 +61,8 @@ Release creates one source archive and copies it to both filenames. It hands ove
 
 ### Release checklist (0.1.2-beta)
 
+**Mozilla approval notification (reported by the maintainer on 14 December 2026, IST):** Firefox 0.1.2 passed automated screening and is tentatively approved for public distribution. Mozilla may conduct a human review later, request changes or remove the add-on. This notification is separate from independent signed-payload verification, which remains outstanding.
+
 **Current status (8 December 2026, IST):** My [public Mozilla Add-ons (AMO) listing](https://addons.mozilla.org/en-US/firefox/addon/double-tap-to-refresh/) is available for Firefox. The [0.1.2-beta GitHub release](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/tag/0.1.2-beta) is published (GitHub currently marks it as a regular release, not a pre-release). The tag points to `ebe06be` and the manually uploaded [`double_tap_to_refresh-0.1.2.xpi`](https://github.com/Sumon-Kayal/double-tap-to-refresh/releases/download/0.1.2-beta/double_tap_to_refresh-0.1.2.xpi) is present. All six automated assets were subsequently published by [Release #4](https://github.com/Sumon-Kayal/double-tap-to-refresh/actions/runs/47999332843), and all seven assets are confirmed present. Independent signed-payload verification remains outstanding. Do not submit the same numeric version to the unlisted channel.
 
 1. In the exact tagged 0.1.2-beta checkout, confirm both manifests use `0.1.2` and Chromium's `version_name` is `0.1.2-beta`. Review [the tagged AMO metadata](https://github.com/Sumon-Kayal/double-tap-to-refresh/blob/0.1.2-beta/amo-metadata.json), including the release notes and reviewer instructions.

@@ -8,6 +8,8 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+- **14 December 2026 (IST):** Reorganized the README around installation, features, compatibility and usage, using the existing documentation directory. Rebased the documentation work onto the 0.1.2.1 testing snapshot and recorded the maintainer-reported Mozilla automated approval notification for published Firefox 0.1.2 (tentative; subject to subsequent human review). No runtime, manifest or workflow changes.
+
 - **14 December 2026 (IST):** Tightened the workflow regression assertion to require each Mozilla credential to map to the corresponding environment secret exactly once. Recorded the maintainer's reported `amo-signing` setup and explicitly accepted unrestricted-branch residual risk. No runtime, workflow, manifest or release changes.
 
 - **14 December 2026 (IST):** Addressed PR #15 review findings: script-aware locale fallback, protected-environment signing requirements, recovery of missing listed source attachments, upstream detached checkout and new-format test-bundle instructions. The existing publication record and six-asset Release step were already corrected. Environment configuration, full regression and live AMO verification remain separate; no release or submission performed.
