@@ -108,7 +108,7 @@ Yes. I came up with the idea, started working on it before 19 November 2026, and
 
 ### 24. Is the testing branch the same as the published release?
 
-No. The public Firefox 0.1.2 and its seven-asset GitHub release were published on 8 December 2026. The newer 0.1.2.1-testing development snapshot is intended for verification before a future release. The published tag remains fixed; development changes do not change the already released package. I keep the main branch frozen unless I explicitly authorize changes. See the [release guide](RELEASES.md) and [testing record](TESTING.md).
+No. The public Firefox 0.1.2 and its seven-asset GitHub release were published on 8 December 2026. The newer 0.1.2.1-testing development snapshot is intended for verification before a future release. The published tag remains fixed; development changes do not change the already released package. The testing source is now integrated into `main`; the former integration branch has been deleted. Further development follows the maintainer-authorized branching workflow. See the [release guide](RELEASES.md) and [testing record](TESTING.md).
 
 ### 25. How can I report a bug, suggest a feature or contribute?
 

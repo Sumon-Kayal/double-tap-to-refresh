@@ -38,7 +38,7 @@ bash scripts/build.sh
 node --test
 ```
 
-For the frozen 0.1.2.1 testing snapshot, start with a clean checkout of the repository (clone it first if needed). Run `git fetch https://github.com/Sumon-Kayal/double-tap-to-refresh.git refs/heads/updateh` and `git switch --detach FETCH_HEAD` before building. This selects the fetched upstream commit, even in a fork or when a local branch is ahead. Use the snapshot for verification, not new development. See the [branching workflow](../CONTRIBUTING.md#branching-workflow) for the freeze policy and ask the maintainer which branch to use for further development.
+The 0.1.2.1 testing source is now integrated into `main`; the former `updateh` branch no longer exists. To reproduce the exact 14 December integration baseline, use a clean upstream clone and run `git fetch origin main` followed by `git switch --detach 26eaab396e4d4f5bb32e7e7fce5972041cc9c4ba` (in a fork, fetch upstream `main` instead). For current development, use the explicitly authorized branch. See [branching workflow](../CONTRIBUTING.md#branching-workflow).
 
 To build both diagnostic variants locally (Python 3 required), use `bash scripts/build.sh --debug`. To build both normal and debug variants together, use `bash scripts/build.sh --with-debug`. For one browser, for example `bash scripts/build.sh firefox --debug`. The debug packages go to `dist/debug/`; see [all local build options](../BUILDING.md#local-build-options).
 

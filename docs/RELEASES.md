@@ -4,7 +4,7 @@
 
 ## Releases and automation
 
-I use four manual workflows in `.github/workflows/`. Open **Actions → workflow → Run workflow**, select the trusted branch, and provide inputs where required. All four full implementations are on the 0.1.2.1 testing branch. Main uses the six-asset Release workflow and two fail-closed signing registration placeholders. The public 0.1.2 is already published. The testing branch still needs fresh final verification; no new signing submission is implied. Each full workflow runs tests using Node.js 22; Release and the signing workflows install pinned web-ext for linting.
+I use four manual workflows in `.github/workflows/`. Open **Actions → workflow → Run workflow**, select a trusted branch, and provide inputs where required. All four complete implementations are integrated into `main` with the 0.1.2.1 testing source; the earlier signing registration placeholders are no longer current. The public 0.1.2 remains published from its fixed tag. The integrated source still needs fresh final verification; no new signing submission is implied. Each full workflow runs tests using Node.js 22; Release and the signing workflows install pinned web-ext for linting.
 
 | Workflow | Purpose |
 |---|---|
@@ -34,7 +34,7 @@ Each payload has its own SHA-256 entry, generated from its final exported bytes 
 
 For signed testing without creating a GitHub Release, open **AMO unlisted test**, select a trusted branch under *Use workflow from*, and run it without inputs, just like Test release. I use a separate Gecko ID (`double-tap-to-refresh-amo-test@sumon-kayal`) and use the first three components of the Firefox version followed by the workflow run number as the fourth component (for example, `0.1.2.1` with run 42 produces `0.1.2.42`). This supports both three- and four-part source versions without generating an invalid fifth component. Native extension names receive an `[AMO Test]` suffix. Only the temporary derived source is changed; the production and debug IDs, version, runtime, and public listing are untouched. The derived normal Firefox package is linted, submitted only to the unlisted channel, and checked against that derived source. The workflow uses the existing Mozilla credentials used by Push Mozilla AMO. A separate signing job checks out the exact workflow commit, independently derives the isolated source, and verifies the downloaded unsigned directory before signing. The intermediate `AMO-Unlisted-Unsigned-Dir` artifact is retained for one day. This is a real unlisted submission, not a simulated signing operation.
 
-Download `amo-unlisted-test.xpi` from the successful run's Artifacts section within 3 days. Disable the production and debug variants before testing to avoid overlapping balls. If approval is pending, re-run the **same** workflow run to recover the same test version; a new run allocates a new version. No tags, GitHub Release assets or public listing are created. GitHub requires a manually dispatched workflow to exist on the default branch before it can be launched in the Actions UI. If the default branch still contains only registration placeholders for AMO unlisted test and Push Mozilla AMO, choose a trusted, reviewed branch under *Use workflow from*; the placeholders deliberately fail closed without building or using signing credentials. The default branch Release workflow also publishes six unsigned/source assets without signing.
+Download `amo-unlisted-test.xpi` from the successful run's Artifacts section within 3 days. Disable the production and debug variants before testing to avoid overlapping balls. If approval is pending, re-run the **same** workflow run to recover the same test version; a new run allocates a new version. No tags, GitHub Release assets or public listing are created. GitHub requires a manually dispatched workflow to exist on the default branch before it can be launched in the Actions UI. The default branch now contains both complete signing workflows. Choose a trusted, reviewed branch under *Use workflow from*. Release publishes six unsigned/source assets without signing.
 
 ### Debug variants for browser testing
 
@@ -84,7 +84,7 @@ The recovery helper compares the existing submission's version, distribution cha
 
 ### AMO product-page images
 
-The workflow supplies the text metadata and source archive; it does not upload the AMO product-page icon or screenshots. The manifest already bundles browser icons, including [`src/icons/icon128.png`](../src/icons/icon128.png). When Developer Hub exposes the product-page image controls, use the existing icon and fresh, unedited captures of the submitted version. The [documentation gallery](../Screenshots/README.md) contains five original Firefox Nightly Android captures of version 0.1.2 dated 6 December 2026, ordered by capture timestamp and starting with the floating refresh button on Wikipedia. They show the visible interface, not a complete regression test or proof of a live listing. The planned public listing slug is `double-tap-to-refresh` (subject to availability); the existing Gecko ID is unchanged. Review the listing text in `amo-metadata.json` before future submissions so automatic metadata does not undo intentional product-page edits.
+The workflow supplies the text metadata and source archive; it does not upload the AMO product-page icon or screenshots. The manifest already bundles browser icons, including [`src/icons/icon128.png`](../src/icons/icon128.png). When Developer Hub exposes the product-page image controls, use the existing icon and fresh, unedited captures of the submitted version. The [documentation gallery](../Screenshots/README.md) contains five original Firefox Nightly Android captures of version 0.1.2 dated 6 December 2026, ordered by capture timestamp and starting with the floating refresh button on Wikipedia. They show the visible interface, not a complete regression test or proof of a live listing. The public listing slug is `double-tap-to-refresh`; the existing Gecko ID is unchanged. Review the listing text in `amo-metadata.json` before future submissions so automatic metadata does not undo intentional product-page edits.
 
 ### Package integrity and reproducibility
 
@@ -104,12 +104,12 @@ file or an environment file (the list is `secret_like_files` in `scripts/lib.sh`
 The optional local `make-archive.sh` remains available for packaging one browser with its source. It produces `chromium-<branch>-<mode>-<version>.tar.gz` or `firefox-<branch>-<mode>-<version>.tar.gz`, containing `extension/` and `source/` (with `source/.source-date-epoch`). This format is distinct from the workflows' outputs. The package inside `extension/` is named `chromium.zip`, `firefox-unsigned.xpi` or `firefox-signed.xpi` based on verified payload and signature-file presence, not the input filename. Incomplete signature sets are rejected; this is not cryptographic signature verification. The branch is sanitized and truncated to 80 characters. To make a local archive, commit your changes (`make-archive.sh` refuses to run with uncommitted changes, so the
 package payload is checked against the committed source), then run:
 
-The command syntax is `bash scripts/make-archive.sh <chromium|firefox> <development|release> <branch> <package>`. For example, from a clean `updateh` checkout, run:
+The command syntax is `bash scripts/make-archive.sh <chromium|firefox> <development|release> <branch> <package>`. For example, from a clean `main` checkout, run:
 
 ```sh
 bash scripts/build.sh
-bash scripts/make-archive.sh chromium development updateh dist/double-tap-to-refresh-chromium-0.1.2.1-testing.zip
-bash scripts/make-archive.sh firefox development updateh dist/double-tap-to-refresh-firefox-0.1.2.1.xpi
+bash scripts/make-archive.sh chromium development main dist/double-tap-to-refresh-chromium-0.1.2.1-testing.zip
+bash scripts/make-archive.sh firefox development main dist/double-tap-to-refresh-firefox-0.1.2.1.xpi
 ```
 
 For a different revision, use its branch label and the actual filenames printed by the build. The branch argument labels the archive; it does not check out a branch. To archive a Mozilla-signed package, supply its actual XPI and matching committed source/build epoch instead.
