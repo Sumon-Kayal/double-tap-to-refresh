@@ -59,7 +59,7 @@ bash scripts/build.sh
 node --test
 ```
 
-For the frozen 0.1.2.1 testing snapshot, use `git clone --branch updateh https://github.com/Sumon-Kayal/double-tap-to-refresh.git` in a directory without an existing checkout. In an existing clean checkout, use `git fetch origin`, `git switch updateh` and `git pull --ff-only` before building. Use `updateh` for final verification builds, not new development; do not commit or merge to it without explicit maintainer approval. The separate `main` branch remains frozen with the published Firefox 0.1.2 runtime and release records. Ask the maintainer which branch to use for subsequent development.
+For the frozen 0.1.2.1 testing snapshot, start with a clean checkout of the repository (clone it first if needed). Run `git fetch https://github.com/Sumon-Kayal/double-tap-to-refresh.git refs/heads/updateh` and `git switch --detach FETCH_HEAD` before building. This selects the fetched upstream commit, even in a fork or when a local branch is ahead. Use the snapshot for verification, not new development. See the [branching workflow](../CONTRIBUTING.md#branching-workflow) for the freeze policy and ask the maintainer which branch to use for further development.
 
 To build both diagnostic variants locally (Python 3 required), use `bash scripts/build.sh --debug`. To build both normal and debug variants together, use `bash scripts/build.sh --with-debug`. For one browser, for example `bash scripts/build.sh firefox --debug`. The debug packages go to `dist/debug/`; see [all local build options](../BUILDING.md#local-build-options).
 

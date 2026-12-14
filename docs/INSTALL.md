@@ -64,7 +64,7 @@ The published [0.1.2-beta release](https://github.com/Sumon-Kayal/double-tap-to-
 **Download a test build without a computer**
 
 1. Sign in to GitHub and open the [Test release workflow][Test build-url].
-2. Select a completed successful run for your chosen branch, or, if you have repository permissions, choose **Run workflow**, select the branch under *Use workflow from*, and launch it manually.
+2. Select a completed successful run for your chosen branch using the new checksum bundle format (with `SHA256SUMS` and `-unsigned` package filenames), or, if you have repository permissions, choose **Run workflow**, select a branch containing that workflow revision under *Use workflow from*, and launch it manually. Older runs may have the same bundle name but lack the checksum manifest and use different package filenames; do not apply the following verification instructions to those older bundles.
 3. Open its **Artifacts** section and download `test-release-bundle.tar.gz` before it expires.
 4. Extract the bundle. From the extracted directory, run `sha256sum -c SHA256SUMS` to verify all five payloads, or compare the individual SHA-256 digests using a checksum utility. Select the normal `-unsigned.zip` or `-unsigned.xpi` package for your browser. For diagnostics, choose the corresponding `-debug-unsigned.zip` or `-debug-unsigned.xpi` file in `debug/`. The shared `source.tar.gz` remains at the archive root for reproducible normal and debug builds.
 

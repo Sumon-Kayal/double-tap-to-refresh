@@ -54,6 +54,18 @@ test('Punjabi automatic locale selection respects the requested script', () => {
   }
 });
 
+test('script-specific aliases do not substitute another writing system', () => {
+  for (const tag of ['ks-Deva', 'KS_deva_IN', 'mni-Mtei', 'sd-Deva-IN', 'sat-Olck-IN']) {
+    const { DTRLocale: locale, DTRMessages: messages } = load(tag);
+    assert.equal(locale.language, 'en', tag);
+    assert.equal(locale.direction, 'ltr', tag);
+    assert.equal(locale.label('refreshPage', ''), messages.en.refreshPage, tag);
+  }
+  for (const tag of ['ks-Arab', 'mni-Beng-IN', 'sd-Arab-PK', 'sat-Latn-IN']) {
+    assert.notEqual(load(tag).DTRLocale.language, 'en', tag);
+  }
+});
+
 test('every catalog has all messages and preserves placeholders', () => {
   const { DTRMessages: messages, DTRLocale: locale } = load('sat-IN');
   const baseline = Object.keys(messages.en).sort();

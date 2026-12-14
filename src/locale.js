@@ -170,6 +170,8 @@
     // Punjabi has only a Gurmukhi catalog; do not substitute it for Shahmukhi.
     if (parts[0] === 'pa' && (/^[a-z]{4}$/.test(parts[1] || '') ? parts[1] !== 'guru' : parts[1] === 'pk')) return 'en';
     const alias = Object.hasOwn(aliases, parts[0]) ? aliases[parts[0]] : '';
+    const script = /^[a-z]{4}$/.test(parts[1] || '') ? parts[1] : '';
+    if (script && alias.includes('-') && alias.split('-')[1].toLowerCase() !== script) return 'en';
     return available.get(tag) || available.get(parts.slice(0, 2).join('-')) ||
       available.get(alias.toLowerCase()) || available.get(parts[0]) || 'en';
   }

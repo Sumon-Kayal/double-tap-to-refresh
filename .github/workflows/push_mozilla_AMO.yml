@@ -36,6 +36,7 @@ jobs:
       tag: ${{ steps.source.outputs.tag }}
       sha: ${{ steps.revision.outputs.sha }}
       legacy_recovery: ${{ steps.revision.outputs.legacy_recovery }}
+      source_sha256: ${{ steps.package.outputs.source_sha256 }}
     steps:
       - name: Validate the selected tag
         id: source
@@ -85,7 +86,8 @@ jobs:
           if ! git diff --quiet --no-ext-diff --no-textconv "$expected" "$GITHUB_SHA" -- \
             scripts/resume-firefox-signing.py scripts/package_integrity.py scripts/verify-package.py; then
             if [ "$TAG" = 0.1.2-beta ] && [ "$FIREFOX_CHANNEL" = listed ] \
-              && git diff --quiet --no-ext-diff --no-textconv "$expected" "$GITHUB_SHA" -- scripts/resume-firefox-signing.py scripts/package_integrity.py \
+              && git diff --quiet --no-ext-diff --no-textconv "$expected" "$GITHUB_SHA" -- scripts/package_integrity.py \
+              && [ "$(git rev-parse "$expected:scripts/resume-firefox-signing.py")" = 2f9cf6fc59807ef9b624464bfba23f01aaf77d5e ] \
               && [ "$(git rev-parse "$expected:scripts/verify-package.py")" = 373c818e06bbe8c99dc5590862c1b73d3c9200d6 ] \
               && [ "$(git rev-parse "$expected:manifests/firefox.json")" = 0fe5ac72a4fc971873be822621f95a74518a53f0 ]; then
               legacy_recovery=true
@@ -111,6 +113,7 @@ jobs:
         run: npm install --global --ignore-scripts --no-audit --no-fund web-ext@10.9.0
 
       - name: Build and verify Firefox and its tagged source
+        id: package
         run: |
           set -euo pipefail
           . scripts/lib.sh
@@ -124,6 +127,7 @@ jobs:
           chmod -R u=rwX,go=rX "$stage/source"
           LC_ALL=C tar --sort=name --mtime="@$epoch" --owner=0 --group=0 --numeric-owner \
             -C "$stage/source" -cf - . | gzip -n -9 > dist/firefox-source.tar.gz
+          echo "source_sha256=$(sha256sum dist/firefox-source.tar.gz | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
           echo 'Verified extension payloads, including the bundled full GPLv3 license, against committed source.' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Lint Firefox
@@ -149,6 +153,7 @@ jobs:
   sign:
     name: Sign and verify Firefox
     needs: build
+    environment: amo-signing
     runs-on: ubuntu-latest
     timeout-minutes: 25
     permissions:
@@ -200,16 +205,23 @@ jobs:
         env:
           FIREFOX_CHANNEL: ${{ inputs.firefox_channel }}
           LEGACY_RECOVERY: ${{ needs.build.outputs.legacy_recovery }}
-          WEB_EXT_API_KEY: ${{ secrets.WEB_EXT_API_KEY }}
-          WEB_EXT_API_SECRET: ${{ secrets.WEB_EXT_API_SECRET }}
+          SOURCE_SHA256: ${{ needs.build.outputs.source_sha256 }}
+          WEB_EXT_API_KEY: ${{ secrets.AMO_SIGNING_API_KEY }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_SIGNING_API_SECRET }}
         run: |
           set -euo pipefail
           if [ -z "$WEB_EXT_API_KEY" ] || [ -z "$WEB_EXT_API_SECRET" ]; then
-            echo "::error::Add the repository secrets WEB_EXT_API_KEY and WEB_EXT_API_SECRET first."
+            echo "::error::Configure the protected amo-signing environment and its AMO_SIGNING_API_KEY and AMO_SIGNING_API_SECRET secrets first."
             exit 1
           fi
           mkdir -p dist
-          if python3 scripts/resume-firefox-signing.py --channel "$FIREFOX_CHANNEL"; then
+          recovery_args=()
+          if [ "$FIREFOX_CHANNEL" = listed ] && [ "$LEGACY_RECOVERY" != true ]; then
+            [[ "$SOURCE_SHA256" =~ ^[0-9a-f]{64}$ ]]
+            printf '%s  %s\n' "$SOURCE_SHA256" dist/firefox-source.tar.gz | sha256sum -c -
+            recovery_args=(--source-archive dist/firefox-source.tar.gz)
+          fi
+          if python3 scripts/resume-firefox-signing.py --channel "$FIREFOX_CHANNEL" "${recovery_args[@]}"; then
             echo "Reused the matching Mozilla submission."
           else
             status=$?
@@ -230,7 +242,7 @@ jobs:
             # Submit once; the recovery script handles approval and the signed download for either channel.
             web-ext sign --source-dir "$submit_dir" --artifacts-dir web-ext-artifacts \
               --channel "$FIREFOX_CHANNEL" --approval-timeout 0 --no-config-discovery "${metadata_args[@]}"
-            if python3 scripts/resume-firefox-signing.py --channel "$FIREFOX_CHANNEL"; then
+            if python3 scripts/resume-firefox-signing.py --channel "$FIREFOX_CHANNEL" "${recovery_args[@]}"; then
               echo "Retrieved the approved Mozilla submission."
             else
               status=$?

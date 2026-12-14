@@ -88,7 +88,7 @@ test('Mozilla credentials exist only in the Firefox signing step', () => {
     }
     assert.equal(secrets.length, 2);
     for (const line of secrets) {
-      assert.match(line, /^\s+WEB_EXT_API_(KEY|SECRET): \$\{\{ secrets\.WEB_EXT_API_(KEY|SECRET) \}\}$/);
+      assert.match(line, /^\s+WEB_EXT_API_(KEY|SECRET): \$\{\{ secrets\.AMO_SIGNING_API_(KEY|SECRET) \}\}$/);
     }
     const sign = text(name).split(/^ {6}- name: /m).find((step) => step.startsWith('Sign with Mozilla'));
     assert.ok(sign, 'the signing step exists');
@@ -111,6 +111,9 @@ test('Mozilla credentials exist only in the Firefox signing step', () => {
     }
     assert.match(sign, /if \[ "\$FIREFOX_CHANNEL" = listed \]; then/);
     assert.match(sign, /--amo-metadata amo-metadata\.json --upload-source-code dist\/firefox-source\.tar\.gz/);
+    assert.match(sign, /recovery_args=\(--source-archive dist\/firefox-source\.tar\.gz\)/);
+    assert.match(sign, /sha256sum -c -/);
+    assert.equal((sign.match(/"\$\{recovery_args\[@\]\}"/g) || []).length, 2);
     assert.match(text(name), /default: listed/);
     assert.match(text(name), /concurrency:\n  group: double-tap-to-refresh-amo\n  cancel-in-progress: false/);
   }
@@ -181,7 +184,8 @@ test('AMO rejects incompatible helpers except the exact frozen listed recovery v
   commit('0.1.2-beta');
   // Substitute synthetic fixture blob IDs in the extracted guard only.
   script = script.replace('373c818e06bbe8c99dc5590862c1b73d3c9200d6', git('rev-parse', 'HEAD:scripts/verify-package.py'))
-    .replace('0fe5ac72a4fc971873be822621f95a74518a53f0', git('rev-parse', 'HEAD:manifests/firefox.json'));
+    .replace('0fe5ac72a4fc971873be822621f95a74518a53f0', git('rev-parse', 'HEAD:manifests/firefox.json'))
+    .replace('2f9cf6fc59807ef9b624464bfba23f01aaf77d5e', git('rev-parse', 'HEAD:scripts/resume-firefox-signing.py'));
   fs.writeFileSync(verifier, 'current verifier with archive-name');
   commit('compatible');
   fs.writeFileSync(path.join(root, 'README.md'), 'unrelated change');
@@ -397,15 +401,16 @@ test('AMO rejects drafts before building and before publication', () => {
   }
 });
 
-test('Mozilla credentials are confined to separate signing jobs using the established secret names', () => {
+test('Mozilla credentials are confined to separate protected-environment signing jobs', () => {
   for (const name of [AMO, UNLISTED]) {
     const [build, sign] = text(name).split(/^  sign:$/m);
     assert.ok(sign);
     assert.doesNotMatch(build, /secrets\./);
     assert.match(sign, /needs: build/);
-    assert.match(sign, /secrets\.WEB_EXT_API_KEY/);
-    assert.match(sign, /secrets\.WEB_EXT_API_SECRET/);
-    assert.doesNotMatch(sign, /AMO_SIGNING_API_/);
+    assert.match(sign, /environment: amo-signing/);
+    assert.match(sign, /secrets\.AMO_SIGNING_API_KEY/);
+    assert.match(sign, /secrets\.AMO_SIGNING_API_SECRET/);
+    assert.doesNotMatch(sign, /secrets\.WEB_EXT_API_/);
     assert.ok(sign.indexOf('Download the built extension directory') < sign.indexOf('Sign with Mozilla'));
     assert.ok(sign.indexOf('python3 scripts/verify-package.py firefox . firefox --unsigned') < sign.indexOf('Sign with Mozilla'));
   }
