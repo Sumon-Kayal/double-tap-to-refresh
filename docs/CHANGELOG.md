@@ -8,6 +8,8 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+- **14 December 2026 (IST):** Documented published 0.1.2 and development 0.1.2.1 defaults side by side, verified against both revisions' shared settings, options logic and manifests. Clarified vibration capability, language selection, saved settings and reset behavior. Documentation only; no code, version or published release changes.
+
 - **14 December 2026 (IST):** Synchronized AMO reviewer links with the integrated default branch, added a regression check for persistent reviewer guide URLs, and aligned contribution guidance with explicitly authorized documentation-only work. No runtime, version, permissions, signing configuration, tag or published release changes.
 
 - **14 December 2026 (IST):** Reorganized the project README and synchronized current-source documentation after PRs #15 and #17 integrated 0.1.2.1 testing into `main`. Replaced obsolete `updateh` checkout instructions, corrected signing environment and workflow descriptions, documented explicit-script locale fallback and refreshed source-size claims. Preserved the historical 0.1.2 release and test records. No code, manifest, workflow, tag or release changes; full current-source regression remains outstanding.

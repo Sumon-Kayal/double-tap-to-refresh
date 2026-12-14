@@ -56,7 +56,7 @@ On a touchscreen, press and hold the ball for about 0.4 seconds, then drag it an
 
 ### 12. Can I change its size, appearance and timing?
 
-Yes. Open the extension settings to adjust size, transparency, appearance, double-tap timing and edge docking. The 0.1.2.1 testing build defaults to Light, 32 px, 85% background transparency and 350 ms double-tap timing. Existing saved settings are retained until changed or reset. See [settings](USAGE.md#settings) for the ranges and testing-version details.
+Yes. Open the extension settings to adjust size, transparency, appearance, double-tap timing and edge docking. Published 0.1.2 defaults to Dark, 44 px and 35% background transparency; the 0.1.2.1 testing build defaults to Light, 32 px and 85% background transparency. Both use 350 ms double-tap timing, docking off and an initial position at the right edge, 70% down. Vibration defaults to on where supported in 0.1.2; the newer build removes it from Firefox and keeps it for compatible Chromium devices. The newer language selector defaults to Follow browser; 0.1.2 uses English. Existing saved settings are retained until changed or reset. See [default settings by version](USAGE.md#default-settings-by-version) for the complete comparison.
 
 ### 13. What is edge docking?
 

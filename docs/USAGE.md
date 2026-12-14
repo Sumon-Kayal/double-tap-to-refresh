@@ -47,6 +47,28 @@ For a visual walkthrough of the floating refresh button on Wikipedia, the browse
 - *Reset position* returns the ball to its starting spot (right edge, 70 % down).
 - *Restore defaults* resets the six stored settings in the table to their fresh-install values without clearing the saved position or language. The stored vibration preference defaults to on for compatible Chromium use; its switch is absent in Firefox and off and disabled in Chromium when the API is unavailable. Existing saved settings remain in effect until you change or reset them.
 
+## Default settings by version
+
+The table compares the [published 0.1.2 source](https://github.com/Sumon-Kayal/double-tap-to-refresh/blob/0.1.2-beta/src/shared.js) with the current 0.1.2.1 source in [shared.js](../src/shared.js). The browser-specific controls are defined in [published options.js](https://github.com/Sumon-Kayal/double-tap-to-refresh/blob/0.1.2-beta/src/options.js) and [current options.js](../src/options.js).
+
+| Setting | Published 0.1.2 (0.1.2-beta) | Development 0.1.2.1 (0.1.2.1-testing) |
+|---|---|---|
+| Appearance | Dark | Light |
+| Ball size | 44 px | 32 px |
+| Background transparency | 35% | 85% |
+| Double-tap timing | 350 ms | 350 ms |
+| Edge docking | Off | Off |
+| Vibration — Chromium | On where supported | On where supported |
+| Vibration — Firefox | Stored preference on; control present but disabled if API unavailable | Control removed; no vibration, even on forks exposing the API |
+| Interface language | English; no language selector | Follow browser (English fallback); manual selection available |
+| Initial ball position | Right edge, 70% down | Right edge, 70% down |
+
+These are fresh-install defaults. Restore defaults resets the six stored appearance and behavior settings without moving the ball; in 0.1.2.1 it also preserves the separate language selection. Existing saved preferences are retained on update. Reset position is a separate action.
+
+In 0.1.2, the vibration switch reflects the saved preference, so its fresh-install state is checked even on browsers without the Vibration API, where it is disabled and no vibration occurs. In 0.1.2.1, Chromium without the API shows an unchecked, disabled switch while retaining the stored on preference. Firefox-target builds in 0.1.2.1 hide the switch and never invoke the API. Both versions store vibration as enabled by default; actual pulses in supported browsers depend on the device and browser.
+
+The published 0.1.2 offers Dark, Light and Glass; 0.1.2.1 offers Dark, Light and Liquid Glass. The size range (32–72 px), transparency slider range (0–85%) and double-tap timing range (200–600 ms) remain unchanged. Transparency percentages are slider values; rendering of the Glass theme changed in the development version.
+
 ## Language
 
 Open the extension settings and find **Language** directly below the live preview and its timing hint, before Appearance. **Follow browser** is the default and uses the browser UI language (or the browser language property if the WebExtensions API is unavailable). You can select any of the 39 locale entries by its native name, even if the browser itself does not offer that language. The selection is saved locally and updates the settings heading, tab title, preview and floating-button labels in open tabs. Select Follow browser to return to automatic language selection. Reopen settings and reload ordinary tabs after changing the browser's own language. Unsupported browser locales and missing messages fall back to English. Restore defaults resets the six ball settings, not the separate language preference.

@@ -223,6 +223,8 @@ Its central idea is simple:
 
 ## Appendix A — Defaults and limits
 
+This appendix describes the current 0.1.2.1 testing source only. Published 0.1.2 used Dark, 44 px and 35% background transparency. See [default settings by version](USAGE.md#default-settings-by-version) for the full historical and current comparison, including vibration and language.
+
 | Setting | Default | Range |
 |---|---|---|
 | Transparency | 85 % | 0–85 % |

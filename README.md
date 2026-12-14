@@ -69,6 +69,24 @@ The current source is **0.1.2.1-testing (Firefox 0.1.2.1)**, not the published 0
 
 The current per-page scripts total about 46 KB. See the [changelog](docs/CHANGELOG.md) and [testing results](docs/TESTING.md) for details and outstanding checks.
 
+### Default settings by version
+
+| Setting | Published 0.1.2 (0.1.2-beta) | Development 0.1.2.1 (0.1.2.1-testing) |
+|---|---|---|
+| Appearance | Dark | Light |
+| Ball size | 44 px | 32 px |
+| Background transparency | 35% | 85% |
+| Double-tap timing | 350 ms | 350 ms |
+| Edge docking | Off | Off |
+| Vibration — Chromium | On where supported | On where supported |
+| Vibration — Firefox | Stored preference on; control present but disabled if API unavailable | Control removed; no vibration, even on forks exposing the API |
+| Interface language | English; no language selector | Follow browser (English fallback); manual selection available |
+| Initial ball position | Right edge, 70% down | Right edge, 70% down |
+
+These are fresh-install defaults. Restore defaults resets the six stored appearance and behavior settings without moving the ball; in 0.1.2.1 it also preserves the separate language selection. Existing saved preferences are retained on update. Reset position is a separate action.
+
+See the [version-by-version settings reference](docs/USAGE.md#default-settings-by-version).
+
 ## Screenshots
 
 <p align="center">
