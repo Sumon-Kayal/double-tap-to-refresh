@@ -10,8 +10,9 @@ The extension uses the browser's `storage.local` API for:
 |---|---|
 | `settings` | Appearance, size, transparency, double-tap timing, vibration and edge docking preferences |
 | `position` | The saved location of the floating button |
+| `language` | Optional interface language preference; Follow browser by default |
 
-The extension does not transmit these values to me or an external service. It uses local extension messages to request reloads of the requesting tab. Settings are saved in local extension storage and synchronized through `storage.onChanged`.
+The browser's UI language is read locally to choose bundled translations; it is not transmitted or used for analytics. A manually chosen language (or Follow browser) is saved only in local extension storage. The extension does not transmit these values to me or an external service. It uses local extension messages to request reloads of the requesting tab. Settings are saved in local extension storage and synchronized through `storage.onChanged`.
 
 ## Browser permissions
 
@@ -27,7 +28,7 @@ The full GPLv3 license is bundled and can be read offline. Local **development b
 
 ## Managing local data
 
-Use **Restore defaults** to restore the six preferences without clearing the saved position. Use **Reset position** separately to clear the saved location and return the ball to its default spot. The browser manages extension storage, including what happens when you uninstall it. See [Settings](USAGE.md#settings) for the controls and defaults.
+Use **Restore defaults** to restore the six preferences without clearing the saved position or language preference. Select Follow browser in the Language menu to restore automatic language selection. Use **Reset position** separately to clear the saved location and return the ball to its default spot. The browser manages extension storage, including what happens when you uninstall it. See [Settings](USAGE.md#settings) for the controls and defaults.
 
 ## Optional debug builds
 

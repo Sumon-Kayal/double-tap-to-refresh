@@ -38,6 +38,8 @@ bash scripts/build.sh
 node --test
 ```
 
+For the frozen 0.1.2.1 testing snapshot, start with a clean checkout of the repository (clone it first if needed). Run `git fetch https://github.com/Sumon-Kayal/double-tap-to-refresh.git refs/heads/updateh` and `git switch --detach FETCH_HEAD` before building. This selects the fetched upstream commit, even in a fork or when a local branch is ahead. Use the snapshot for verification, not new development. See the [branching workflow](../CONTRIBUTING.md#branching-workflow) for the freeze policy and ask the maintainer which branch to use for further development.
+
 To build both diagnostic variants locally (Python 3 required), use `bash scripts/build.sh --debug`. To build both normal and debug variants together, use `bash scripts/build.sh --with-debug`. For one browser, for example `bash scripts/build.sh firefox --debug`. The debug packages go to `dist/debug/`; see [all local build options](../BUILDING.md#local-build-options).
 
 The build creates `chromium/`, `firefox/` and `dist/`; The build guide explains what is in them. `node --test` takes no folder

@@ -12,6 +12,21 @@ SIGNATURES = {"META-INF/manifest.mf", "META-INF/mozilla.sf", "META-INF/mozilla.r
               "META-INF/cose.manifest", "META-INF/cose.sig"}
 
 
+def archive_name(browser, package):
+    """Classify by signature-file presence, not cryptographic authenticity."""
+    if browser == "chromium":
+        return "chromium.zip"
+    with zipfile.ZipFile(package) as archive:
+        present = SIGNATURES.intersection(archive.namelist())
+    if not present:
+        return "firefox-unsigned.xpi"
+    required = {"META-INF/manifest.mf", "META-INF/mozilla.sf", "META-INF/mozilla.rsa"}
+    cose = {"META-INF/cose.manifest", "META-INF/cose.sig"}
+    if not required.issubset(present) or (present & cose and not cose.issubset(present)):
+        raise ValueError("incomplete Mozilla signature files")
+    return "firefox-signed.xpi"
+
+
 def verify(browser, source, package, *, unsigned=False):
     src = source / "src"
     if not src.is_dir():
@@ -62,9 +77,15 @@ if __name__ == "__main__":
     parser.add_argument("browser", choices=("chromium", "firefox"))
     parser.add_argument("source", type=Path)
     parser.add_argument("package", type=Path)
-    parser.add_argument("--unsigned", action="store_true", help="reject signature entries in ZIP/XPI payloads")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--unsigned", action="store_true", help="reject signature entries in ZIP/XPI payloads")
+    mode.add_argument("--archive-name", action="store_true", help="verify a package and print its local archive filename (not signature authentication)")
     args = parser.parse_args()
     try:
-        verify(args.browser, args.source, args.package, unsigned=args.unsigned)
+        name = archive_name(args.browser, args.package) if args.archive_name else None
+        verify(args.browser, args.source, args.package,
+               unsigned=args.unsigned or name in {"chromium.zip", "firefox-unsigned.xpi"})
+        if name:
+            print(name)
     except (OSError, ValueError, RuntimeError, zipfile.BadZipFile) as error:
         parser.exit(1, f"error: {error}\n")

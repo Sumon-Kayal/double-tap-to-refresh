@@ -2,6 +2,8 @@
 
 [Documentation index](README.md) · [Project home](../README.md)
 
+> This guide describes the 0.1.2.1 testing snapshot, including its changed defaults and language selector. For the published 0.1.2 settings, see the [tagged usage guide](https://github.com/Sumon-Kayal/double-tap-to-refresh/blob/0.1.2-beta/docs/USAGE.md). The public extension remains available from [Mozilla Add-ons](https://addons.mozilla.org/en-US/firefox/addon/double-tap-to-refresh/).
+
 ## Using it
 
 | You do | It does |
@@ -13,7 +15,7 @@
 
 Where the settings are:
 
-- **Firefox for Android:** browser menu → Extensions (or Add-ons) → Double Tap to Refresh. The action title is just the extension name; the settings page still opens, and the browser-provided gear icon is unchanged.
+- **Firefox for Android:** browser menu → Extensions (or Add-ons) → Double Tap to Refresh. In a supported browser language, look for the localized extension name. The action opens settings, and the browser-provided gear icon is unchanged.
 - **Firefox desktop:** the toolbar button, or Add-ons → Double Tap to Refresh → Preferences.
 - **Chromium:** the toolbar button, or `chrome://extensions` → Details → Extension options.
 
@@ -25,28 +27,40 @@ For a visual walkthrough of the floating refresh button on Wikipedia, the browse
 
 | Setting | Range | Default |
 |---|---|---|
-| Transparency (of the ball's background; the arrow stays solid) | 0–85 % | 35 % |
-| Size | 32–72 px | 44 px |
+| Transparency (background tint only; independent of docking and refresh feedback) | 0–85 % | 85 % |
+| Size | 32–72 px | 32 px |
 | Double-tap timing (time allowed between the first tap's release and the second tap's press) | 200–600 ms | 350 ms |
-| Look | Dark / Light / Glass | Dark |
-| Vibration | On / Off (when supported) | On |
+| Look | Dark / Light / Liquid Glass | Light |
+| Vibration (Chromium only) | On / Off where the Vibration API is available | On when supported; otherwise off and disabled; absent from Firefox settings |
 | Dock to the edge | On / Off | Off |
 
 **Behavior and preview**
 
-- Glass uses backdrop blur when supported, otherwise a plain tint.
-- Vibration uses short pulses (15 ms for a hold, 10 ms for refresh), subject to browser support and user activation.
-- Edge docking snaps to the nearer side, starts tucked on a new page, and tucks again after 2.5 seconds of idle time. Tucking also reduces opacity. Touch, mouse hover or focus wakes the ball.
+- Light is the default on fresh installs and after Restore defaults. Existing explicitly saved Dark or Liquid Glass selections stay selected until changed or reset.
+- Liquid Glass uses a neutral tint, subtle directional edge reflections and gentle backdrop blur where supported. The tint matches the 0–85% transparency slider; blur decreases from 6 px to 0.9 px. Without backdrop-filter, the tint and edge reflections remain. Existing Glass selections keep working; the theme name is shown consistently across languages.
+- Vibration is a Chromium-only feature, using short pulses (15 ms for a hold, 10 ms for refresh) on compatible devices, subject to user activation and platform settings. [Firefox 129 removed `navigator.vibrate()`](https://developer.mozilla.org/en-US/docs/Mozilla/Firefox/Releases/129). All Firefox-target packages, including forks, omit the vibration setting and never activate vibration. In Chromium without the API, the switch is unchecked and disabled with a localized explanation. The existing stored preference is retained for compatibility. There is no Firefox [manifest vibration permission](https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/manifest.json/permissions). Refreshing, dragging and visual feedback work independently of vibration.
+- Edge docking snaps to the nearer side, starts tucked on a new page, and tucks again after 2.5 seconds of idle time. Tucking reduces the whole button's opacity to 60%; reduced-motion refresh feedback briefly reduces it to 55%. The transparency slider does not change the arrow opacity. Touch, mouse hover or focus wakes the ball.
 - The preview reports successful double-tap timing and near misses. Dragging the preview saves the actual floating ball position used on webpages, not a separate preview-only position. Saved settings propagate to open pages; slider writes are debounced while dragging.
 
 **Reset controls**
 
 - *Reset position* returns the ball to its starting spot (right edge, 70 % down).
-- *Restore defaults* resets all six settings without clearing the saved position.
+- *Restore defaults* resets the six stored settings in the table to their fresh-install values without clearing the saved position or language. The stored vibration preference defaults to on for compatible Chromium use; its switch is absent in Firefox and off and disabled in Chromium when the API is unavailable. Existing saved settings remain in effect until you change or reset them.
+
+## Language
+
+Open the extension settings and find **Language** directly below the live preview and its timing hint, before Appearance. **Follow browser** is the default and uses the browser UI language (or the browser language property if the WebExtensions API is unavailable). You can select any of the 39 locale entries by its native name, even if the browser itself does not offer that language. The selection is saved locally and updates the settings heading, tab title, preview and floating-button labels in open tabs. Select Follow browser to return to automatic language selection. Reopen settings and reload ordinary tabs after changing the browser's own language. Unsupported browser locales and missing messages fall back to English. Restore defaults resets the six ball settings, not the separate language preference.
+
+| Coverage | Languages |
+|---|---|
+| Indian languages — complete draft catalogs | Assamese, Bengali, Bodo, Dogri, Gujarati, Hindi, Kannada, Kashmiri, Konkani, Maithili, Malayalam, Manipuri, Marathi, Nepali, Odia, Punjabi, Sanskrit, Santali, Sindhi, Tamil, Telugu, Urdu |
+| International | English, Arabic, Chinese (Simplified and Traditional), French, German, Indonesian, Italian, Japanese, Korean, Persian, Portuguese, Russian, Spanish, Thai, Turkish, Vietnamese |
+
+There are 38 languages represented by 39 locale catalogs, including all 22 scheduled Indian languages. All 39 catalogs contain the same 41 message keys (1,599 entries including English). These are draft translations, not native-speaker-approved localizations. Bodo, Kashmiri, Manipuri and Santali in particular require linguistic review. Missing-message fallback remains available for future catalog changes. Punjabi uses Gurmukhi; Kashmiri and Sindhi use Arabic script; Manipuri uses Bengali script; the initial Santali draft uses Latin script. Regional browser tags resolve to the available language catalog, except Punjabi tags requesting an unsupported script (including Shahmukhi `pa-PK` and `pa-Arab`), which fall back to English rather than Gurmukhi. An explicit Gurmukhi tag or manual Gurmukhi selection still works. Arabic, Persian, Urdu, Kashmiri and Sindhi settings use right-to-left layout. The settings heading and tab title use the selected language. The browser-managed extension name and action title use 26 native WebExtensions locale directories for supported browser UI languages; they fall back to English where no native catalog matches, independently of the manual settings preference. The manifest description, AMO listing, diagnostic log panel and authoritative GPLv3 legal text remain in English. The floating button's accessibility label and tooltip, settings controls, help text and status feedback are localized where available.
 
 ## Permissions and privacy
 
-- The only requested permission is `storage`. Settings and position are kept on your device in `storage.local`.
+- The only requested permission is `storage`. Settings, position and language preference are kept on your device in `storage.local`.
 - The extension runs on HTTP(S) pages in the top frame only. It makes no external network requests and collects no analytics, accounts or browsing history. Firefox gets `data_collection_permissions: none`.
 - The ball uses a closed shadow root and CSSOM styling to resist page CSS and restrictive Content-Security-Policy rules.
 - I use no third-party runtime code. The [license notice](LICENSE-NOTICE.md#license) and full bundled GPLv3 text are available offline.

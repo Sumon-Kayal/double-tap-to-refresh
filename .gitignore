@@ -3,6 +3,8 @@
 /chrome/
 /firefox/
 /dist/
+/.build-deps/
+/.build-deps-history.*/
 
 # web-ext, npm and signing leftovers
 /web-ext-artifacts/

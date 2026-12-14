@@ -24,19 +24,21 @@
 (() => {
   'use strict';
 
-  // Firefox exposes a Promise-based `browser`; Chromium only has `chrome`,
-  // which also returns Promises in Manifest V3.
+  // Both supported browser families offer Promise-based extension APIs.
   const api = globalThis.browser ?? globalThis.chrome;
+  // Identify the packaged target, not a user-agent or the `browser` namespace.
+  const manifest = api?.runtime?.getManifest?.();
+  const IS_FIREFOX = Boolean(manifest?.browser_specific_settings?.gecko || manifest?.applications?.gecko || manifest?.background?.scripts);
 
-  const STORAGE = Object.freeze({ settings: 'settings', position: 'position' });
+  const STORAGE = Object.freeze({ settings: 'settings', position: 'position', language: 'language' });
   const MESSAGE = Object.freeze({ reload: 'dtr:reload-tab', reloadFailed: 'dtr:reload-failed' }); // keep in sync with background.js
 
   const LOOKS = Object.freeze(['dark', 'light', 'glass']);
   const DEFAULTS = Object.freeze({
-    transparency: 0.35,
-    size: 44,
+    transparency: 0.85,
+    size: 32,
     doubleTapMs: 350,
-    look: 'dark',
+    look: 'light',
     haptics: true, // short vibration when the ball is grabbed and when it refreshes
     dock: false, // snap to the nearest edge and tuck away when idle
   });
@@ -68,25 +70,25 @@
   const ACCENT_ON_LIGHT = '#2f6df0';
 
   // What each look is made of. `fill` is the ball's RGB; its alpha comes from
-  // the transparency setting (scaled by `fillScale`). `glyph` and `halo` are the
+  // the transparency setting. `glyph` and `halo` are the
   // arrow and the soft outline under it, which keeps the arrow readable on any page.
   const LOOK_STYLES = Object.freeze({
     dark: Object.freeze({
-      fill: '22, 24, 29', fillScale: 1, blur: false,
+      fill: '22, 24, 29', blur: false,
       rim: 'rgba(255, 255, 255, 0.34)', shadow: 'rgba(0, 0, 0, 0.38)',
       glyph: '#fff', halo: '#000', haloOpacity: '0.5',
       accent: ACCENT_ON_DARK, accentSoft: 'rgba(77, 139, 255, 0.32)',
     }),
     light: Object.freeze({
-      fill: '250, 251, 253', fillScale: 1, blur: false,
+      fill: '250, 251, 253', blur: false,
       rim: 'rgba(0, 0, 0, 0.20)', shadow: 'rgba(0, 0, 0, 0.30)',
       glyph: '#171a20', halo: '#fff', haloOpacity: '0.7',
       accent: ACCENT_ON_LIGHT, accentSoft: 'rgba(47, 109, 240, 0.30)',
     }),
     glass: Object.freeze({
-      fill: '26, 30, 40', fillScale: 0.6, blur: true,
-      rim: 'rgba(255, 255, 255, 0.50)', shadow: 'rgba(0, 0, 0, 0.32)',
-      glyph: '#fff', halo: '#000', haloOpacity: '0.5',
+      fill: '232, 239, 248', blur: true,
+      rim: 'rgba(255, 255, 255, 0.38)', shadow: 'rgba(0, 0, 0, 0.24)',
+      glyph: '#fff', halo: '#000', haloOpacity: '0.7',
       accent: ACCENT_ON_DARK, accentSoft: 'rgba(77, 139, 255, 0.32)',
     }),
   });
@@ -266,8 +268,14 @@
     const glyph = buildIcon();
     const ring = buildRing();
     face.type = 'button';
-    face.setAttribute('aria-label', 'Refresh page');
-    face.title = 'Double-tap to refresh';
+    const locale = globalThis.DTRLocale;
+    function localizeFace() {
+      face.setAttribute('aria-label', locale?.label('refreshPage', 'Refresh page') ?? 'Refresh page');
+      face.title = locale?.label('refreshTitle', 'Double-tap to refresh') ?? 'Double-tap to refresh';
+      if (locale) face.lang = locale.language;
+    }
+    if ('language' in options) locale?.setPreference(options.language);
+    localizeFace();
     face.append(ring.svg, glyph.svg);
     root.append(face);
 
@@ -362,14 +370,18 @@
     function paint() {
       const look = LOOK_STYLES[cfg.look] || LOOK_STYLES.dark;
       const dragging = phase === 'dragging';
-      const alpha = ((1 - cfg.transparency) * look.fillScale).toFixed(3);
-      face.style.backgroundColor = `rgba(${look.fill}, ${alpha})`;
-      face.style.backdropFilter = look.blur && BLUR_OK ? 'blur(10px) saturate(1.5)' : 'none';
+      const opacity = 1 - cfg.transparency;
+      face.style.backgroundColor = `rgba(${look.fill}, ${opacity.toFixed(3)})`;
+      face.style.backdropFilter = look.blur && BLUR_OK
+        ? `blur(${(6 * opacity).toFixed(1)}px) saturate(${(1 + 0.25 * opacity).toFixed(2)})`
+        : 'none';
       face.style.opacity = tucked ? String(TUCK_OPACITY) : '1';
       face.style.scale = dragging ? '1.14' : phase === 'pressed' ? '0.93' : hovered ? '1.06' : '1';
       face.style.cursor = !draggable ? 'pointer' : dragging ? 'grabbing' : 'grab';
       face.style.boxShadow = [
         `inset 0 0 0 1.5px ${dragging ? look.accent : look.rim}`,
+        // Directional edge reflections keep the center clear in Liquid Glass.
+        look.blur ? 'inset 1px 1px 2px rgba(255, 255, 255, 0.68), inset -1px -1px 2px rgba(0, 0, 0, 0.16)' : '',
         dragging ? `0 0 0 6px ${look.accentSoft}` : '',
         focusRing ? `0 0 0 2px #fff, 0 0 0 4px ${look.accent}` : '',
         `0 2px 8px ${look.shadow}`,
@@ -420,8 +432,7 @@
       }
     }
 
-    function place(left, top, animated = false) {
-      const b = bounds();
+    function place(left, top, animated = false, b = bounds()) {
       const t = travel(b.w, b.h, cfg.size);
       curLeft = clamp(left, b.x + t.minX, b.x + t.maxX);
       curTop = clamp(top, b.y + t.minY, b.y + t.maxY);
@@ -434,7 +445,7 @@
     function layout(animated = false) {
       const b = bounds();
       const p = toPixels(effectivePos(), b.w, b.h, cfg.size);
-      place(b.x + p.left, b.y + p.top, animated);
+      place(b.x + p.left, b.y + p.top, animated, b);
     }
 
     // ---- Docking: tuck into the edge when idle, slide back out on touch.
@@ -496,7 +507,7 @@
       hideArmed();
     }
 
-    function buzz(ms) {
+    const buzz = IS_FIREFOX ? null : (ms) => {
       if (!cfg.haptics) return;
       try {
         const activation = navigator.userActivation;
@@ -505,7 +516,7 @@
       } catch (_) {
         /* haptics are a nicety */
       }
-    }
+    };
 
     function playRefreshFeedback() {
       if (spinAnim) spinAnim.cancel();
@@ -520,7 +531,7 @@
       } catch (_) {
         /* the animation is cosmetic: never let it get in the way of the refresh */
       }
-      buzz(REFRESH_BUZZ_MS);
+      buzz?.(REFRESH_BUZZ_MS);
       if (onRefresh) onRefresh();
     }
 
@@ -549,7 +560,7 @@
       clearTimeout(gesture.hold);
       phase = 'dragging';
       disarm(); // a long press interrupts any pending double tap
-      buzz(GRAB_BUZZ_MS);
+      buzz?.(GRAB_BUZZ_MS);
       paint();
     }
 
@@ -750,15 +761,22 @@
         }
       },
       isMounted: () => host.isConnected,
-      /** next may contain `settings` and/or `position`; a missing value means "back to the default". */
+      /** Update supplied settings, position or language; undefined resets that field. */
       update(next = {}) {
+        if ('language' in next) {
+          locale?.setPreference(next.language);
+          localizeFace();
+          // A fixed-size icon needs no geometry or paint changes for text alone.
+          // Keep the contained preview layout in case translated text resizes it.
+          if (!container && !('settings' in next) && !('position' in next)) return;
+        }
         let glide = false;
         if ('settings' in next) {
-          const wasDocked = cfg.dock;
+          const previous = cfg;
           cfg = sanitizeSettings(next.settings);
-          applySize();
-          applyLook();
-          if (cfg.dock !== wasDocked) {
+          if (cfg.size !== previous.size) applySize();
+          if (cfg.look !== previous.look) applyLook();
+          if (cfg.dock !== previous.dock) {
             // Turning docking on glides the ball to its edge, then tucks it in when idle.
             glide = true;
             tucked = false;
@@ -800,6 +818,7 @@
 
   globalThis.DTR = Object.freeze({
     api,
+    IS_FIREFOX,
     STORAGE,
     MESSAGE,
     DEFAULTS,
