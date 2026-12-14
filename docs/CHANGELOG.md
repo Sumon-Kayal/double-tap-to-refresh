@@ -8,6 +8,8 @@ I release this project under **GPL-3.0-only**.
 
 ## [Unreleased]
 
+- **14 December 2026 (IST):** Tightened the workflow regression assertion to require each Mozilla credential to map to the corresponding environment secret exactly once. Recorded the maintainer's reported `amo-signing` setup and explicitly accepted unrestricted-branch residual risk. No runtime, workflow, manifest or release changes.
+
 - **14 December 2026 (IST):** Addressed PR #15 review findings: script-aware locale fallback, protected-environment signing requirements, recovery of missing listed source attachments, upstream detached checkout and new-format test-bundle instructions. The existing publication record and six-asset Release step were already corrected. Environment configuration, full regression and live AMO verification remain separate; no release or submission performed.
 
 - **8 December 2026 (IST) — Documentation synchronization:** Matched the public release record and installation guidance from frozen `main` in PR #15, retaining the 0.1.2.1 testing features and the new 25-question FAQ. No runtime, workflow, manifest, tag or release changes; current automated and device checks remain outstanding.

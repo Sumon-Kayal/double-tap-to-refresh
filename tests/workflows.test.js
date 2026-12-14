@@ -87,9 +87,10 @@ test('Mozilla credentials exist only in the Firefox signing step', () => {
       continue;
     }
     assert.equal(secrets.length, 2);
-    for (const line of secrets) {
-      assert.match(line, /^\s+WEB_EXT_API_(KEY|SECRET): \$\{\{ secrets\.AMO_SIGNING_API_(KEY|SECRET) \}\}$/);
-    }
+    assert.deepEqual(secrets.map(line => line.trim()).sort(), [
+      'WEB_EXT_API_KEY: ${{ secrets.AMO_SIGNING_API_KEY }}',
+      'WEB_EXT_API_SECRET: ${{ secrets.AMO_SIGNING_API_SECRET }}',
+    ], `${name}: each Mozilla credential must map to the matching environment secret exactly once`);
     const sign = text(name).split(/^ {6}- name: /m).find((step) => step.startsWith('Sign with Mozilla'));
     assert.ok(sign, 'the signing step exists');
     assert.equal((sign.match(/secrets\./g) || []).length, 2, 'both secrets sit inside that one step');
@@ -401,7 +402,7 @@ test('AMO rejects drafts before building and before publication', () => {
   }
 });
 
-test('Mozilla credentials are confined to separate protected-environment signing jobs', () => {
+test('Mozilla credentials are confined to separate environment signing jobs', () => {
   for (const name of [AMO, UNLISTED]) {
     const [build, sign] = text(name).split(/^  sign:$/m);
     assert.ok(sign);
